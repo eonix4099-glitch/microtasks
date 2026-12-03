@@ -789,6 +789,8 @@ app.use((error, req, res, _next) => {
   res.status(status).json({ ok: false, error: error.message });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`KaziPulse Supabase API running on http://localhost:${PORT}`);
 });
+
+module.exports = { app, server };

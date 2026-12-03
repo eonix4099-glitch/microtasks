@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 node_modules/
+/public/
 kazipulse.db
 kazipulse.db-shm
 kazipulse.db-wal
