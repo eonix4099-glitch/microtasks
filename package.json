@@ -4,6 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
+    "build": "node scripts/prepare-worker-assets.js",
     "test": "node --test",
     "start": "node server.js",
     "dev": "wrangler dev",
