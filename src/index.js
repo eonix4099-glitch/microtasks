@@ -1,7 +1,26 @@
 import { httpServerHandler } from 'cloudflare:node';
-import serverModule from '../server.js';
+import { env as processEnv } from 'node:process';
 
-const expressHandler = httpServerHandler(serverModule.server);
+const serverEnvironmentVariables = [
+  'SUPABASE_URL',
+  'SUPABASE_ANON_KEY',
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'PAYSTACK_SECRET_KEY',
+  'PAYSTACK_PUBLIC_KEY'
+];
+let expressHandlerPromise;
+
+async function getExpressHandler(env) {
+  for (const name of serverEnvironmentVariables) {
+    if (typeof env[name] === 'string') processEnv[name] = env[name];
+  }
+  if (!expressHandlerPromise) {
+    expressHandlerPromise = import('../server.js').then((serverModule) =>
+      httpServerHandler(serverModule.default.server)
+    );
+  }
+  return expressHandlerPromise;
+}
 
 function withSecurityHeaders(response, supabaseUrl) {
   const headers = new Headers(response.headers);
@@ -35,6 +54,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
+      const expressHandler = await getExpressHandler(env);
       return expressHandler.fetch(request);
     }
 
