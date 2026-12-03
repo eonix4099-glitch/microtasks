@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaziPulse — Kenyan Microtask &amp; QA Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --silver-bg: #eef1f6;
+      --silver-card: #f8fafc;
+      --gold-hi: #fde68a;
+      --gold-mid: #d97706;
+      --emerald-hi: #6ee7b7;
+      --emerald-mid: #059669;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.14), transparent 38%),
+        linear-gradient(145deg, #f3f5f9 0%, #e4e8f0 52%, #dce2ec 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Brushed Silver & Titanium Surfaces */
+    .titanium-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.92) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow:
+        0 10px 28px -10px rgba(15, 23, 42, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .steel-well {
+      background: linear-gradient(180deg, #e8edf4 0%, #f1f5f9 100%);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .chrome-badge {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      color: #334155;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Champagne Metallic Gold Accents */
+    .gold-border {
+      border-color: rgba(217, 119, 6, 0.55) !important;
+      box-shadow:
+        0 10px 26px -10px rgba(180, 83, 9, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .gold-foil {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 48%, #d97706 100%);
+      color: #1c1917;
+      border: 1px solid rgba(180, 83, 9, 0.45);
+      box-shadow:
+        0 4px 12px -2px rgba(217, 119, 6, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .gold-foil:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #b45309 0%, #d97706 50%, #92400e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Shiny Metallic Emerald Accents */
+    .emerald-foil {
+      background: linear-gradient(135deg, #6ee7b7 0%, #10b981 48%, #059669 100%);
+      color: #022c22;
+      border: 1px solid rgba(4, 120, 87, 0.45);
+      box-shadow:
+        0 4px 12px -2px rgba(5, 150, 105, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .emerald-foil:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .emerald-text {
+      background: linear-gradient(135deg, #047857 0%, #10b981 55%, #065f46 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-hairline {
+      height: 2px;
+      background: linear-gradient(90deg, #d97706 0%, #f59e0b 35%, #10b981 70%, #059669 100%);
+    }
+
+    @keyframes pulseBalance {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .balance-pop {
+      animation: pulseBalance 0.45s ease;
+    }
+
+    @keyframes hotReferralBlink {
+      0%, 100% {
+        transform: scale(1);
+        filter: brightness(1);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75), 0 4px 12px -2px rgba(16, 185, 129, 0.4);
+      }
+      50% {
+        transform: scale(1.05);
+        filter: brightness(1.16);
+        box-shadow: 0 0 14px 3px rgba(245, 158, 11, 0.85), 0 0 22px 4px rgba(16, 185, 129, 0.55);
+      }
+    }
+
+    .hot-referral-blink {
+      animation: hotReferralBlink 1.15s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- ======================================================= -->
+  <!-- STICKY PUBLIC CHROME HEADER                             -->
+  <!-- ======================================================= -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 border-b border-slate-300/70">
+    <div class="header-hairline w-full"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2.5">
+      <!-- Brand Crest (Clicks to Homepage) -->
+      <button onclick="switchView('home')" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+        <div class="w-9 h-9 rounded-xl p-[2px] bg-gradient-to-br from-amber-400 via-yellow-500 to-emerald-500 shadow-sm">
+          <div class="w-full h-full rounded-[10px] bg-slate-900 flex items-center justify-center font-display font-bold text-sm text-amber-300 group-hover:scale-105 transition-transform">
+            KP
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-base sm:text-lg tracking-tight text-slate-900">KaziPulse</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-extrabold emerald-foil">KE</span>
+          </div>
+          <p class="hidden lg:block text-[10px] font-semibold text-emerald-800 -mt-0.5">AI Training Microtasks</p>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5 steel-well p-1 rounded-xl">
+        <button onclick="switchView('home')" data-nav="home" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+          Home
+        </button>
+        <button onclick="switchView('overview')" data-nav="overview" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all gold-foil text-slate-900">
+          Overview
+        </button>
+        <button onclick="switchView('tasks')" data-nav="tasks" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <span>Task Board</span>
+          <span id="nav-task-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-extrabold chrome-badge">100</span>
+        </button>
+        <button onclick="switchView('checklist')" data-nav="checklist" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+          QA Checklist
+        </button>
+        <button onclick="switchView('referrals')" data-nav="referrals" class="nav-btn hot-referral-blink px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all text-slate-900 bg-gradient-to-r from-amber-200 via-yellow-300 to-emerald-200 border border-amber-400/80 flex items-center gap-1.5">
+          <span>🔥 Refer &amp; Earn</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-extrabold emerald-foil">$50</span>
+        </button>
+      </nav>
+
+      <!-- Credits Balance Pill + KES Wallet Pill -->
+      <div class="flex items-center gap-2">
+        <!-- Task Credits Pill -->
+        <button onclick="openUnlockModal(false)" title="Buy Task Credits via Paystack (1 Credit = $0.04 | 2 Credits per task unlock)"
+                class="flex items-center gap-1.5 px-3 py-2 rounded-xl titanium-card hover:gold-border transition-all cursor-pointer">
+          <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">CREDITS</span>
+          <span id="header-credits-balance" class="font-mono text-xs sm:text-sm font-extrabold emerald-text">6</span>
+          <span class="hidden sm:inline text-[10px] font-bold text-slate-500">+ Buy</span>
+        </button>
+
+        <!-- KES Wallet Balance Dropdown -->
+        <div class="relative" id="balance-dropdown-wrapper">
+          <button id="balance-pill-btn" onclick="toggleBalanceMenu(event)"
+                  class="flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl titanium-card gold-border hover:brightness-105 transition-all cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden lg:inline">Earnings</span>
+            <span id="header-balance" class="font-mono text-xs sm:text-sm font-extrabold gold-text">KES 2,450.00</span>
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Balance Popup Menu -->
+          <div id="balance-menu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl titanium-card gold-border p-2 shadow-2xl z-50 space-y-1">
+            <div class="px-3 py-2 border-b border-slate-200/80">
+              <div class="flex items-center justify-between">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Available Wallet</p>
+                <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold bg-emerald-100 text-emerald-800">PAYMENT CYCLE</span>
+              </div>
+              <p id="dropdown-balance-display" class="font-mono text-base font-extrabold gold-text">KES 2,450.00</p>
+              <p id="dropdown-credits-display" class="font-mono text-[11px] font-bold text-emerald-700 mt-0.5">Task Credits: 6 Credits ($0.24)</p>
+            </div>
+            <button onclick="closeBalanceMenu(); openUnlockModal(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-950 bg-amber-50/90 hover:bg-amber-100 transition-colors text-left">
+              <span class="w-6 h-6 rounded-lg gold-foil flex items-center justify-center font-mono text-[11px] font-extrabold">+C</span>
+              <span>Buy Credits via Paystack</span>
+            </button>
+            <button onclick="closeBalanceMenu(); openPayoutModal();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-900 bg-emerald-50/90 hover:bg-emerald-100 transition-colors text-left">
+              <span class="w-6 h-6 rounded-lg emerald-foil flex items-center justify-center font-mono text-[11px] font-extrabold">M</span>
+              <span>Request M-Pesa Payout</span>
+            </button>
+            <button onclick="closeBalanceMenu(); switchView('overview'); document.getElementById('ledger-section').scrollIntoView({ behavior: 'smooth' });" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors text-left">
+              <span class="w-6 h-6 rounded-lg chrome-badge flex items-center justify-center text-[11px]">#</span>
+              <span>View Community Activity</span>
+            </button>
+            <button onclick="closeBalanceMenu(); switchView('referrals');" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-amber-900 bg-amber-50/80 hover:bg-amber-100 transition-colors text-left">
+              <span class="w-6 h-6 rounded-lg gold-foil flex items-center justify-center font-mono text-[10px] font-extrabold">$50</span>
+              <span>Invite Friends &amp; Earn $50</span>
+            </button>
+            <button onclick="closeBalanceMenu(); switchView('profile');" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors text-left">
+              <span class="w-6 h-6 rounded-lg chrome-badge flex items-center justify-center font-mono text-[10px] font-extrabold">+254</span>
+              <span>M-Pesa &amp; Paystack Settings</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Horizontal Nav Strip -->
+    <div class="md:hidden border-t border-slate-200/80 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto bg-slate-50/90">
+      <button onclick="switchView('home')" data-nav="home" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">Home</button>
+      <button onclick="switchView('overview')" data-nav="overview" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 gold-foil text-slate-900">Overview</button>
+      <button onclick="switchView('tasks')" data-nav="tasks" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">Tasks (<span id="mobile-nav-task-count">100</span>)</button>
+      <button onclick="switchView('checklist')" data-nav="checklist" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">QA Tool</button>
+      <button onclick="switchView('referrals')" data-nav="referrals" class="nav-btn hot-referral-blink px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0 text-slate-900 bg-gradient-to-r from-amber-200 to-emerald-200 border border-amber-400">🔥 Refer ($50)</button>
+    </div>
+  </header>
+
+  <!-- ======================================================= -->
+  <!-- MAIN WORKSPACE CONTAINER                                -->
+  <!-- ======================================================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- ======================================================= -->
+    <!-- VIEW 0: KAZIPULSE HOMEPAGE                              -->
+    <!-- ======================================================= -->
+    <section id="view-home" class="hidden space-y-6">
+      <div class="titanium-card gold-border rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full chrome-badge text-xs font-mono font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>NAIROBI • MOMBASA • KISUMU • NAKURU • SCHEDULED M-PESA PAYMENT CYCLE</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
+            Earn Completing <span class="gold-text">AI Training Microtasks.</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+            Verify Swahili &amp; East Africa AI data annotation prompts and validate local map pins—unlocking tasks with Task Credits (2 credits per unlock, 6 bonus credits on signup) and cashing out via M-Pesa B2C on every scheduled payment cycle.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button onclick="switchView('tasks')" class="px-6 py-3 rounded-xl gold-foil font-extrabold text-sm">
+              Browse Task Board →
+            </button>
+            <button onclick="openUnlockModal(false)" class="px-5 py-3 rounded-xl emerald-foil font-extrabold text-sm">
+              + Buy Credits via Paystack
+            </button>
+            <button onclick="switchView('referrals')" class="px-5 py-3 rounded-xl steel-well hover:border-amber-500 font-bold text-sm text-slate-800">
+              🔥 Refer Friends ($50)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Domain Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div onclick="filterTasksByDomain('Surveys & Research')" class="titanium-card hover:gold-border rounded-2xl p-5 cursor-pointer transition-all space-y-2">
+          <span class="px-2.5 py-1 rounded-lg emerald-foil font-mono text-[11px] font-extrabold">SURVEYS &amp; POLLS</span>
+          <h3 class="font-display text-lg font-bold text-slate-900">Opinion &amp; Product Studies</h3>
+          <p class="text-xs text-slate-600">Short opinion polls, demographic questionnaires, and consumer product feedback ($0.10–$3.00).</p>
+        </div>
+        <div onclick="filterTasksByDomain('NLP & Swahili QA')" class="titanium-card hover:gold-border rounded-2xl p-5 cursor-pointer transition-all space-y-2">
+          <span class="px-2.5 py-1 rounded-lg chrome-badge font-mono text-[11px] font-bold">NLP &amp; SWAHILI</span>
+          <h3 class="font-display text-lg font-bold text-slate-900">Sheng &amp; Kiswahili QA</h3>
+          <p class="text-xs text-slate-600">Rate translation fluency, intent classification, and code-switched phrasing.</p>
+        </div>
+        <div onclick="filterTasksByDomain('Document OCR')" class="titanium-card hover:gold-border rounded-2xl p-5 cursor-pointer transition-all space-y-2">
+          <span class="px-2.5 py-1 rounded-lg chrome-badge font-mono text-[11px] font-bold">DOCUMENT OCR</span>
+          <h3 class="font-display text-lg font-bold text-slate-900">Receipt &amp; Till Audits</h3>
+          <p class="text-xs text-slate-600">Verify KRA eTIMS invoices, KPLC tokens, and Lipa Na M-Pesa slips.</p>
+        </div>
+        <div onclick="filterTasksByDomain('Geo & Maps')" class="titanium-card hover:gold-border rounded-2xl p-5 cursor-pointer transition-all space-y-2">
+          <span class="px-2.5 py-1 rounded-lg chrome-badge font-mono text-[11px] font-bold">GEO &amp; MAPS</span>
+          <h3 class="font-display text-lg font-bold text-slate-900">Local POI &amp; Matatu Pins</h3>
+          <p class="text-xs text-slate-600">Confirm Nairobi, Mombasa, and Kisumu storefront &amp; stage coordinates.</p>
+        </div>
+      </div>
+
+      <!-- 3-Step Workflow Strip -->
+      <div class="titanium-card rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="space-y-1.5">
+          <span class="font-mono text-xs font-extrabold emerald-text">STEP 01 • 6 BONUS CREDITS</span>
+          <h4 class="font-display font-bold text-slate-900">Unlock Tasks (2 Credits Each)</h4>
+          <p class="text-xs text-slate-600">New accounts start with 6 bonus credits ($0.24). Each task unlock deducts 2 credits; replenish anytime via Paystack (min. 50 credits at $0.04/credit).</p>
+        </div>
+        <div class="space-y-1.5">
+          <span class="font-mono text-xs font-extrabold gold-text">STEP 02 • QA &amp; 70-WORD ANALYSIS</span>
+          <h4 class="font-display font-bold text-slate-900">Verify &amp; Earn Base KES Rate</h4>
+          <p class="text-xs text-slate-600">Tick all mandatory QA rules and submit at least 70 words of local East African context analysis to credit your KES wallet.</p>
+        </div>
+        <div class="space-y-1.5">
+          <span class="font-mono text-xs font-extrabold emerald-text">STEP 03 • SCHEDULED PAYMENT CYCLE</span>
+          <h4 class="font-display font-bold text-slate-900">Disbursed via M-Pesa +254</h4>
+          <p class="text-xs text-slate-600">Submit withdrawals anytime—requests enter processing immediately for the scheduled M-Pesa B2C payment cycle pending admin moderation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 1: FREELANCER WORKSPACE OVERVIEW                   -->
+    <!-- ======================================================= -->
+    <section id="view-overview" class="space-y-6">
+      <!-- Active Session Banner -->
+      <div class="titanium-card gold-border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-extrabold emerald-foil">ACTIVE SESSION</span>
+            <span id="active-banner-code" class="font-mono text-xs font-bold text-slate-600">5f8d0d55b54764421b7156c4</span>
+          </div>
+          <h2 id="active-banner-title" class="font-display text-lg sm:text-xl font-bold text-slate-900">
+            Quick Consumer Poll: Mobile Money App Preferences
+          </h2>
+          <p class="text-xs text-slate-600">Complete all mandatory QA rules and a 70-word justification to credit your KES wallet upon submission.</p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button onclick="switchView('checklist')" class="px-4 py-2.5 rounded-xl gold-foil font-extrabold text-xs">
+            Resume QA Workbench →
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="titanium-card rounded-2xl p-4 space-y-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Available Earnings</p>
+          <p id="kpi-balance" class="font-mono text-xl sm:text-2xl font-extrabold gold-text">KES 2,450.00</p>
+          <p class="text-[11px] font-semibold text-emerald-700">M-Pesa Payment Cycle (Fridays)</p>
+        </div>
+        <div class="titanium-card rounded-2xl p-4 space-y-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Task Credits Balance</p>
+          <p id="kpi-credits-balance" class="font-mono text-xl sm:text-2xl font-extrabold emerald-text">6 Credits</p>
+          <button onclick="openUnlockModal(false)" class="text-[11px] font-bold text-amber-800 hover:underline">2 credits/unlock • Buy More →</button>
+        </div>
+        <div class="titanium-card rounded-2xl p-4 space-y-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Open Task Pool</p>
+          <p id="kpi-open-pool" class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900">KES 16,450.00</p>
+          <p id="kpi-open-count" class="text-[11px] text-slate-500">100 active microtasks</p>
+        </div>
+        <div class="titanium-card rounded-2xl p-4 space-y-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Referral Rewards</p>
+          <p id="kpi-referral-earned" class="font-mono text-xl sm:text-2xl font-extrabold gold-text">$15.00 / $50</p>
+          <button onclick="switchView('referrals')" class="text-[11px] font-bold text-emerald-700 hover:underline">Share Link →</button>
+        </div>
+      </div>
+
+      <!-- Featured Starter Tasks -->
+      <div class="titanium-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base font-bold text-slate-900">Starter &amp; Priority Microtasks</h3>
+            <p class="text-xs text-slate-500">Unlock any task for <strong>2 credits</strong> (1 credit = $0.04 / KES 5.20). You start with <strong>6 bonus credits</strong>.</p>
+          </div>
+          <button onclick="switchView('tasks')" class="px-3 py-1.5 rounded-lg chrome-badge text-xs font-bold hover:border-amber-500 shrink-0">
+            View All <span id="featured-all-count">100</span> →
+          </button>
+        </div>
+        <div id="featured-tasks-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Recent Simulated Community Activity Feed (For Motivation) -->
+      <div id="ledger-section" class="titanium-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-display text-sm sm:text-base font-bold text-slate-900">Recent Community Earnings &amp; Payout Activity</h3>
+              <span class="px-2 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-950 animate-pulse"></span>
+                LIVE PULSE
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500">Recent verified QA payouts, referral bonuses, and M-Pesa settlements across Kenya</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button onclick="switchView('referrals')" class="px-3 py-1.5 rounded-xl gold-foil hot-referral-blink text-[11px] font-extrabold">
+              🔥 Invite &amp; Earn up to $50
+            </button>
+            <button onclick="openPayoutModal()" class="px-3 py-1.5 rounded-xl emerald-foil text-[11px] font-extrabold">
+              Request M-Pesa Payout
+            </button>
+          </div>
+        </div>
+
+        <div id="ledger-list" class="divide-y divide-slate-200/80 max-h-[300px] overflow-y-auto pr-1 text-[11px]"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 2: COMPACT VERTICAL TASK BOARD (15 PER PAGE)       -->
+    <!-- ======================================================= -->
+    <section id="view-tasks" class="hidden space-y-4">
+      <div class="titanium-card gold-border rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <span class="font-mono text-[11px] font-extrabold emerald-text">CREDIT UNLOCK QUEUE • 2 CREDITS PER TASK ($0.08)</span>
+          <h2 class="font-display text-xl font-bold text-slate-900">Active Microtasks &amp; Research Studies</h2>
+          <p class="text-xs text-slate-500">Each task unlocks for <strong>2 credits</strong> ($0.04/credit • $1 = KES 130). Buy credits via Paystack (min. 50 credits).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="task-search-input" type="text" oninput="handleTaskSearch(this.value)"
+                 placeholder="Search hex ID, title, or domain..."
+                 class="steel-well px-3 py-2 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none w-52 sm:w-64" />
+          <select id="task-sort-select" onchange="handleTaskSort(this.value)"
+                  class="steel-well px-3 py-2 rounded-xl text-xs font-bold text-slate-800 focus:outline-none">
+            <option value="default">Sort: Queue Order</option>
+            <option value="payout-desc">Highest Payout First</option>
+            <option value="time-asc">Shortest Time First</option>
+          </select>
+          <button onclick="loadMoreEndlessTasks(25)" class="px-3.5 py-2 rounded-xl emerald-foil font-extrabold text-xs">
+            + Load 25 More Tasks
+          </button>
+        </div>
+      </div>
+
+      <!-- Domain Filter Pills + Credit Balance Strip -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div id="domain-filter-pills" class="flex items-center gap-1.5 flex-wrap"></div>
+        <div id="unlock-status-banner" class="flex items-center gap-2">
+          <span id="tasks-board-credit-pill" class="px-3 py-1.5 rounded-xl chrome-badge font-mono text-xs font-extrabold text-slate-800">
+            Balance: 6 Credits (3 unlocks left)
+          </span>
+          <button id="banner-unlock-btn" onclick="openUnlockModal(false)" class="px-3 py-1.5 rounded-xl gold-foil font-extrabold text-xs">
+            + Buy Credits (Paystack)
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Task Rows Container -->
+      <div id="tasks-grid" class="space-y-1.5"></div>
+
+      <!-- Pagination Controls -->
+      <div class="titanium-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <span id="pagination-range-label" class="font-semibold text-slate-600">Showing 1–15 of 100 tasks</span>
+        <div class="flex items-center gap-1.5 flex-wrap justify-center">
+          <button id="page-prev-btn" onclick="changeTaskPage(-1)" class="px-3 py-1.5 rounded-lg chrome-badge font-bold disabled:opacity-40">← Prev</button>
+          <div id="page-numbers-container" class="flex items-center gap-1 flex-wrap"></div>
+          <button id="page-next-btn" onclick="changeTaskPage(1)" class="px-3 py-1.5 rounded-lg chrome-badge font-bold">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 3: QA VERIFICATION & 70-WORD WORKBENCH             -->
+    <!-- ======================================================= -->
+    <section id="view-checklist" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Column: Task Prompt, Classification & 70-Word Text Box -->
+        <div class="lg:col-span-7 titanium-card gold-border rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-3.5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="qa-domain-pill" class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">Surveys &amp; Research</span>
+                <span id="qa-task-code" class="font-mono text-xs font-bold text-slate-500">5f8d0d55b54764421b7156c4</span>
+              </div>
+              <h2 id="qa-task-title" class="font-display text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                Quick Consumer Poll: Mobile Money App Preferences
+              </h2>
+            </div>
+            <select id="qa-task-switcher" onchange="selectTaskForQA(this.value)"
+                    class="steel-well px-3 py-2 rounded-xl font-mono text-xs font-bold text-slate-800 max-w-xs">
+            </select>
+          </div>
+
+          <!-- Task Payload / Prompt -->
+          <div class="steel-well rounded-2xl p-4 space-y-1.5">
+            <p class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Study / Task Payload</p>
+            <p id="qa-sample-prompt" class="text-xs sm:text-sm font-semibold text-slate-900 leading-relaxed"></p>
+          </div>
+
+          <!-- Classification Options -->
+          <div class="space-y-2">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">1. Select Primary Classification / Response</label>
+            <div id="qa-classification-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <!-- Mandatory 70-Word Minimum Written Justification -->
+          <div class="space-y-2 pt-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+              <label for="qa-notes" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                2. Detailed Written Justification &amp; Local Context Analysis (Min. 70 Words)
+              </label>
+              <span id="qa-word-count-badge" class="self-start sm:self-center px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
+                0 / 70 words
+              </span>
+            </div>
+            <p id="qa-writing-guidance" class="text-xs text-slate-600 leading-relaxed"></p>
+            <textarea id="qa-notes" rows="5" oninput="handleQAResponseInput(this.value)"
+                      placeholder="Write a thorough, original explanation (minimum 70 words) detailing your reasoning, Kenyan/East African context, and verification checks..."
+                      class="w-full steel-well p-3.5 rounded-2xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 leading-relaxed"></textarea>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div id="qa-word-progress-bar" class="h-full gold-foil transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <p id="qa-word-status-hint" class="text-[11px] font-semibold text-amber-800">
+              70 more words required to unlock submission
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Mandatory QA Rules (Unpaid Compliance Check) & Payout Summary -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="titanium-card rounded-2xl p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display text-base font-bold text-slate-900">Mandatory QA Rules</h3>
+                <p class="text-[11px] text-slate-500">Required compliance verification (unpaid quality check)</p>
+              </div>
+              <span id="qa-progress-badge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold chrome-badge">0 / 3</span>
+            </div>
+
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div id="qa-progress-bar" class="h-full emerald-foil transition-all duration-200" style="width: 0%"></div>
+            </div>
+
+            <div id="checklist-items-container" class="space-y-2"></div>
+          </div>
+
+          <!-- Payout Calculation Card -->
+          <div class="titanium-card gold-border rounded-2xl p-5 space-y-3">
+            <h4 class="font-display text-sm font-bold text-slate-900">Task Settlement Breakdown</h4>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-500">Base Task Rate:</span>
+                <span id="qa-base-pay" class="font-mono font-bold text-slate-900">KES 59.00 ($0.45)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">QA Rules Compliance:</span>
+                <span id="qa-rules-status-label" class="font-mono font-bold text-amber-800">0 / 3 verified (KES 0.00)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">70-Word Analysis:</span>
+                <span id="qa-word-check-label" class="font-mono font-bold text-amber-800">0 / 70 words</span>
+              </div>
+              <div class="pt-2 border-t border-slate-200 flex justify-between items-baseline">
+                <span class="font-bold text-slate-900">Total KES Credit:</span>
+                <span id="qa-total-pay" class="font-mono text-base font-extrabold gold-text">KES 59.00 ($0.45)</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="submitQATask()" class="w-full py-3 rounded-xl emerald-foil font-extrabold text-xs sm:text-sm">
+              Verify &amp; Credit KES Wallet →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 4: M-PESA PAYOUT, PAYSTACK & FREELANCER PROFILE    -->
+    <!-- ======================================================= -->
+    <section id="view-profile" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Profile & Paystack Gateway Form -->
+        <div class="lg:col-span-7 titanium-card rounded-2xl p-6 space-y-4">
+          <div>
+            <span class="font-mono text-[11px] font-extrabold emerald-text">SAFARICOM DARAJA B2C &amp; PAYSTACK GATEWAY</span>
+            <h2 class="font-display text-xl font-bold text-slate-900">M-Pesa Payout, Paystack &amp; Freelancer Profile</h2>
+            <p class="text-xs text-slate-500">Configure your +254 Kenyan mobile number for Friday M-Pesa payouts and optionally connect your live Paystack Public Key for credit top-ups.</p>
+          </div>
+
+          <form onsubmit="saveFreelancerProfile(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1">
+                <label class="block text-xs font-bold text-slate-700">Full Legal Name</label>
+                <input id="profile-name" type="text" value="Amina Wanjiku" required
+                       class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none" />
+              </div>
+
+              <div class="space-y-1">
+                <label class="block text-xs font-bold text-slate-700">Account Email (Paystack Receipt)</label>
+                <input id="profile-email" type="email" value="amina.wanjiku@kazipulse.co.ke" required
+                       class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1">
+                <label class="block text-xs font-bold text-slate-700">Kenyan M-Pesa Number (+254)</label>
+                <div class="flex items-center steel-well rounded-xl overflow-hidden">
+                  <span class="px-3 py-2.5 font-mono text-xs font-extrabold emerald-foil">+254</span>
+                  <input id="profile-phone" type="text" value="712 345 678" oninput="handlePhoneInput(this.value)" required
+                         class="w-full bg-transparent px-3 py-2.5 font-mono text-xs font-bold text-slate-900 focus:outline-none" />
+                </div>
+                <p id="phone-validation-msg" class="text-[11px] font-semibold text-emerald-700">Valid Safaricom/Airtel KE line</p>
+              </div>
+
+              <div class="space-y-1">
+                <label class="block text-xs font-bold text-slate-700">County of Residence</label>
+                <select id="profile-county" class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none">
+                  <option value="Nairobi County" selected>Nairobi County</option>
+                  <option value="Mombasa County">Mombasa County</option>
+                  <option value="Kisumu County">Kisumu County</option>
+                  <option value="Nakuru County">Nakuru County</option>
+                  <option value="Kiambu County">Kiambu County</option>
+                  <option value="Uasin Gishu County">Uasin Gishu County</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1">
+                <label class="block text-xs font-bold text-slate-700">Primary Task Domain</label>
+                <select id="profile-domain" class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none">
+                  <option value="NLP & Swahili QA" selected>NLP &amp; Swahili QA</option>
+                  <option value="Document OCR">Document OCR</option>
+                  <option value="Geo & Maps">Geo &amp; Maps</option>
+                  <option value="Audio & Speech">Audio &amp; Speech</option>
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <label class="block text-xs font-bold text-slate-700">Paystack Public Key (Optional Live Key)</label>
+                <input id="profile-paystack-key" type="text" placeholder="pk_test_... or pk_live_..."
+                       class="w-full steel-well px-3.5 py-2.5 rounded-xl font-mono text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none" />
+                <p class="text-[10px] text-slate-500">Leave blank to use Sandbox simulation mode.</p>
+              </div>
+            </div>
+
+            <button type="submit" class="px-5 py-2.5 rounded-xl gold-foil font-extrabold text-xs">
+              Save M-Pesa &amp; Paystack Settings
+            </button>
+          </form>
+        </div>
+
+        <!-- Live Metallic M-Pesa B2C Card Preview -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="rounded-3xl p-6 text-white shadow-xl relative overflow-hidden"
+               style="background: linear-gradient(135deg, #064e3b 0%, #047857 52%, #1e293b 100%); border: 1px solid rgba(251, 191, 36, 0.55);">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-xs font-extrabold tracking-wider text-amber-300">M-PESA B2C PAYMENT CARD</span>
+              <span class="px-2 py-0.5 rounded bg-white/15 font-mono text-[10px] font-bold">PAYMENT CYCLE</span>
+            </div>
+            <div class="mt-6 space-y-1">
+              <p class="text-[10px] uppercase tracking-widest text-emerald-200">Registered Mobile Line</p>
+              <p id="card-preview-phone" class="font-mono text-xl sm:text-2xl font-extrabold tracking-wide text-amber-200">+254 712 345 678</p>
+            </div>
+            <div class="mt-6 flex items-end justify-between">
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-emerald-200">Account Holder</p>
+                <p id="card-preview-name" class="font-display font-bold text-sm">Amina Wanjiku</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[10px] uppercase tracking-wider text-emerald-200">County</p>
+                <p id="card-preview-county" class="text-xs font-semibold">Nairobi County</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="titanium-card rounded-2xl p-4 space-y-2 text-xs text-slate-600">
+            <p class="font-bold text-slate-900">Credits &amp; Payment Cycle Rules</p>
+            <p id="profile-verification-status" class="leading-relaxed">
+              New accounts start with <strong>6 bonus credits</strong>. Each task unlock deducts <strong>2 credits</strong> (1 credit = $0.04 / KES 5.20 at $1 = KES 130). Buy credit bundles via <strong>Paystack</strong> (50, 100 with 10% off, or 200 with 20% off). Earnings settle on our scheduled <strong>payment cycle (Fridays at 5:00 PM EAT)</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- VIEW 5: REFERRAL LINK & $50 BONUS PROGRAM               -->
+    <!-- ======================================================= -->
+    <section id="view-referrals" class="hidden space-y-6">
+      <!-- Hero Referral Banner -->
+      <div class="titanium-card gold-border rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full emerald-foil text-xs font-mono font-extrabold">
+            <span>PARTNER REFERRAL PROGRAM • EARN UP TO $50 (KES 6,500)</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            Share Your KaziPulse Link &amp; Earn Up to <span class="gold-text">$50.00</span> in Referral Bonuses
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Invite fellow Kenyan freelancers to join KaziPulse. Earn <strong class="text-slate-900">$5.00 (KES 650)</strong> for every verified friend who tops up credits—scaling up to <strong class="text-emerald-800">$50.00 (KES 6,500)</strong> across 10 active referrals!
+          </p>
+        </div>
+
+        <!-- Milestone Progress Card -->
+        <div class="steel-well gold-border rounded-2xl p-4 sm:p-5 lg:w-80 shrink-0 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Referral Bonus Earned</span>
+            <span id="ref-cap-badge" class="font-mono text-xs font-extrabold text-emerald-700">$15 / $50 Max</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span id="ref-earned-usd" class="font-mono text-2xl font-extrabold gold-text">$15.00</span>
+            <span id="ref-earned-kes" class="font-mono text-xs font-bold text-slate-600">(KES 1,950.00)</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+            <div id="ref-progress-bar" class="h-full emerald-foil transition-all duration-300" style="width: 30%"></div>
+          </div>
+          <p id="ref-progress-sub" class="text-[11px] text-slate-600 font-medium">3 of 10 verified referrals completed</p>
+        </div>
+      </div>
+
+      <!-- Shareable Link Box + Quick Social Buttons -->
+      <div class="titanium-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base font-bold text-slate-900">Your Unique Referral Link</h3>
+            <p class="text-xs text-slate-500">Copy and share on WhatsApp groups, X (Twitter), or Telegram to earn KES bonuses.</p>
+          </div>
+          <span id="ref-code-pill" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg chrome-badge self-start sm:self-auto">
+            CODE: KP-AMINA712
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <input id="referral-link-input" type="text" readonly value="https://kazipulse.co.ke/invite/KP-AMINA712"
+                 class="flex-1 steel-well px-3.5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold text-slate-800 focus:outline-none select-all" />
+          <button onclick="copyReferralLink()" class="px-5 py-2.5 rounded-xl gold-foil font-extrabold text-xs sm:text-sm shrink-0">
+            Copy Referral Link
+          </button>
+          <button onclick="shareReferralWhatsApp()" class="px-4 py-2.5 rounded-xl emerald-foil font-extrabold text-xs sm:text-sm shrink-0">
+            Share via WhatsApp
+          </button>
+        </div>
+
+        <!-- Reward Tiers Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <div class="steel-well rounded-xl p-3.5 space-y-1">
+            <span class="font-mono text-[11px] font-extrabold text-amber-800">TIER 1 • 1–3 INVITES</span>
+            <p class="font-display text-sm font-bold text-slate-900">$5.00 (KES 650) / Friend</p>
+            <p class="text-[11px] text-slate-600">Credited immediately once your invitee completes credit verification.</p>
+          </div>
+          <div class="steel-well rounded-xl p-3.5 space-y-1">
+            <span class="font-mono text-[11px] font-extrabold text-emerald-700">TIER 2 • 4–7 INVITES</span>
+            <p class="font-display text-sm font-bold text-slate-900">Up to $35.00 (KES 4,550)</p>
+            <p class="text-[11px] text-slate-600">Unlock priority QA batches alongside $5.00 per verified referral.</p>
+          </div>
+          <div class="steel-well gold-border rounded-xl p-3.5 space-y-1">
+            <span class="font-mono text-[11px] font-extrabold gold-text">TIER 3 • 10 INVITES MAX</span>
+            <p class="font-display text-sm font-bold text-slate-900">$50.00 (KES 6,500) Total Bonus</p>
+            <p class="text-[11px] text-slate-600">Hit 10 verified referrals to claim the full $50 ambassador cap.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invited Friends Activity Log -->
+      <div class="titanium-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-base font-bold text-slate-900">Invited Freelancers &amp; Bonus History</h3>
+            <p class="text-xs text-slate-500">Track friends who signed up with your link</p>
+          </div>
+          <button onclick="simulateReferralSignup()" class="px-3.5 py-2 rounded-xl steel-well hover:border-amber-500 text-xs font-extrabold text-slate-800">
+            + Simulate Verified Invite (+$5)
+          </button>
+        </div>
+        <div id="referral-history-list" class="divide-y divide-slate-200/80"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================= -->
+  <!-- MODAL 1: PAYSTACK TASK CREDITS REPLENISHING POPUP       -->
+  <!-- ======================================================= -->
+  <div id="unlock-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="titanium-card gold-border rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="unlock-modal-badge" class="px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">PAYSTACK CHECKOUT • KES</span>
+          <h3 id="unlock-modal-title" class="font-display text-xl font-bold text-slate-900 mt-1">Buy Task Unlock Credits</h3>
+        </div>
+        <button onclick="closeUnlockModal()" class="w-8 h-8 rounded-full chrome-badge font-bold text-slate-600">✕</button>
+      </div>
+
+      <!-- Depleted Credits Alert Banner -->
+      <div id="credits-depleted-alert" class="hidden rounded-2xl p-3 bg-amber-50 border border-amber-400/80 flex items-start gap-2.5">
+        <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold gold-foil shrink-0 mt-0.5">LOW CREDITS</span>
+        <p class="text-xs text-amber-950 font-semibold leading-snug">
+          Your task credits have depleted (fewer than 2 credits remaining). Select a credit bundle below to continue unlocking microtasks.
+        </p>
+      </div>
+
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Rate: <strong class="text-slate-900">1 Credit = $0.04</strong> (<strong class="text-slate-900">KES 5.20</strong> at $1 = KES 130) • <strong class="text-emerald-800">2 Credits</strong> per task unlock • Minimum <strong class="text-slate-900">50 Credits</strong>.
+      </p>
+
+      <!-- 3 Bundle Cards: 50, 100 (Most Popular • 10% Off), 200 (20% Off) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <!-- 50 Credits -->
+        <button type="button" id="preset-btn-50" onclick="selectCreditPreset(50)"
+                class="steel-well rounded-2xl p-3 text-left transition-all hover:border-amber-500 flex flex-col justify-between space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-extrabold text-slate-500">STARTER</span>
+            <span class="font-mono text-[10px] font-bold text-slate-500">25 unlocks</span>
+          </div>
+          <div>
+            <p class="font-display text-base font-extrabold text-slate-900">50 Credits</p>
+            <p class="font-mono text-xs font-bold text-emerald-700">$2.00 • KES 260</p>
+          </div>
+        </button>
+
+        <!-- 100 Credits (Most Popular - 10% Discount) -->
+        <button type="button" id="preset-btn-100" onclick="selectCreditPreset(100)"
+                class="titanium-card gold-border rounded-2xl p-3 text-left transition-all flex flex-col justify-between space-y-1.5 relative">
+          <div class="flex items-center justify-between gap-1">
+            <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold gold-foil">MOST POPULAR</span>
+            <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">-10% OFF</span>
+          </div>
+          <div>
+            <p class="font-display text-base font-extrabold text-slate-900">100 Credits</p>
+            <p class="font-mono text-xs font-extrabold gold-text">$3.60 • KES 468</p>
+            <p class="font-mono text-[10px] text-slate-400 line-through">$4.00 (KES 520)</p>
+          </div>
+        </button>
+
+        <!-- 200 Credits (20% Discount) -->
+        <button type="button" id="preset-btn-200" onclick="selectCreditPreset(200)"
+                class="steel-well rounded-2xl p-3 text-left transition-all hover:border-amber-500 flex flex-col justify-between space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-mono text-[10px] font-extrabold text-slate-600">PRO VALUE</span>
+            <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">-20% OFF</span>
+          </div>
+          <div>
+            <p class="font-display text-base font-extrabold text-slate-900">200 Credits</p>
+            <p class="font-mono text-xs font-extrabold text-emerald-700">$6.40 • KES 832</p>
+            <p class="font-mono text-[10px] text-slate-400 line-through">$8.00 (KES 1,040)</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Custom Credit Quantity & Checkout Summary -->
+      <div class="steel-well rounded-2xl p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <label for="deposit-credits-input" class="font-bold text-slate-700">Credit Quantity (Min. 50):</label>
+          <input id="deposit-credits-input" type="number" min="50" step="10" value="100" oninput="updateCreditDepositCalc()"
+                 class="w-28 bg-white border border-slate-300 px-2.5 py-1.5 rounded-xl font-mono text-xs font-extrabold text-right text-slate-900 focus:outline-none" />
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Current Credit Balance:</span>
+          <span id="modal-current-credits" class="font-mono font-bold text-slate-900">6 Credits ($0.24)</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Paystack Receipt Email:</span>
+          <span id="unlock-modal-email" class="font-mono font-bold text-slate-900 truncate max-w-[190px]">amina.wanjiku@kazipulse.co.ke</span>
+        </div>
+        <div class="pt-1.5 border-t border-slate-200/80 flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-slate-800">Paystack Total:</span>
+            <span id="deposit-discount-badge" class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">10% DISCOUNT APPLIED</span>
+          </div>
+          <span id="deposit-total-cost" class="font-mono font-extrabold gold-text">$3.60 (KES 468.00)</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button onclick="closeUnlockModal()" class="py-2.5 px-4 rounded-xl chrome-badge font-bold text-xs">
+          Cancel
+        </button>
+        <button id="confirm-credit-deposit-btn" onclick="initiatePaystackCreditCheckout()" class="flex-1 py-2.5 px-4 rounded-xl emerald-foil font-extrabold text-xs sm:text-sm">
+          Pay with Paystack (KES 468)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- MODAL 2: SCHEDULED M-PESA B2C WITHDRAWAL                -->
+  <!-- ======================================================= -->
+  <div id="payout-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="titanium-card gold-border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">M-PESA B2C PAYMENT CYCLE</span>
+          <h3 class="font-display text-xl font-bold text-slate-900 mt-1">Request M-Pesa KES Payout</h3>
+        </div>
+        <button onclick="closePayoutModal()" class="w-8 h-8 rounded-full chrome-badge font-bold text-slate-600">✕</button>
+      </div>
+
+      <div class="steel-well rounded-2xl p-3.5 space-y-1.5 text-xs">
+        <div class="flex justify-between">
+          <span class="text-slate-500">Recipient Line:</span>
+          <span id="payout-modal-phone" class="font-mono font-bold text-slate-900">+254 712 345 678</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Available Earnings:</span>
+          <span id="payout-modal-avail" class="font-mono font-extrabold gold-text">KES 2,450.00</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Payment Cycle:</span>
+          <span class="font-mono font-bold text-emerald-700">Fridays, 5:00 PM EAT</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="withdraw-amount-input" class="block text-xs font-bold text-slate-700">Withdrawal Amount (KES)</label>
+        <input id="withdraw-amount-input" type="number" min="100" step="50" value="1000"
+               class="w-full steel-well px-3.5 py-2.5 rounded-xl font-mono text-sm font-extrabold text-slate-900 focus:outline-none" />
+        <p class="text-[11px] text-amber-800 font-medium">
+          All payout requests enter <strong>Processing</strong> status immediately and are settled externally on our scheduled payment cycle.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-1">
+        <button onclick="closePayoutModal()" class="flex-1 py-2.5 rounded-xl chrome-badge font-bold text-xs">
+          Cancel
+        </button>
+        <button onclick="confirmMpesaWithdrawal()" class="flex-1 py-2.5 rounded-xl emerald-foil font-extrabold text-xs">
+          Queue Payout Request
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- TOAST NOTIFICATION CONTAINER                            -->
+  <!-- ======================================================= -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ======================================================= -->
+  <!-- APPLICATION LOGIC                                       -->
+  <!-- ======================================================= -->
+  <script>
+    // --- Currency & Credit Economics ($1 = KES 130 | 1 Credit = $0.04 | 2 Credits/Unlock) ---
+    const KES_PER_USD = 130;
+    const CREDIT_PRICE_USD = 0.04;
+    const CREDIT_PRICE_KES = CREDIT_PRICE_USD * KES_PER_USD; // KES 5.20
+    const MIN_CREDIT_DEPOSIT = 50;
+    const INITIAL_BONUS_CREDITS = 6;
+    const CREDITS_PER_TASK_UNLOCK = 2;
+    const MIN_QA_WORDS = 70;
+
+    // Replace with your live Paystack Public Key (pk_live_...) when going live
+    const DEFAULT_PAYSTACK_PUBLIC_KEY = 'pk_test_0000000000000000000000000000000000000000';
+
+    function formatKES(amount) {
+      return `KES ${Number(amount).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function formatUSD(kesAmount) {
+      return `$${(kesAmount / KES_PER_USD).toFixed(2)}`;
+    }
+
+    function countWords(text) {
+      const cleaned = String(text || '').trim();
+      if (!cleaned) return 0;
+      return cleaned.split(/\s+/).filter(Boolean).length;
+    }
+
+    // --- Helper: Deterministic 24-character Lowercase Hex IDs ---
+    function generateHexId(index) {
+      const seed = (index + 1) * 2654435761;
+      const partA = (seed >>> 0).toString(16).padStart(8, '0');
+      const partB = ((seed ^ 0x5f8d0d55) >>> 0).toString(16).padStart(8, '0');
+      const partC = ((seed + 0x1b7156c4) >>> 0).toString(16).padStart(8, '0');
+      return `${partA}${partB}${partC}`.toLowerCase();
+    }
+
+    // --- First 3 Starter Tasks ---
+    const STARTER_TASKS = [
+      {
+        code: '5f8d0d55b54764421b7156c4',
+        title: 'Quick Consumer Poll: Mobile Money App Preferences',
+        domain: 'Surveys & Research',
+        payoutUSD: 0.45,
+        payoutKES: Math.round(0.45 * KES_PER_USD), // KES 59
+        estMinutes: 3,
+        status: 'In Progress',
+        prompt: 'Short Consumer Study (3 mins): Which feature matters most when sending daily M-Pesa or mobile wallet transfers in Kenya?',
+        writingGuidance: 'In at least 70 words, explain why your chosen mobile money feature matters in everyday Kenyan transactions (e.g., matatu fares, merchant tills, or family transfers) and compare it briefly against the other options.',
+        options: ['Instant Transaction Speed', 'Low / Zero Transfer Fees', 'Clear Till & Paybill History', 'Offline USSD Reliability'],
+        rules: [
+          'Answer honestly based on your personal mobile banking habits.',
+          'Ensure a single primary preference is selected before submitting.',
+          'Confirm your 70+ word rationale reflects East African consumer context.'
+        ]
+      },
+      {
+        code: '5f8d0d55b54764421b7156c5',
+        title: 'Swahili-English Code-Switch Intent Tagging',
+        domain: 'NLP & Swahili QA',
+        payoutUSD: 0.50,
+        payoutKES: Math.round(0.50 * KES_PER_USD), // KES 65
+        estMinutes: 3,
+        status: 'Open',
+        prompt: 'Utterance: "Niaje bro, nitumie hiyo float kwa M-Pesa kabla sijaingia matatu ya Rongai." — Identify the primary user intent.',
+        writingGuidance: 'In at least 70 words, break down the Sheng and Kiswahili keywords ("nitumie", "float", "kwa M-Pesa", "matatu ya Rongai") and explain why your selected intent tag is accurate while ruling out the distractors.',
+        options: ['Peer-to-Peer Money Transfer', 'Matatu Fare Inquiry', 'Airtime Top-Up Request', 'Merchant Till Payment'],
+        rules: [
+          'Preserve Sheng and Kiswahili lexical nuance without literal over-translation.',
+          'Verify mobile money context ("float kwa M-Pesa") is accurately mapped.',
+          'Confirm zero personally identifiable phone numbers appear in your written response.'
+        ]
+      },
+      {
+        code: '5f8d0d55b54764421b7156c6',
+        title: 'Lipa Na M-Pesa Till Slip Total Verification',
+        domain: 'Document OCR',
+        payoutUSD: 0.40,
+        payoutKES: Math.round(0.40 * KES_PER_USD), // KES 52
+        estMinutes: 3,
+        status: 'Open',
+        prompt: 'Receipt Snippet: "TILL 849201 • NAIVAS WESTLANDS • SUBTOTAL: 1,420.00 • VAT 16%: 227.20 • TOTAL PAID: KES 1,647.20" — Verify OCR arithmetic.',
+        writingGuidance: 'In at least 70 words, document your step-by-step audit of the subtotal, 16% VAT calculation, till number formatting, and final KES total to verify the receipt OCR output.',
+        options: ['Exact Match (KES 1,647.20)', 'Subtotal Mismatch', 'Missing Till Number', 'Illegible Currency Symbol'],
+        rules: [
+          'Verify 16% VAT calculation matches Kenyan eTIMS receipt rounding.',
+          'Confirm the 6-digit Lipa Na M-Pesa Buy Goods Till number is intact.',
+          'Ensure KES currency prefix is properly normalized in your audit.'
+        ]
+      }
+    ];
+
+    // --- Realistic Pool of Surveys, Polls, Demographic Forms & Simple Microtasks ($0.10 - $3.00) ---
+    const QUESTION_BANK = [
+      {
+        title: 'Opinion Poll: Morning Commute & Matatu Fares',
+        domain: 'Surveys & Research',
+        payoutUSD: 0.25,
+        estMinutes: 3,
+        prompt: 'Opinion Poll (3 mins): How has your daily commute time in your town or city changed over the past 6 months?',
+        writingGuidance: 'Write at least 70 words describing your typical weekday commute route, peak-hour traffic or matatu fare changes, and why you selected your answer.',
+        options: ['Significantly Faster', 'About the Same', 'Slightly Slower', 'Much Slower Due to Traffic'],
+        rules: [
+          'Select the option that best reflects your regular weekday commute.',
+          'Provide a clear, 70+ word explanation grounded in local commute conditions.'
+        ]
+      },
+      {
+        title: 'Household Energy & Cooking Fuel Questionnaire',
+        domain: 'Surveys & Research',
+        payoutUSD: 0.45,
+        estMinutes: 3,
+        prompt: 'Demographic & Household Study (3 mins): What is the primary cooking energy source used in your household during weekdays?',
+        writingGuidance: 'Write at least 70 words explaining your household cooking fuel choice, refill or electricity cost considerations, and how frequently you use secondary backup fuels.',
+        options: ['LPG Gas Cylinder (6kg / 13kg)', 'Electric Induction / Coil Cooker', 'Briquettes / Charcoal', 'Solar / Biogas System'],
+        rules: [
+          'Reflect primary weekday household usage accurately.',
+          'Check that no personal home address details are entered in your written explanation.'
+        ]
+      },
+      {
+        title: 'Digital Banking & Micro-Savings Product Feedback Form',
+        domain: 'Surveys & Research',
+        payoutUSD: 0.85,
+        estMinutes: 5,
+        prompt: 'Product Feedback Study (5 mins): When choosing a mobile savings lock-box (e.g., M-Shwari, KCB M-Pesa, or SACCO app), what drives your trust most?',
+        writingGuidance: 'Write at least 70 words evaluating the security, interest transparency, and liquidity features that influence your trust in Kenyan mobile savings products.',
+        options: ['CBK Regulation & Bank Backing', 'Transparent Annual Interest Rate', 'Emergency Withdrawal Flexibility', 'Zero Ledger Maintenance Fees'],
+        rules: [
+          'Evaluate product attributes from an end-user consumer perspective.',
+          'Ensure response aligns with Kenyan mobile finance offerings.',
+          'Provide a detailed 70+ word rationale supporting your selection.'
+        ]
+      },
+      {
+        title: 'E-Commerce Checkout & Delivery Experience Survey',
+        domain: 'Surveys & Research',
+        payoutUSD: 1.25,
+        estMinutes: 6,
+        prompt: 'UX Research Study (6 mins): What is the #1 reason you abandon an online shopping cart on Kenyan e-commerce stores?',
+        writingGuidance: 'Write at least 70 words describing a real or realistic online checkout friction point in Kenya, including rider delivery fees, M-Pesa pay-on-delivery trust, or delivery ETAs.',
+        options: ['High Last-Mile Rider Delivery Fee', 'No Pay-on-Delivery M-Pesa Option', 'Unclear Delivery Window', 'Mandatory Account Creation'],
+        rules: [
+          'Base selection on actual online ordering experience in the last 90 days.',
+          'Confirm all mandatory study attention checks are satisfied.',
+          'Include a thorough 70+ word consumer UX explanation.'
+        ]
+      },
+      {
+        title: 'Comprehensive East African Youth Employment & Remote Work Study',
+        domain: 'Surveys & Research',
+        payoutUSD: 2.40,
+        estMinutes: 12,
+        prompt: 'Long-Form Research Study (12 mins): Which digital skill or infrastructure upgrade would most increase your monthly remote earning potential?',
+        writingGuidance: 'Write at least 70 words analyzing how internet reliability, AI QA training, or cross-border payment rails impact remote digital work opportunities in East Africa.',
+        options: ['Affordable High-Speed Fiber / 5G', 'AI Data Annotation & QA Certification', 'Cross-Border USD/KES Payment Rails', 'Laptop / Workstation Financing'],
+        rules: [
+          'Complete demographic consistency check across career stage and region.',
+          'Verify thoughtful evaluation of primary economic barrier.',
+          'Confirm full compliance with the 70-word analytical requirement.'
+        ]
+      },
+      {
+        title: 'Consumer Healthcare & Pharmacy Access Multi-Part Survey',
+        domain: 'Surveys & Research',
+        payoutUSD: 2.85,
+        estMinutes: 14,
+        prompt: 'Multi-Section Health Access Study (14 mins): How do you typically verify that a neighborhood chemist or pharmacy is licensed before purchasing prescription medicine?',
+        writingGuidance: 'Write at least 70 words explaining how consumers check pharmacy legitimacy, pharmacist guidance, and packaging authenticity without sharing private medical records.',
+        options: ['Pharmacy & Poisons Board QR/License Display', 'Hospital / Doctor Referral', 'Established National Pharmacy Chain', 'Pharmacist Consultation Quality'],
+        rules: [
+          'Verify realistic consumer behavior without sharing personal medical records.',
+          'Ensure all multi-section study criteria are reviewed.',
+          'Provide a clear, 70+ word explanation of your verification habits.'
+        ]
+      },
+      {
+        title: 'Sentiment & Context Check: Kenyan Premier League Match Post',
+        domain: 'Surveys & Research',
+        payoutUSD: 0.30,
+        estMinutes: 3,
+        prompt: 'Fan Commentary Study (3 mins): Classify the tone of this match post — "Gor Mahia second-half pressing today was pure class, deserved all 3 points!"',
+        writingGuidance: 'Write at least 70 words analyzing the emotional tone, football terminology ("second-half pressing", "pure class"), and why the post is unambiguously positive rather than sarcastic.',
+        options: ['Positive / Enthusiastic', 'Neutral / Informational', 'Negative / Critical', 'Sarcastic'],
+        rules: [
+          'Assess emotional polarity accurately.',
+          'Support your sentiment tag with at least 70 words of textual evidence.'
+        ]
+      },
+      {
+        title: 'Kiswahili News Headline Fluency & Grammar Audit',
+        domain: 'NLP & Swahili QA',
+        payoutUSD: 0.60,
+        estMinutes: 4,
+        prompt: 'Sentence: "Wakulima wa kahawa katika kaunti ya Nyeri wamepongeza mpango mpya wa malipo ya moja kwa moja." — Rate standard Kiswahili grammatical fluency.',
+        writingGuidance: 'Write at least 70 words evaluating the Kiswahili noun-class agreement (ngeli ya A-WA and U-I), tense markers ("wamepongeza"), and natural journalistic phrasing.',
+        options: ['Natural Standard Kiswahili (5/5)', 'Minor Preposition Issue (4/5)', 'Awkward Machine Translation (2/5)', 'Ungrammatical (1/5)'],
+        rules: [
+          'Check noun-class agreement ("Wakulima... wamepongeza", "mpango mpya").',
+          'Confirm standard Kiswahili orthography without Sheng mixing in your review.'
+        ]
+      },
+      {
+        title: 'KPLC Prepaid Token SMS Field Extraction Check',
+        domain: 'Document OCR',
+        payoutUSD: 0.55,
+        estMinutes: 4,
+        prompt: 'SMS Text: "MTR: 14290881234 • TOKEN: 4829-1049-8821-3304-9102 • UNITS: 42.6 KWH • AMT: KES 1,200.00" — Validate 20-digit token integrity.',
+        writingGuidance: 'Write at least 70 words confirming the 11-digit meter format, the five 4-digit token blocks, the KWH unit decimal precision, and the KES tariff amount.',
+        options: ['Valid 20-Digit Token & Units', 'Truncated Token Digits', 'Meter Number Mismatch', 'Corrupted KWH Value'],
+        rules: [
+          'Count all five 4-digit token blocks (20 digits total).',
+          'Confirm meter number is 11 digits and units match numeric float.'
+        ]
+      },
+      {
+        title: 'Nairobi CBD & Westlands Matatu Stage Pin Verification',
+        domain: 'Geo & Maps',
+        payoutUSD: 0.70,
+        estMinutes: 4,
+        prompt: 'Map Pin: "Odeon Cinema Stage (Route 46 / Kawangware) • Lat: -1.2836, Lng: 36.8245" — Confirm street-corner accuracy.',
+        writingGuidance: 'Write at least 70 words verifying the surrounding CBD landmarks (Tom Mboya Street, Latema Road, Odeon Cinema), route signage, and pedestrian boarding safety.',
+        options: ['Exact Stage Location', 'Pin Shifted >50m', 'Duplicate Stage Pin', 'Closed / Relocated Stage'],
+        rules: [
+          'Verify intersection alignment near Tom Mboya St / Latema Rd.',
+          'Confirm route number corresponds to active Nairobi stage signage.'
+        ]
+      },
+      {
+        title: 'Swahili Voice Prompt Accent & Clarity Tagging',
+        domain: 'Audio & Speech',
+        payoutUSD: 0.95,
+        estMinutes: 4,
+        prompt: 'Transcript Clip: "Karibu katika huduma yetu ya wateja, tafadhali bonyeza namba moja kuendelea." — Classify speaker dialect & clarity.',
+        writingGuidance: 'Write at least 70 words describing the IVR customer-service phrasing, pronunciation clarity, pacing for telephone callers, and absence of disruptive background noise.',
+        options: ['Clear Coastal / Standard Swahili', 'Clear Upcountry / Nairobi Swahili', 'Background Matatu Noise', 'Clipped Audio Ending'],
+        rules: [
+          'Verify transcript matches spoken words verbatim.',
+          'Flag background traffic noise only if intelligibility drops below 90%.'
+        ]
+      }
+    ];
+
+    // --- Generate Endless Realistic Microtask Catalog (Starts with 100) ---
+    function buildTaskBatch(startIndex, count) {
+      const batch = [];
+      for (let i = 0; i < count; i++) {
+        const globalIdx = startIndex + i;
+        if (globalIdx < STARTER_TASKS.length) {
+          batch.push({ ...STARTER_TASKS[globalIdx] });
+          continue;
+        }
+        const template = QUESTION_BANK[(globalIdx - STARTER_TASKS.length) % QUESTION_BANK.length];
+        const batchCycle = Math.floor((globalIdx - STARTER_TASKS.length) / QUESTION_BANK.length) + 1;
+        const variance = ((globalIdx % 5) - 2) * 0.05;
+        const clampedUSD = Math.min(3.00, Math.max(0.10, Number((template.payoutUSD + variance).toFixed(2))));
+        const payoutKES = Math.max(13, Math.round(clampedUSD * KES_PER_USD));
+
+        batch.push({
+          code: generateHexId(globalIdx),
+          title: batchCycle > 1 ? `${template.title} (Cohort #${batchCycle})` : template.title,
+          domain: template.domain,
+          payoutUSD: clampedUSD,
+          payoutKES,
+          estMinutes: template.estMinutes,
+          status: 'Open',
+          prompt: template.prompt,
+          writingGuidance: template.writingGuidance,
+          options: [...template.options],
+          rules: [...template.rules]
+        });
+      }
+      return batch;
+    }
+
+    // --- Recent Simulated Community Activity Feed (Motivation Only) ---
+    const SIMULATED_RECENT_FEED = [
+      { title: 'Wanjiru M. (Nairobi) — Surveys & Research Payout', time: 'Just now', amountKES: 185.00, type: 'credit', status: 'Credited' },
+      { title: 'Kevin Kiprop — Referral Bonus ($5.00)', time: '2 mins ago', amountKES: 650.00, type: 'referral', status: 'Credited' },
+      { title: 'Otieno D. (Kisumu) — Swahili NLP QA Verified', time: '5 mins ago', amountKES: 110.00, type: 'credit', status: 'Credited' },
+      { title: 'M-Pesa B2C Payment Cycle (+254 718 *** 419)', time: '9 mins ago', amountKES: 2400.00, type: 'withdrawal', status: 'Disbursed' },
+      { title: 'Chebet R. (Nakuru) — Document OCR Audit', time: '14 mins ago', amountKES: 95.00, type: 'credit', status: 'Credited' },
+      { title: 'Kamau P. (Kiambu) — Geo & Maps Pin Check', time: '19 mins ago', amountKES: 135.00, type: 'credit', status: 'Credited' },
+      { title: 'Faith Njeri — Referral Bonus ($5.00)', time: '26 mins ago', amountKES: 650.00, type: 'referral', status: 'Credited' },
+      { title: 'Hassan A. (Mombasa) — Consumer Product Study', time: '34 mins ago', amountKES: 310.00, type: 'credit', status: 'Credited' },
+      { title: 'Moraa E. (Kisii) — Audio & Speech Clarity QA', time: '42 mins ago', amountKES: 155.00, type: 'credit', status: 'Credited' },
+      { title: 'M-Pesa B2C Payment Cycle (+254 722 *** 904)', time: '51 mins ago', amountKES: 1850.00, type: 'withdrawal', status: 'Disbursed' }
+    ];
+
+    const MOTIVATIONAL_PULSE_POOL = [
+      { title: 'Njoroge T. (Thika) — Surveys & Research Payout', amountKES: 145.00, type: 'credit', status: 'Credited' },
+      { title: 'Akinyi S. (Mombasa) — Swahili NLP QA Verified', amountKES: 125.00, type: 'credit', status: 'Credited' },
+      { title: 'Mutua B. (Machakos) — Referral Bonus ($5.00)', amountKES: 650.00, type: 'referral', status: 'Credited' },
+      { title: 'Kipchoge E. (Eldoret) — Document OCR Audit', amountKES: 97.00, type: 'credit', status: 'Credited' },
+      { title: 'Wambui G. (Nairobi) — Multi-Part Health Study', amountKES: 370.00, type: 'credit', status: 'Credited' },
+      { title: 'Odhiambo L. (Kisumu) — Geo & Maps Stage Check', amountKES: 115.00, type: 'credit', status: 'Credited' }
+    ];
+
+    // --- Application State ---
+    const state = {
+      currentView: 'overview',
+      balanceKES: 2450.00,
+      creditBalance: INITIAL_BONUS_CREDITS,
+      unlockedTaskCodes: {
+        '5f8d0d55b54764421b7156c4': true
+      },
+      tasks: buildTaskBatch(0, 100),
+      activeTaskCode: '5f8d0d55b54764421b7156c4',
+      selectedClassification: 'Instant Transaction Speed',
+      qaWrittenResponse: '',
+      checkedRules: {},
+      selectedDomain: 'All',
+      searchQuery: '',
+      sortBy: 'default',
+      currentPage: 1,
+      pageSize: 15,
+      profile: {
+        name: 'Amina Wanjiku',
+        email: 'amina.wanjiku@kazipulse.co.ke',
+        phoneRaw: '712 345 678',
+        county: 'Nairobi County',
+        domain: 'NLP & Swahili QA',
+        paystackPublicKey: ''
+      },
+      referrals: {
+        earnedUSD: 15.00,
+        maxUSD: 50.00,
+        perInviteUSD: 5.00,
+        history: [
+          { name: 'Kevin Kiprop', county: 'Uasin Gishu', status: 'Verified', bonusUSD: 5.00, time: '4 hours ago' },
+          { name: 'Faith Njeri', county: 'Kiambu', status: 'Verified', bonusUSD: 5.00, time: '2 days ago' },
+          { name: 'Brian Ochieng', county: 'Kisumu', status: 'Verified', bonusUSD: 5.00, time: '5 days ago' }
+        ]
+      },
+      ledger: [...SIMULATED_RECENT_FEED],
+      ledgerStreamTick: 0
+    };
+
+    // --- Validation & Formatting Helpers ---
+    function isValidKenyanPhone(raw) {
+      const digits = String(raw).replace(/\D/g, '');
+      return /^(?:254|0)?[17]\d{8}$/.test(digits);
+    }
+
+    function formatKenyanPhoneDisplay(raw) {
+      const digits = String(raw).replace(/\D/g, '');
+      let local = digits;
+      if (local.startsWith('254')) local = local.slice(3);
+      if (local.startsWith('0')) local = local.slice(1);
+      local = local.slice(0, 9);
+      if (local.length === 9) {
+        return `+254 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
+      }
+      return `+254 ${raw}`;
+    }
+
+    function getReferralCode() {
+      const first = (state.profile.name.trim().split(/\s+/)[0] || 'AMINA').toUpperCase().replace(/[^A-Z]/g, '');
+      const digits = state.profile.phoneRaw.replace(/\D/g, '').slice(0, 3) || '712';
+      return `KP-${first}${digits}`;
+    }
+
+    function isTaskUnlocked(task) {
+      return !!state.unlockedTaskCodes[task.code] || task.status === 'Completed';
+    }
+
+    // --- Balance Dropdown Controls ---
+    function toggleBalanceMenu(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('balance-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function closeBalanceMenu() {
+      const menu = document.getElementById('balance-menu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('balance-dropdown-wrapper');
+      if (wrapper && !wrapper.contains(e.target)) {
+        closeBalanceMenu();
+      }
+    });
+
+    // --- Navigation & View Switching ---
+    function switchView(viewName) {
+      state.currentView = viewName;
+      const views = ['home', 'overview', 'tasks', 'checklist', 'profile', 'referrals'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-nav') === viewName;
+        if (isMatch) {
+          btn.classList.add('gold-foil', 'text-slate-900');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('gold-foil', 'text-slate-900');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      if (viewName === 'tasks') renderTasksBoard();
+      if (viewName === 'checklist') renderQAChecklist();
+      if (viewName === 'referrals') renderReferralsView();
+      if (viewName === 'overview') {
+        renderFeaturedTasks();
+        renderLedger();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterTasksByDomain(domain) {
+      state.selectedDomain = domain;
+      state.currentPage = 1;
+      switchView('tasks');
+    }
+
+    // --- Sync Wallet, Credits, Counts & Referral Telemetry ---
+    function syncBalanceUI(animate = false) {
+      const formatted = formatKES(state.balanceKES);
+      const headerEl = document.getElementById('header-balance');
+      const dropdownEl = document.getElementById('dropdown-balance-display');
+      const kpiEl = document.getElementById('kpi-balance');
+      const modalAvailEl = document.getElementById('payout-modal-avail');
+
+      const headerCreditsEl = document.getElementById('header-credits-balance');
+      const dropdownCreditsEl = document.getElementById('dropdown-credits-display');
+      const kpiCreditsEl = document.getElementById('kpi-credits-balance');
+      const tasksCreditPill = document.getElementById('tasks-board-credit-pill');
+
+      if (headerEl) {
+        headerEl.textContent = formatted;
+        if (animate) {
+          headerEl.classList.remove('balance-pop');
+          void headerEl.offsetWidth;
+          headerEl.classList.add('balance-pop');
+        }
+      }
+      if (dropdownEl) dropdownEl.textContent = formatted;
+      if (kpiEl) kpiEl.textContent = formatted;
+      if (modalAvailEl) modalAvailEl.textContent = formatted;
+
+      const unlocksLeft = Math.floor(state.creditBalance / CREDITS_PER_TASK_UNLOCK);
+      if (headerCreditsEl) {
+        headerCreditsEl.textContent = state.creditBalance;
+        if (animate) {
+          headerCreditsEl.classList.remove('balance-pop');
+          void headerCreditsEl.offsetWidth;
+          headerCreditsEl.classList.add('balance-pop');
+        }
+      }
+      if (dropdownCreditsEl) {
+        dropdownCreditsEl.textContent = `Task Credits: ${state.creditBalance} Credits ($${(state.creditBalance * CREDIT_PRICE_USD).toFixed(2)})`;
+      }
+      if (kpiCreditsEl) {
+        kpiCreditsEl.textContent = `${state.creditBalance} Credit${state.creditBalance === 1 ? '' : 's'}`;
+      }
+      if (tasksCreditPill) {
+        tasksCreditPill.textContent = `Balance: ${state.creditBalance} Credits (${unlocksLeft} unlock${unlocksLeft === 1 ? '' : 's'} left)`;
+      }
+
+      const openTasks = state.tasks.filter((t) => t.status !== 'Completed');
+      const openPoolKES = openTasks.reduce((sum, t) => sum + t.payoutKES, 0);
+
+      const navCount = document.getElementById('nav-task-count');
+      const mobCount = document.getElementById('mobile-nav-task-count');
+      const featuredAll = document.getElementById('featured-all-count');
+      const kpiPool = document.getElementById('kpi-open-pool');
+      const kpiCount = document.getElementById('kpi-open-count');
+      const kpiRef = document.getElementById('kpi-referral-earned');
+
+      if (navCount) navCount.textContent = openTasks.length;
+      if (mobCount) mobCount.textContent = openTasks.length;
+      if (featuredAll) featuredAll.textContent = openTasks.length;
+      if (kpiPool) kpiPool.textContent = formatKES(openPoolKES);
+      if (kpiCount) kpiCount.textContent = `${openTasks.length} active microtasks`;
+      if (kpiRef) kpiRef.textContent = `$${state.referrals.earnedUSD.toFixed(2)} / $50`;
+    }
+
+    // --- Render Compact Task Row HTML ---
+    function buildCompactTaskRowHTML(task) {
+      const unlocked = isTaskUnlocked(task);
+      const isCompleted = task.status === 'Completed';
+      const usdBadge = formatUSD(task.payoutKES);
+
+      return `
+        <div onclick="handleTaskAction('${task.code}')"
+             class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+               !unlocked
+                 ? 'bg-slate-200/75 border-slate-300/80 opacity-85 hover:opacity-100'
+                 : isCompleted
+                 ? 'bg-emerald-50/70 border-emerald-300/70'
+                 : 'titanium-card hover:gold-border'
+             }">
+          <div class="min-w-0 flex-1 flex items-center gap-2.5">
+            <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
+              !unlocked ? 'bg-slate-300 text-slate-700' : 'chrome-badge'
+            }">
+              ${task.code.slice(0, 8)}…
+            </span>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+              task.domain === 'Surveys & Research'
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300/70'
+                : 'bg-slate-200/80 text-slate-700'
+            }">
+              ${task.domain}
+            </span>
+            <p class="text-xs font-bold truncate ${!unlocked ? 'text-slate-700' : 'text-slate-900'}">
+              ${task.title}
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="hidden md:inline text-[11px] font-mono text-slate-500">${task.estMinutes}m</span>
+            <div class="text-right">
+              <span class="font-mono text-xs font-extrabold ${!unlocked ? 'text-slate-700' : 'gold-text'}">
+                ${formatKES(task.payoutKES)}
+              </span>
+              <span class="font-mono text-[10px] font-bold text-slate-500 ml-1">(${usdBadge})</span>
+            </div>
+            ${
+              !unlocked
+                ? `<button type="button" onclick="event.stopPropagation(); handleTaskAction('${task.code}');" class="px-2.5 py-1 rounded-lg bg-slate-300 hover:bg-amber-200 text-slate-800 font-mono text-[10px] font-extrabold">UNLOCK • ${CREDITS_PER_TASK_UNLOCK} CR</button>`
+                : isCompleted
+                ? `<span class="px-2.5 py-1 rounded-lg emerald-foil font-mono text-[10px] font-extrabold">DONE</span>`
+                : `<button type="button" onclick="event.stopPropagation(); handleTaskAction('${task.code}');" class="px-3 py-1 rounded-lg gold-foil font-extrabold text-[11px]">Work</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Featured Starter Tasks on Overview ---
+    function renderFeaturedTasks() {
+      const container = document.getElementById('featured-tasks-list');
+      if (!container) return;
+      container.innerHTML = state.tasks
+        .slice(0, 6)
+        .map((task) => buildCompactTaskRowHTML(task))
+        .join('');
+    }
+
+    // --- Task Board Filtering, Sorting & 15-Per-Page Pagination ---
+    function getFilteredTasks() {
+      return state.tasks
+        .map((task, globalIndex) => ({ task, globalIndex }))
+        .filter(({ task }) => {
+          const domainMatch = state.selectedDomain === 'All' || task.domain === state.selectedDomain;
+          const q = state.searchQuery.trim().toLowerCase();
+          const searchMatch =
+            !q ||
+            task.title.toLowerCase().includes(q) ||
+            task.code.toLowerCase().includes(q) ||
+            task.domain.toLowerCase().includes(q);
+          return domainMatch && searchMatch;
+        })
+        .sort((a, b) => {
+          if (state.sortBy === 'payout-desc') return b.task.payoutKES - a.task.payoutKES;
+          if (state.sortBy === 'time-asc') return a.task.estMinutes - b.task.estMinutes;
+          return a.globalIndex - b.globalIndex;
+        });
+    }
+
+    function renderTasksBoard() {
+      const domains = ['All', 'Surveys & Research', 'NLP & Swahili QA', 'Document OCR', 'Geo & Maps', 'Audio & Speech'];
+      const pillsEl = document.getElementById('domain-filter-pills');
+      if (pillsEl) {
+        pillsEl.innerHTML = domains
+          .map((dom) => {
+            const active = state.selectedDomain === dom;
+            return `<button onclick="filterTasksByDomain('${dom}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+              active ? 'gold-foil text-slate-900' : 'chrome-badge hover:border-amber-400'
+            }">${dom}</button>`;
+          })
+          .join('');
+      }
+
+      const filtered = getFilteredTasks();
+      const totalItems = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / state.pageSize));
+      if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+      const startIdx = (state.currentPage - 1) * state.pageSize;
+      const pageSlice = filtered.slice(startIdx, startIdx + state.pageSize);
+
+      const gridEl = document.getElementById('tasks-grid');
+      if (gridEl) {
+        gridEl.innerHTML = pageSlice.length
+          ? pageSlice.map(({ task }) => buildCompactTaskRowHTML(task)).join('')
+          : `<div class="titanium-card rounded-2xl p-6 text-center text-xs text-slate-500">No microtasks match your current filter.</div>`;
+      }
+
+      const rangeEl = document.getElementById('pagination-range-label');
+      if (rangeEl) {
+        const from = totalItems === 0 ? 0 : startIdx + 1;
+        const to = Math.min(startIdx + state.pageSize, totalItems);
+        rangeEl.textContent = `Showing ${from}–${to} of ${totalItems} tasks`;
+      }
+
+      const prevBtn = document.getElementById('page-prev-btn');
+      const nextBtn = document.getElementById('page-next-btn');
+      if (prevBtn) prevBtn.disabled = state.currentPage <= 1;
+      if (nextBtn) nextBtn.disabled = false;
+
+      const pagesContainer = document.getElementById('page-numbers-container');
+      if (pagesContainer) {
+        const buttons = [];
+        for (let p = 1; p <= totalPages; p++) {
+          const isCurrent = p === state.currentPage;
+          buttons.push(
+            `<button onclick="goToTaskPage(${p})" class="w-7 h-7 rounded-lg font-mono text-xs font-extrabold ${
+              isCurrent ? 'gold-foil text-slate-900' : 'chrome-badge hover:border-amber-400'
+            }">${p}</button>`
+          );
+        }
+        pagesContainer.innerHTML = buttons.join('');
+      }
+    }
+
+    function handleTaskSearch(val) {
+      state.searchQuery = val;
+      state.currentPage = 1;
+      renderTasksBoard();
+    }
+
+    function handleTaskSort(val) {
+      state.sortBy = val;
+      state.currentPage = 1;
+      renderTasksBoard();
+    }
+
+    function goToTaskPage(page) {
+      state.currentPage = page;
+      renderTasksBoard();
+    }
+
+    function changeTaskPage(delta) {
+      const filtered = getFilteredTasks();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+      if (delta > 0 && state.currentPage >= totalPages) {
+        loadMoreEndlessTasks(25);
+        state.currentPage += 1;
+        renderTasksBoard();
+        return;
+      }
+      state.currentPage = Math.min(totalPages, Math.max(1, state.currentPage + delta));
+      renderTasksBoard();
+    }
+
+    function loadMoreEndlessTasks(count = 25) {
+      const nextBatch = buildTaskBatch(state.tasks.length, count);
+      state.tasks.push(...nextBatch);
+      syncBalanceUI();
+      renderTasksBoard();
+      renderFeaturedTasks();
+      showToast('Endless Queue Updated', `Added ${count} new studies & microtasks (${state.tasks.length} total).`, 'info');
+    }
+
+    // --- Task Claiming (2 Credits Unlock) & Credit Replenishing Popup ---
+    function handleTaskAction(taskCode) {
+      const task = state.tasks.find((t) => t.code === taskCode);
+      if (!task) return;
+
+      if (!isTaskUnlocked(task)) {
+        if (state.creditBalance < CREDITS_PER_TASK_UNLOCK) {
+          openUnlockModal(true);
+          showToast(
+            'Credits Depleted',
+            `You have ${state.creditBalance} credit${state.creditBalance === 1 ? '' : 's'} left. Buy at least ${MIN_CREDIT_DEPOSIT} credits ($2.00 / KES 260) via Paystack to unlock more tasks.`,
+            'info'
+          );
+          return;
+        }
+        state.creditBalance -= CREDITS_PER_TASK_UNLOCK;
+        state.unlockedTaskCodes[task.code] = true;
+        syncBalanceUI(true);
+        renderTasksBoard();
+        renderFeaturedTasks();
+
+        // Automatically trigger replenishing popup when credits deplete (< 2 credits)
+        if (state.creditBalance < CREDITS_PER_TASK_UNLOCK) {
+          showToast(
+            'Task Unlocked • Credits Depleted',
+            `Deducted ${CREDITS_PER_TASK_UNLOCK} credits. Your credit balance is now 0—replenish credits to unlock future tasks.`,
+            'info'
+          );
+          state.activeTaskCode = taskCode;
+          state.selectedClassification = task.options[0];
+          state.qaWrittenResponse = '';
+          state.checkedRules = {};
+          document.getElementById('active-banner-code').textContent = task.code;
+          document.getElementById('active-banner-title').textContent = task.title;
+          switchView('checklist');
+          setTimeout(() => openUnlockModal(true), 350);
+          return;
+        }
+
+        showToast(
+          'Task Unlocked (-2 Credits)',
+          `Deducted ${CREDITS_PER_TASK_UNLOCK} credits. Remaining balance: ${state.creditBalance} credit${state.creditBalance === 1 ? '' : 's'}.`,
+          'success'
+        );
+      }
+
+      state.activeTaskCode = taskCode;
+      state.selectedClassification = task.options[0];
+      state.qaWrittenResponse = '';
+      state.checkedRules = {};
+      document.getElementById('active-banner-code').textContent = task.code;
+      document.getElementById('active-banner-title').textContent = task.title;
+      switchView('checklist');
+    }
+
+    function openUnlockModal(isDepleted = false) {
+      const depleted = isDepleted || state.creditBalance < CREDITS_PER_TASK_UNLOCK;
+      const alertBox = document.getElementById('credits-depleted-alert');
+      const badgeEl = document.getElementById('unlock-modal-badge');
+      const titleEl = document.getElementById('unlock-modal-title');
+
+      if (alertBox) alertBox.classList.toggle('hidden', !depleted);
+      if (badgeEl) {
+        badgeEl.textContent = depleted ? 'REPLENISH VIA PAYSTACK' : 'PAYSTACK CHECKOUT • KES';
+        badgeEl.className = depleted
+          ? 'px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold gold-foil'
+          : 'px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil';
+      }
+      if (titleEl) {
+        titleEl.textContent = depleted ? 'Credits Depleted — Buy More Credits' : 'Buy Task Unlock Credits';
+      }
+
+      const emailEl = document.getElementById('unlock-modal-email');
+      if (emailEl) emailEl.textContent = state.profile.email;
+      document.getElementById('modal-current-credits').textContent = `${state.creditBalance} Credits ($${(state.creditBalance * CREDIT_PRICE_USD).toFixed(2)})`;
+      selectCreditPreset(100);
+      document.getElementById('unlock-modal').classList.remove('hidden');
+    }
+
+    function closeUnlockModal() {
+      document.getElementById('unlock-modal').classList.add('hidden');
+    }
+
+    function getDiscountRateForCredits(credits) {
+      if (credits >= 200) return 0.20;
+      if (credits >= 100) return 0.10;
+      return 0;
+    }
+
+    function selectCreditPreset(credits) {
+      const input = document.getElementById('deposit-credits-input');
+      if (input) {
+        input.value = credits;
+      }
+      [50, 100, 200].forEach((pkg) => {
+        const btn = document.getElementById(`preset-btn-${pkg}`);
+        if (btn) {
+          btn.classList.toggle('gold-border', pkg === credits);
+        }
+      });
+      updateCreditDepositCalc();
+    }
+
+    function updateCreditDepositCalc() {
+      const input = document.getElementById('deposit-credits-input');
+      const credits = Math.max(0, Math.floor(Number(input ? input.value : MIN_CREDIT_DEPOSIT) || 0));
+      const discountRate = getDiscountRateForCredits(credits);
+      const baseCostUSD = credits * CREDIT_PRICE_USD;
+      const costUSD = baseCostUSD * (1 - discountRate);
+      const costKES = costUSD * KES_PER_USD;
+
+      [50, 100, 200].forEach((pkg) => {
+        const btn = document.getElementById(`preset-btn-${pkg}`);
+        if (btn) {
+          btn.classList.toggle('gold-border', pkg === credits);
+        }
+      });
+
+      const discountBadge = document.getElementById('deposit-discount-badge');
+      if (discountBadge) {
+        if (discountRate > 0) {
+          discountBadge.textContent = `${Math.round(discountRate * 100)}% DISCOUNT APPLIED`;
+          discountBadge.classList.remove('hidden');
+        } else {
+          discountBadge.classList.add('hidden');
+        }
+      }
+
+      const costEl = document.getElementById('deposit-total-cost');
+      const btnEl = document.getElementById('confirm-credit-deposit-btn');
+      if (costEl) {
+        costEl.textContent = discountRate > 0
+          ? `$${costUSD.toFixed(2)} (${formatKES(costKES)}) • Was $${baseCostUSD.toFixed(2)}`
+          : `$${costUSD.toFixed(2)} (${formatKES(costKES)})`;
+      }
+      if (btnEl) btnEl.textContent = `Pay with Paystack (KES ${Math.round(costKES)})`;
+    }
+
+    function applyPurchasedCredits(credits, costUSD, costKES, reference) {
+      state.creditBalance += credits;
+      closeUnlockModal();
+      syncBalanceUI(true);
+      renderTasksBoard();
+      renderFeaturedTasks();
+      renderQAChecklist();
+      showToast(
+        'Paystack Payment Verified!',
+        `+${credits} credits ($${costUSD.toFixed(2)} / ${formatKES(costKES)}) credited • Ref: ${reference}`,
+        'success'
+      );
+    }
+
+    function initiatePaystackCreditCheckout() {
+      const input = document.getElementById('deposit-credits-input');
+      const credits = Math.floor(Number(input ? input.value : 0));
+
+      if (!credits || credits < MIN_CREDIT_DEPOSIT) {
+        showToast(
+          'Minimum 50 Credits Required',
+          `Please deposit at least ${MIN_CREDIT_DEPOSIT} credits ($${(MIN_CREDIT_DEPOSIT * CREDIT_PRICE_USD).toFixed(2)} / KES ${MIN_CREDIT_DEPOSIT * CREDIT_PRICE_KES}).`,
+          'info'
+        );
+        return;
+      }
+
+      const discountRate = getDiscountRateForCredits(credits);
+      const costUSD = credits * CREDIT_PRICE_USD * (1 - discountRate);
+      const costKES = Number((costUSD * KES_PER_USD).toFixed(2));
+      const amountInSubunits = Math.round(costKES * 100); // Paystack KES subunit (cents)
+      const txRef = `KP-PS-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const activeKey = (state.profile.paystackPublicKey || '').trim() || DEFAULT_PAYSTACK_PUBLIC_KEY;
+      const isPlaceholderKey = activeKey === DEFAULT_PAYSTACK_PUBLIC_KEY;
+
+      // Launch live Paystack Inline Popup when a real pk_test_ / pk_live_ key is provided
+      if (window.PaystackPop && !isPlaceholderKey && /^pk_(test|live)_/.test(activeKey)) {
+        try {
+          const handler = window.PaystackPop.setup({
+            key: activeKey,
+            email: state.profile.email || 'worker@kazipulse.co.ke',
+            amount: amountInSubunits,
+            currency: 'KES',
+            ref: txRef,
+            channels: ['card', 'mobile_money'],
+            metadata: {
+              custom_fields: [
+                { display_name: 'Freelancer Name', variable_name: 'freelancer_name', value: state.profile.name },
+                { display_name: 'M-Pesa Line', variable_name: 'mpesa_phone', value: formatKenyanPhoneDisplay(state.profile.phoneRaw) },
+                { display_name: 'Credits Purchased', variable_name: 'credits_purchased', value: String(credits) }
+              ]
+            },
+            callback: function (response) {
+              applyPurchasedCredits(credits, costUSD, costKES, response.reference || txRef);
+            },
+            onClose: function () {
+              showToast('Paystack Window Closed', 'Checkout cancelled before payment completion.', 'info');
+            }
+          });
+          handler.openIframe();
+          return;
+        } catch (err) {
+          showToast('Paystack Error', 'Unable to open Paystack popup. Check your public key in M-Pesa Profile.', 'info');
+          return;
+        }
+      }
+
+      // Sandbox / Preview Simulation Fallback when placeholder key is active
+      applyPurchasedCredits(credits, costUSD, costKES, `${txRef} (Sandbox)`);
+    }
+
+    // --- QA Checklist Workbench & 70-Word Minimum Counter ---
+    function selectTaskForQA(code) {
+      const task = state.tasks.find((t) => t.code === code);
+      if (!task) return;
+      if (!isTaskUnlocked(task)) {
+        handleTaskAction(code);
+        return;
+      }
+      state.activeTaskCode = code;
+      state.selectedClassification = task.options[0];
+      state.qaWrittenResponse = '';
+      state.checkedRules = {};
+      renderQAChecklist();
+    }
+
+    function handleQAResponseInput(value) {
+      state.qaWrittenResponse = value;
+      updateQAWordCounterUI();
+    }
+
+    function updateQAWordCounterUI() {
+      const words = countWords(state.qaWrittenResponse);
+      const metMin = words >= MIN_QA_WORDS;
+      const remaining = Math.max(0, MIN_QA_WORDS - words);
+      const pct = Math.min(100, Math.round((words / MIN_QA_WORDS) * 100));
+
+      const badge = document.getElementById('qa-word-count-badge');
+      const bar = document.getElementById('qa-word-progress-bar');
+      const hint = document.getElementById('qa-word-status-hint');
+      const summaryLabel = document.getElementById('qa-word-check-label');
+
+      if (badge) {
+        badge.textContent = `${words} / ${MIN_QA_WORDS} words`;
+        badge.className = metMin
+          ? 'self-start sm:self-center px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold emerald-foil shrink-0'
+          : 'self-start sm:self-center px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 shrink-0';
+      }
+
+      if (bar) {
+        bar.style.width = `${pct}%`;
+        bar.className = metMin
+          ? 'h-full emerald-foil transition-all duration-200'
+          : 'h-full gold-foil transition-all duration-200';
+      }
+
+      if (hint) {
+        hint.textContent = metMin
+          ? 'Minimum 70-word justification complete — ready for QA submission'
+          : `${remaining} more word${remaining === 1 ? '' : 's'} required to unlock submission`;
+        hint.className = metMin
+          ? 'font-semibold text-emerald-700'
+          : 'font-semibold text-amber-800';
+      }
+
+      if (summaryLabel) {
+        summaryLabel.textContent = metMin ? `Verified (${words} words)` : `${words} / ${MIN_QA_WORDS} words`;
+        summaryLabel.className = metMin
+          ? 'font-mono font-bold text-emerald-700'
+          : 'font-mono font-bold text-amber-800';
+      }
+    }
+
+    function renderQAChecklist() {
+      const task = state.tasks.find((t) => t.code === state.activeTaskCode) || state.tasks[0];
+      document.getElementById('qa-task-title').textContent = task.title;
+      document.getElementById('qa-task-code').textContent = task.code;
+      document.getElementById('qa-domain-pill').textContent = task.domain;
+      document.getElementById('qa-sample-prompt').textContent = task.prompt;
+
+      const guidanceEl = document.getElementById('qa-writing-guidance');
+      if (guidanceEl) {
+        guidanceEl.textContent =
+          task.writingGuidance ||
+          'In at least 70 words, explain the reasoning behind your selection in detail, referencing local Kenyan context, edge cases, or data accuracy.';
+      }
+
+      const notesEl = document.getElementById('qa-notes');
+      if (notesEl && notesEl.value !== state.qaWrittenResponse) {
+        notesEl.value = state.qaWrittenResponse;
+      }
+
+      const switcher = document.getElementById('qa-task-switcher');
+      if (switcher) {
+        const unlockedTasks = state.tasks.filter((t) => isTaskUnlocked(t));
+        const pool = unlockedTasks.length ? unlockedTasks : [task];
+        switcher.innerHTML = pool
+          .map(
+            (t) =>
+              `<option value="${t.code}" ${t.code === task.code ? 'selected' : ''}>${t.code.slice(0, 8)}… — ${t.title.slice(0, 34)}</option>`
+          )
+          .join('');
+      }
+
+      const optContainer = document.getElementById('qa-classification-buttons');
+      if (optContainer) {
+        optContainer.innerHTML = task.options
+          .map((opt) => {
+            const active = state.selectedClassification === opt;
+            return `<button type="button" onclick="selectClassificationOption('${opt.replace(/'/g, "\\'")}')"
+              class="px-3.5 py-2.5 rounded-xl text-left text-xs font-bold transition-all ${
+                active ? 'emerald-foil text-slate-950' : 'steel-well text-slate-800 hover:border-amber-500'
+              }">${opt}</button>`;
+          })
+          .join('');
+      }
+
+      const rulesContainer = document.getElementById('checklist-items-container');
+      if (rulesContainer) {
+        rulesContainer.innerHTML = task.rules
+          .map((rule, i) => {
+            const checked = !!state.checkedRules[i];
+            return `
+              <div role="checkbox" aria-checked="${checked}" tabindex="0"
+                   onclick="toggleQARule(${i})"
+                   onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleQARule(${i});}"
+                   class="flex items-start gap-2.5 p-3 rounded-xl cursor-pointer select-none transition-all ${
+                     checked ? 'bg-emerald-50 border border-emerald-400' : 'steel-well hover:border-amber-400'
+                   }">
+                <input type="checkbox" ${checked ? 'checked' : ''} tabindex="-1" class="mt-0.5 accent-emerald-600 pointer-events-none" />
+                <span class="text-xs font-medium text-slate-800 leading-snug">${rule}</span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      updateQAWordCounterUI();
+      updateQAPayoutSummary(task);
+    }
+
+    function selectClassificationOption(opt) {
+      state.selectedClassification = opt;
+      renderQAChecklist();
+    }
+
+    function toggleQARule(ruleIndex) {
+      state.checkedRules[ruleIndex] = !state.checkedRules[ruleIndex];
+      renderQAChecklist();
+    }
+
+    function updateQAPayoutSummary(task) {
+      const totalRules = task.rules.length;
+      const checkedCount = Object.values(state.checkedRules).filter(Boolean).length;
+      const allRulesChecked = checkedCount === totalRules;
+
+      document.getElementById('qa-progress-badge').textContent = `${checkedCount} / ${totalRules}`;
+      document.getElementById('qa-progress-bar').style.width = `${Math.round((checkedCount / totalRules) * 100)}%`;
+      document.getElementById('qa-base-pay').textContent = `${formatKES(task.payoutKES)} (${formatUSD(task.payoutKES)})`;
+
+      const rulesStatusEl = document.getElementById('qa-rules-status-label');
+      if (rulesStatusEl) {
+        rulesStatusEl.textContent = `${checkedCount} / ${totalRules} verified (KES 0.00)`;
+        rulesStatusEl.className = allRulesChecked
+          ? 'font-mono font-bold text-emerald-700'
+          : 'font-mono font-bold text-amber-800';
+      }
+
+      document.getElementById('qa-total-pay').textContent = `${formatKES(task.payoutKES)} (${formatUSD(task.payoutKES)})`;
+    }
+
+    function submitQATask() {
+      const task = state.tasks.find((t) => t.code === state.activeTaskCode) || state.tasks[0];
+      const words = countWords(state.qaWrittenResponse);
+      if (words < MIN_QA_WORDS) {
+        const needed = MIN_QA_WORDS - words;
+        const notesEl = document.getElementById('qa-notes');
+        if (notesEl) notesEl.focus();
+        showToast(
+          '70-Word Minimum Required',
+          `Your written justification has ${words} words. Please add at least ${needed} more word${needed === 1 ? '' : 's'} before submitting.`,
+          'info'
+        );
+        return;
+      }
+
+      const checkedCount = Object.values(state.checkedRules).filter(Boolean).length;
+      if (checkedCount < task.rules.length) {
+        showToast('Complete All QA Rules', 'Please check every mandatory QA rule before submitting.', 'info');
+        return;
+      }
+
+      const earnedKES = task.payoutKES;
+      task.status = 'Completed';
+      state.balanceKES += earnedKES;
+
+      state.ledger.unshift({
+        title: `${state.profile.name} (${state.profile.county.replace(' County', '')}) — ${task.domain}`,
+        time: 'Just now',
+        amountKES: earnedKES,
+        type: 'credit',
+        status: 'Credited'
+      });
+      if (state.ledger.length > 18) state.ledger.pop();
+
+      syncBalanceUI(true);
+      renderLedger();
+      renderTasksBoard();
+      renderFeaturedTasks();
+      showToast('Task Verified & Credited!', `+${formatKES(earnedKES)} added to your KES wallet.`, 'success');
+
+      const nextUnlocked = state.tasks.find((t) => t.status !== 'Completed' && isTaskUnlocked(t));
+      if (nextUnlocked) {
+        selectTaskForQA(nextUnlocked.code);
+      } else {
+        switchView('tasks');
+      }
+    }
+
+    // --- Recent Simulated Community Feed (Motivation Only) ---
+    function pushLiveLedgerPulse() {
+      state.ledgerStreamTick += 1;
+      const item = MOTIVATIONAL_PULSE_POOL[state.ledgerStreamTick % MOTIVATIONAL_PULSE_POOL.length];
+      state.ledger.unshift({
+        ...item,
+        time: 'Just now'
+      });
+      if (state.ledger.length > 18) {
+        state.ledger.pop();
+      }
+      if (state.currentView === 'overview') {
+        renderLedger();
+      }
+    }
+
+    function renderLedger() {
+      const listEl = document.getElementById('ledger-list');
+      if (!listEl) return;
+
+      listEl.innerHTML = state.ledger
+        .map((item) => {
+          const isPending = item.status.toLowerCase().includes('processing');
+          const isReferral = item.type === 'referral';
+          return `
+            <div class="py-1.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0 ${
+                    isPending ? 'bg-amber-500' : isReferral ? 'bg-amber-400' : 'bg-emerald-500'
+                  }"></span>
+                  <p class="text-[11px] font-semibold text-slate-900 truncate">${item.title}</p>
+                </div>
+                <p class="text-[9px] text-slate-500 pl-3 leading-tight">${item.time}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="font-mono text-[11px] font-extrabold text-emerald-700 leading-tight">
+                  +${formatKES(Math.abs(item.amountKES))}
+                </p>
+                <span class="inline-block px-1.5 py-0.2 rounded font-mono text-[9px] font-bold leading-tight ${
+                  isPending
+                    ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                    : 'text-emerald-700'
+                }">
+                  ${item.status}
+                </span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // --- M-Pesa B2C Withdrawal Modal (Immediate Processing • Pending Admin Moderation) ---
+    function openPayoutModal() {
+      document.getElementById('payout-modal-phone').textContent = formatKenyanPhoneDisplay(state.profile.phoneRaw);
+      document.getElementById('payout-modal-avail').textContent = formatKES(state.balanceKES);
+      document.getElementById('payout-modal').classList.remove('hidden');
+    }
+
+    function closePayoutModal() {
+      document.getElementById('payout-modal').classList.add('hidden');
+    }
+
+    function confirmMpesaWithdrawal() {
+      const input = document.getElementById('withdraw-amount-input');
+      const amount = Number(input.value);
+      if (!amount || amount < 100) {
+        showToast('Minimum KES 100', 'Please enter a withdrawal amount of at least KES 100.00.', 'info');
+        return;
+      }
+      if (amount > state.balanceKES) {
+        showToast('Insufficient Balance', 'Withdrawal amount exceeds your available KES wallet.', 'info');
+        return;
+      }
+
+      state.balanceKES -= amount;
+      const maskedPhone = formatKenyanPhoneDisplay(state.profile.phoneRaw).replace(/(\+\d{3}\s\d{3})\s\d{3}\s(\d{3})/, '$1 *** $2');
+      state.ledger.unshift({
+        title: `External Payout Request (${maskedPhone})`,
+        time: 'Just now',
+        amountKES: amount,
+        type: 'withdrawal',
+        status: 'Processing'
+      });
+      if (state.ledger.length > 18) state.ledger.pop();
+
+      closePayoutModal();
+      syncBalanceUI(true);
+      renderLedger();
+      showToast(
+        'Payout Request Processing',
+        `${formatKES(amount)} is now in Processing status for external settlement.`,
+        'success'
+      );
+    }
+
+    // --- Freelancer M-Pesa & Paystack Profile ---
+    function handlePhoneInput(val) {
+      const msgEl = document.getElementById('phone-validation-msg');
+      if (isValidKenyanPhone(val)) {
+        msgEl.textContent = 'Valid Safaricom/Airtel KE line';
+        msgEl.className = 'text-[11px] font-semibold text-emerald-700';
+      } else {
+        msgEl.textContent = 'Enter a valid 9-digit Kenyan mobile number (e.g. 712 345 678)';
+        msgEl.className = 'text-[11px] font-semibold text-amber-700';
+      }
+    }
+
+    function saveFreelancerProfile(event) {
+      event.preventDefault();
+      const name = document.getElementById('profile-name').value.trim();
+      const email = document.getElementById('profile-email').value.trim();
+      const phone = document.getElementById('profile-phone').value.trim();
+      const county = document.getElementById('profile-county').value;
+      const domain = document.getElementById('profile-domain').value;
+      const paystackPublicKey = document.getElementById('profile-paystack-key').value.trim();
+
+      if (!isValidKenyanPhone(phone)) {
+        showToast('Invalid KE Number', 'Please enter a valid +254 mobile number.', 'info');
+        return;
+      }
+
+      state.profile = { name, email, phoneRaw: phone, county, domain, paystackPublicKey };
+      document.getElementById('card-preview-name').textContent = name;
+      document.getElementById('card-preview-phone').textContent = formatKenyanPhoneDisplay(phone);
+      document.getElementById('card-preview-county').textContent = county;
+      renderReferralsView();
+      showToast(
+        'Settings Saved',
+        paystackPublicKey
+          ? 'Live Paystack Public Key & M-Pesa payout details updated.'
+          : `Payment cycle disbursements linked to ${formatKenyanPhoneDisplay(phone)}.`,
+        'success'
+      );
+    }
+
+    // --- Referral Link & $50 Bonus System ---
+    function renderReferralsView() {
+      const code = getReferralCode();
+      const url = `https://kazipulse.co.ke/invite/${code}`;
+      const earnedUSD = state.referrals.earnedUSD;
+      const earnedKES = earnedUSD * KES_PER_USD;
+      const pct = Math.min(100, Math.round((earnedUSD / state.referrals.maxUSD) * 100));
+      const count = Math.round(earnedUSD / state.referrals.perInviteUSD);
+
+      const codePill = document.getElementById('ref-code-pill');
+      const linkInput = document.getElementById('referral-link-input');
+      const capBadge = document.getElementById('ref-cap-badge');
+      const usdEl = document.getElementById('ref-earned-usd');
+      const kesEl = document.getElementById('ref-earned-kes');
+      const barEl = document.getElementById('ref-progress-bar');
+      const subEl = document.getElementById('ref-progress-sub');
+
+      if (codePill) codePill.textContent = `CODE: ${code}`;
+      if (linkInput) linkInput.value = url;
+      if (capBadge) capBadge.textContent = `$${earnedUSD.toFixed(0)} / $50 Max`;
+      if (usdEl) usdEl.textContent = `$${earnedUSD.toFixed(2)}`;
+      if (kesEl) kesEl.textContent = `(${formatKES(earnedKES)})`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (subEl) subEl.textContent = `${count} of 10 verified referrals completed`;
+
+      const histEl = document.getElementById('referral-history-list');
+      if (histEl) {
+        histEl.innerHTML = state.referrals.history
+          .map(
+            (r) => `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div>
+                <p class="text-xs sm:text-sm font-bold text-slate-900">${r.name} <span class="text-slate-400 font-normal">• ${r.county}</span></p>
+                <p class="text-[11px] text-slate-500">${r.time}</p>
+              </div>
+              <div class="text-right">
+                <p class="font-mono text-xs font-extrabold text-emerald-700">+$${r.bonusUSD.toFixed(2)} (${formatKES(r.bonusUSD * KES_PER_USD)})</p>
+                <span class="font-mono text-[10px] font-bold text-slate-500">${r.status}</span>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+    }
+
+    function copyReferralLink() {
+      const input = document.getElementById('referral-link-input');
+      if (!input) return;
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Referral Link Copied', 'Share your link with friends to earn up to $50.00!', 'success');
+      } catch (e) {
+        showToast('Link Ready', input.value, 'info');
+      }
+    }
+
+    function shareReferralWhatsApp() {
+      const link = document.getElementById('referral-link-input').value;
+      const msg = encodeURIComponent(`Join me on KaziPulse Kenya to complete quick surveys & microtasks with scheduled M-Pesa payouts: ${link}`);
+      window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener');
+    }
+
+    function simulateReferralSignup() {
+      if (state.referrals.earnedUSD >= state.referrals.maxUSD) {
+        showToast('$50 Cap Reached', 'You have unlocked the maximum $50.00 (KES 6,500) referral bonus!', 'info');
+        return;
+      }
+      const sampleFriends = [
+        { name: 'Mercy Chebet', county: 'Nakuru' },
+        { name: 'Dennis Mutua', county: 'Machakos' },
+        { name: 'Sharon Akinyi', county: 'Mombasa' },
+        { name: 'Peter Kamau', county: 'Nyeri' },
+        { name: 'Esther Moraa', county: 'Kisii' },
+        { name: 'Samuel Njoroge', county: 'Kiambu' },
+        { name: 'Grace Wambui', county: 'Nairobi' }
+      ];
+      const pick = sampleFriends[state.referrals.history.length % sampleFriends.length];
+      const bonusUSD = state.referrals.perInviteUSD;
+      const bonusKES = bonusUSD * KES_PER_USD;
+
+      state.referrals.earnedUSD += bonusUSD;
+      state.referrals.history.unshift({
+        name: pick.name,
+        county: pick.county,
+        status: 'Verified',
+        bonusUSD,
+        time: 'Just now'
+      });
+
+      state.balanceKES += bonusKES;
+      state.ledger.unshift({
+        title: `${pick.name} — Referral Bonus ($${bonusUSD.toFixed(2)})`,
+        time: 'Just now',
+        amountKES: bonusKES,
+        type: 'referral',
+        status: 'Credited'
+      });
+      if (state.ledger.length > 18) state.ledger.pop();
+
+      syncBalanceUI(true);
+      renderReferralsView();
+      renderLedger();
+      showToast('Referral Bonus Credited!', `Earned +$${bonusUSD.toFixed(2)} (${formatKES(bonusKES)}) from ${pick.name}!`, 'success');
+    }
+
+    // --- Toast Notification Helper ---
+    function showToast(title, message, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto titanium-card ${
+        variant === 'success' ? 'gold-border' : ''
+      } rounded-2xl p-3.5 shadow-xl flex items-start justify-between gap-3 transition-all`;
+      toast.innerHTML = `
+        <div class="space-y-0.5">
+          <p class="font-display text-xs font-extrabold ${variant === 'success' ? 'emerald-text' : 'text-slate-900'}">${title}</p>
+          <p class="text-[11px] text-slate-600 leading-snug">${message}</p>
+        </div>
+        <button onclick="this.parentElement.remove()" class="text-xs font-bold text-slate-400 hover:text-slate-700">✕</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4200);
+    }
+
+    // --- Initialize Workspace ---
+    window.addEventListener('DOMContentLoaded', () => {
+      syncBalanceUI();
+      renderFeaturedTasks();
+      renderLedger();
+      renderTasksBoard();
+      renderQAChecklist();
+      renderReferralsView();
+      setInterval(pushLiveLedgerPulse, 7500);
+    });
+  </script>
+</body>
+</html>
