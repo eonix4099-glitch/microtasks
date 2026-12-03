@@ -142,9 +142,40 @@
     .hot-referral-blink {
       animation: hotReferralBlink 1.15s infinite ease-in-out;
     }
+
+    body.auth-pending > header,
+    body.auth-pending > main {
+      display: none;
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+<body class="auth-pending antialiased selection:bg-amber-200 selection:text-slate-900">
+  <section id="auth-gate" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4">
+    <div class="titanium-card gold-border w-full max-w-md rounded-3xl p-6 sm:p-8">
+      <div class="mb-6 text-center">
+        <p class="font-display text-2xl font-bold text-slate-900">KaziPulse</p>
+        <p id="auth-heading" class="mt-1 text-sm font-semibold text-slate-600">Sign in to your account</p>
+      </div>
+      <form id="auth-form" onsubmit="submitAuth(event)" class="space-y-3">
+        <div id="auth-signup-fields" class="hidden space-y-3">
+          <input id="auth-full-name" type="text" autocomplete="name" placeholder="Full name"
+                 class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+          <input id="auth-phone" type="tel" autocomplete="tel" placeholder="Kenyan mobile number (e.g. 0712345678)"
+                 class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+        </div>
+        <input id="auth-email" type="email" autocomplete="email" required placeholder="Email address"
+               class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+        <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" placeholder="Password (at least 8 characters)"
+               class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+        <p id="auth-message" role="status" class="min-h-5 text-xs text-rose-700"></p>
+        <button id="auth-submit" type="submit" class="w-full rounded-xl gold-foil py-3 text-sm font-extrabold">Sign in</button>
+      </form>
+      <button id="auth-mode-toggle" type="button" onclick="toggleAuthMode()"
+              class="mt-4 w-full text-center text-xs font-bold text-emerald-800 hover:underline">
+        New here? Create an account
+      </button>
+    </div>
+  </section>
 
   <!-- ======================================================= -->
   <!-- STICKY PUBLIC CHROME HEADER                             -->
@@ -178,7 +209,7 @@
         </button>
         <button onclick="switchView('tasks')" data-nav="tasks" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
           <span>Task Board</span>
-          <span id="nav-task-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-extrabold chrome-badge">100</span>
+          <span id="nav-task-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-extrabold chrome-badge">0</span>
         </button>
         <button onclick="switchView('checklist')" data-nav="checklist" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
           QA Checklist
@@ -195,7 +226,7 @@
         <button onclick="openUnlockModal(false)" title="Buy Task Credits via Paystack (1 Credit = $0.04 | 2 Credits per task unlock)"
                 class="flex items-center gap-1.5 px-3 py-2 rounded-xl titanium-card hover:gold-border transition-all cursor-pointer">
           <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">CREDITS</span>
-          <span id="header-credits-balance" class="font-mono text-xs sm:text-sm font-extrabold emerald-text">6</span>
+          <span id="header-credits-balance" class="font-mono text-xs sm:text-sm font-extrabold emerald-text">0</span>
           <span class="hidden sm:inline text-[10px] font-bold text-slate-500">+ Buy</span>
         </button>
 
@@ -205,7 +236,7 @@
                   class="flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl titanium-card gold-border hover:brightness-105 transition-all cursor-pointer">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden lg:inline">Earnings</span>
-            <span id="header-balance" class="font-mono text-xs sm:text-sm font-extrabold gold-text">KES 2,450.00</span>
+            <span id="header-balance" class="font-mono text-xs sm:text-sm font-extrabold gold-text">KES 0.00</span>
             <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
@@ -218,8 +249,8 @@
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Available Wallet</p>
                 <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold bg-emerald-100 text-emerald-800">PAYMENT CYCLE</span>
               </div>
-              <p id="dropdown-balance-display" class="font-mono text-base font-extrabold gold-text">KES 2,450.00</p>
-              <p id="dropdown-credits-display" class="font-mono text-[11px] font-bold text-emerald-700 mt-0.5">Task Credits: 6 Credits ($0.24)</p>
+              <p id="dropdown-balance-display" class="font-mono text-base font-extrabold gold-text">KES 0.00</p>
+              <p id="dropdown-credits-display" class="font-mono text-[11px] font-bold text-emerald-700 mt-0.5">Task Credits: 0 Credits ($0.00)</p>
             </div>
             <button onclick="closeBalanceMenu(); openUnlockModal(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-950 bg-amber-50/90 hover:bg-amber-100 transition-colors text-left">
               <span class="w-6 h-6 rounded-lg gold-foil flex items-center justify-center font-mono text-[11px] font-extrabold">+C</span>
@@ -243,6 +274,7 @@
             </button>
           </div>
         </div>
+        <button onclick="signOut()" class="hidden md:block px-2.5 py-2 rounded-xl steel-well text-[10px] font-bold text-slate-600">Sign out</button>
       </div>
     </div>
 
@@ -250,9 +282,10 @@
     <div class="md:hidden border-t border-slate-200/80 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto bg-slate-50/90">
       <button onclick="switchView('home')" data-nav="home" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">Home</button>
       <button onclick="switchView('overview')" data-nav="overview" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 gold-foil text-slate-900">Overview</button>
-      <button onclick="switchView('tasks')" data-nav="tasks" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">Tasks (<span id="mobile-nav-task-count">100</span>)</button>
+      <button onclick="switchView('tasks')" data-nav="tasks" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">Tasks (<span id="mobile-nav-task-count">0</span>)</button>
       <button onclick="switchView('checklist')" data-nav="checklist" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">QA Tool</button>
       <button onclick="switchView('referrals')" data-nav="referrals" class="nav-btn hot-referral-blink px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0 text-slate-900 bg-gradient-to-r from-amber-200 to-emerald-200 border border-amber-400">🔥 Refer ($50)</button>
+      <button onclick="signOut()" class="ml-auto shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200">Sign out</button>
     </div>
   </header>
 
@@ -362,7 +395,7 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <div class="titanium-card rounded-2xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Available Earnings</p>
-          <p id="kpi-balance" class="font-mono text-xl sm:text-2xl font-extrabold gold-text">KES 2,450.00</p>
+          <p id="kpi-balance" class="font-mono text-xl sm:text-2xl font-extrabold gold-text">KES 0.00</p>
           <p class="text-[11px] font-semibold text-emerald-700">M-Pesa Payment Cycle (Fridays)</p>
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
@@ -372,12 +405,12 @@
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Open Task Pool</p>
-          <p id="kpi-open-pool" class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900">KES 16,450.00</p>
-          <p id="kpi-open-count" class="text-[11px] text-slate-500">100 active microtasks</p>
+          <p id="kpi-open-pool" class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900">KES 0.00</p>
+          <p id="kpi-open-count" class="text-[11px] text-slate-500">0 active tasks</p>
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Referral Rewards</p>
-          <p id="kpi-referral-earned" class="font-mono text-xl sm:text-2xl font-extrabold gold-text">$15.00 / $50</p>
+          <p id="kpi-referral-earned" class="font-mono text-xl sm:text-2xl font-extrabold gold-text">$0.00 / $50</p>
           <button onclick="switchView('referrals')" class="text-[11px] font-bold text-emerald-700 hover:underline">Share Link →</button>
         </div>
       </div>
@@ -390,7 +423,7 @@
             <p class="text-xs text-slate-500">Unlock any task for <strong>2 credits</strong> (1 credit = $0.04 / KES 5.20). You start with <strong>6 bonus credits</strong>.</p>
           </div>
           <button onclick="switchView('tasks')" class="px-3 py-1.5 rounded-lg chrome-badge text-xs font-bold hover:border-amber-500 shrink-0">
-            View All <span id="featured-all-count">100</span> →
+            View All <span id="featured-all-count">0</span> →
           </button>
         </div>
         <div id="featured-tasks-list" class="space-y-1.5"></div>
@@ -401,10 +434,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="font-display text-sm sm:text-base font-bold text-slate-900">Recent Community Earnings &amp; Payout Activity</h3>
+              <h3 class="font-display text-sm sm:text-base font-bold text-slate-900">Account Activity</h3>
               <span class="px-2 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil flex items-center gap-1">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-950 animate-pulse"></span>
-                LIVE PULSE
+                DATABASE
               </span>
             </div>
             <p class="text-[11px] text-slate-500">Recent verified QA payouts, referral bonuses, and M-Pesa settlements across Kenya</p>
@@ -598,14 +631,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="space-y-1">
                 <label class="block text-xs font-bold text-slate-700">Full Legal Name</label>
-                <input id="profile-name" type="text" value="Amina Wanjiku" required
+                <input id="profile-name" type="text" value="" required
                        class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none" />
               </div>
 
               <div class="space-y-1">
                 <label class="block text-xs font-bold text-slate-700">Account Email (Paystack Receipt)</label>
-                <input id="profile-email" type="email" value="amina.wanjiku@kazipulse.co.ke" required
-                       class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none" />
+                <input id="profile-email" type="email" value="" readonly
+                       class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-500 focus:outline-none" />
               </div>
             </div>
 
@@ -614,7 +647,7 @@
                 <label class="block text-xs font-bold text-slate-700">Kenyan M-Pesa Number (+254)</label>
                 <div class="flex items-center steel-well rounded-xl overflow-hidden">
                   <span class="px-3 py-2.5 font-mono text-xs font-extrabold emerald-foil">+254</span>
-                  <input id="profile-phone" type="text" value="712 345 678" oninput="handlePhoneInput(this.value)" required
+                  <input id="profile-phone" type="text" value="" oninput="handlePhoneInput(this.value)" required
                          class="w-full bg-transparent px-3 py-2.5 font-mono text-xs font-bold text-slate-900 focus:outline-none" />
                 </div>
                 <p id="phone-validation-msg" class="text-[11px] font-semibold text-emerald-700">Valid Safaricom/Airtel KE line</p>
@@ -645,10 +678,8 @@
               </div>
 
               <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">Paystack Public Key (Optional Live Key)</label>
-                <input id="profile-paystack-key" type="text" placeholder="pk_test_... or pk_live_..."
-                       class="w-full steel-well px-3.5 py-2.5 rounded-xl font-mono text-xs font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none" />
-                <p class="text-[10px] text-slate-500">Leave blank to use Sandbox simulation mode.</p>
+                <label class="block text-xs font-bold text-slate-700">Paystack</label>
+                <p class="rounded-xl steel-well px-3.5 py-3 text-xs text-slate-600">Payments are initialized and verified by the KaziPulse server.</p>
               </div>
             </div>
 
@@ -668,16 +699,16 @@
             </div>
             <div class="mt-6 space-y-1">
               <p class="text-[10px] uppercase tracking-widest text-emerald-200">Registered Mobile Line</p>
-              <p id="card-preview-phone" class="font-mono text-xl sm:text-2xl font-extrabold tracking-wide text-amber-200">+254 712 345 678</p>
+              <p id="card-preview-phone" class="font-mono text-xl sm:text-2xl font-extrabold tracking-wide text-amber-200"></p>
             </div>
             <div class="mt-6 flex items-end justify-between">
               <div>
                 <p class="text-[10px] uppercase tracking-wider text-emerald-200">Account Holder</p>
-                <p id="card-preview-name" class="font-display font-bold text-sm">Amina Wanjiku</p>
+                <p id="card-preview-name" class="font-display font-bold text-sm"></p>
               </div>
               <div class="text-right">
                 <p class="text-[10px] uppercase tracking-wider text-emerald-200">County</p>
-                <p id="card-preview-county" class="text-xs font-semibold">Nairobi County</p>
+                <p id="card-preview-county" class="text-xs font-semibold"></p>
               </div>
             </div>
           </div>
@@ -777,9 +808,7 @@
             <h3 class="font-display text-base font-bold text-slate-900">Invited Freelancers &amp; Bonus History</h3>
             <p class="text-xs text-slate-500">Track friends who signed up with your link</p>
           </div>
-          <button onclick="simulateReferralSignup()" class="px-3.5 py-2 rounded-xl steel-well hover:border-amber-500 text-xs font-extrabold text-slate-800">
-            + Simulate Verified Invite (+$5)
-          </button>
+          <span class="px-3.5 py-2 rounded-xl steel-well text-xs font-bold text-slate-500">Referral tracking is not enabled yet</span>
         </div>
         <div id="referral-history-list" class="divide-y divide-slate-200/80"></div>
       </div>
@@ -906,11 +935,11 @@
       <div class="steel-well rounded-2xl p-3.5 space-y-1.5 text-xs">
         <div class="flex justify-between">
           <span class="text-slate-500">Recipient Line:</span>
-          <span id="payout-modal-phone" class="font-mono font-bold text-slate-900">+254 712 345 678</span>
+          <span id="payout-modal-phone" class="font-mono font-bold text-slate-900"></span>
         </div>
         <div class="flex justify-between">
           <span class="text-slate-500">Available Earnings:</span>
-          <span id="payout-modal-avail" class="font-mono font-extrabold gold-text">KES 2,450.00</span>
+          <span id="payout-modal-avail" class="font-mono font-extrabold gold-text">KES 0.00</span>
         </div>
         <div class="flex justify-between">
           <span class="text-slate-500">Payment Cycle:</span>
@@ -920,7 +949,7 @@
 
       <div class="space-y-1.5">
         <label for="withdraw-amount-input" class="block text-xs font-bold text-slate-700">Withdrawal Amount (KES)</label>
-        <input id="withdraw-amount-input" type="number" min="100" step="50" value="1000"
+        <input id="withdraw-amount-input" type="number" min="100" step="50" value=""
                class="w-full steel-well px-3.5 py-2.5 rounded-xl font-mono text-sm font-extrabold text-slate-900 focus:outline-none" />
         <p class="text-[11px] text-amber-800 font-medium">
           All payout requests enter <strong>Processing</strong> status immediately and are settled externally on our scheduled payment cycle.
@@ -946,6 +975,7 @@
   <!-- ======================================================= -->
   <!-- APPLICATION LOGIC                                       -->
   <!-- ======================================================= -->
+  <script src="/vendor/supabase.js"></script>
   <script>
     // --- Currency & Credit Economics ($1 = KES 130 | 1 Credit = $0.04 | 2 Credits/Unlock) ---
     const KES_PER_USD = 130;
@@ -957,7 +987,195 @@
     const MIN_QA_WORDS = 70;
 
     // Replace with your live Paystack Public Key (pk_live_...) when going live
-    const DEFAULT_PAYSTACK_PUBLIC_KEY = 'pk_test_0000000000000000000000000000000000000000';
+    let supabaseClient = null;
+    let authMode = 'signin';
+    let activeAuthUserId = null;
+    let sessionActivationInProgress = false;
+
+    async function apiRequest(url, options = {}) {
+      if (!supabaseClient) throw new Error('Supabase authentication is not initialized.');
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) throw new Error('Please sign in again to continue.');
+      const headers = new Headers(options.headers || {});
+      headers.set('Authorization', `Bearer ${session.access_token}`);
+      if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+      const response = await fetch(url, { ...options, headers });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+      return data;
+    }
+
+    function setAuthMessage(message, isError = true) {
+      const element = document.getElementById('auth-message');
+      if (!element) return;
+      element.textContent = message;
+      element.className = `min-h-5 text-xs ${isError ? 'text-rose-700' : 'text-emerald-700'}`;
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === 'signin' ? 'signup' : 'signin';
+      const signup = authMode === 'signup';
+      document.getElementById('auth-heading').textContent = signup ? 'Create your account' : 'Sign in to your account';
+      document.getElementById('auth-signup-fields').classList.toggle('hidden', !signup);
+      document.getElementById('auth-full-name').required = signup;
+      document.getElementById('auth-phone').required = signup;
+      document.getElementById('auth-password').autocomplete = signup ? 'new-password' : 'current-password';
+      document.getElementById('auth-submit').textContent = signup ? 'Create account' : 'Sign in';
+      document.getElementById('auth-mode-toggle').textContent = signup
+        ? 'Already registered? Sign in'
+        : 'New here? Create an account';
+      setAuthMessage('');
+    }
+
+    async function submitAuth(event) {
+      event.preventDefault();
+      setAuthMessage('');
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      try {
+        if (authMode === 'signup') {
+          const fullName = document.getElementById('auth-full-name').value.trim();
+          const phoneInput = document.getElementById('auth-phone').value.trim();
+          if (!isValidKenyanPhone(phoneInput)) throw new Error('Enter a valid Kenyan mobile number.');
+          const digits = phoneInput.replace(/\D/g, '');
+          const mpesaPhone = digits.startsWith('254') ? `+${digits}` : digits.startsWith('0') ? `+254${digits.slice(1)}` : `+254${digits}`;
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName, mpesa_phone: mpesaPhone } }
+          });
+          if (error) throw error;
+          if (!data.session) {
+            setAuthMessage('Check your email to confirm your account, then sign in.', false);
+            return;
+          }
+        } else {
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+        }
+      } catch (error) {
+        setAuthMessage(error.message || 'Authentication failed.');
+      }
+    }
+
+    async function signOut() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      activeAuthUserId = null;
+      document.body.classList.add('auth-pending');
+      document.getElementById('auth-gate').classList.remove('hidden');
+    }
+
+    async function activateAuthenticatedSession(session) {
+      if (!session || sessionActivationInProgress || activeAuthUserId === session.user.id) return;
+      sessionActivationInProgress = true;
+      try {
+        const [me, taskData] = await Promise.all([apiRequest('/api/me'), apiRequest('/api/tasks')]);
+        const user = me.user;
+        state.profile = {
+          name: user.full_name,
+          email: user.email,
+          phoneRaw: user.mpesa_phone,
+          county: user.county,
+          domain: user.domain,
+          referralCode: user.referral_code
+        };
+        state.balanceKES = Number(user.wallet_kes);
+        state.creditBalance = Number(user.credit_balance);
+        state.referrals.earnedUSD = Number(user.referral_earned_usd);
+        state.referrals.history = [];
+        state.unlockedTaskCodes = Object.fromEntries(me.unlockedTaskCodes.map((code) => [code, true]));
+        const completedCodes = new Set(me.completedTaskCodes);
+        state.tasks = taskData.tasks.map((task) => ({
+          ...task,
+          payoutKES: Number(task.payout_kes),
+          estMinutes: task.est_minutes,
+          writingGuidance: task.writing_guidance,
+          status: completedCodes.has(task.code) ? 'Completed' : 'Open'
+        }));
+        state.activeTaskCode = state.tasks.find((task) => isTaskUnlocked(task))?.code || state.tasks[0]?.code;
+        state.selectedClassification = state.tasks[0]?.options[0] || '';
+        if (state.activeTaskCode) {
+          const activeTask = state.tasks.find((task) => task.code === state.activeTaskCode);
+          document.getElementById('active-banner-code').textContent = state.activeTaskCode;
+          document.getElementById('active-banner-title').textContent = activeTask.title;
+        }
+        state.ledger = me.ledger || [];
+        document.getElementById('profile-name').value = user.full_name;
+        document.getElementById('profile-email').value = user.email;
+        document.getElementById('profile-phone').value = user.mpesa_phone;
+        document.getElementById('profile-county').value = user.county;
+        document.getElementById('profile-domain').value = user.domain;
+        document.getElementById('card-preview-name').textContent = user.full_name;
+        document.getElementById('card-preview-phone').textContent = formatKenyanPhoneDisplay(user.mpesa_phone);
+        document.getElementById('card-preview-county').textContent = user.county;
+        document.body.classList.remove('auth-pending');
+        document.getElementById('auth-gate').classList.add('hidden');
+        activeAuthUserId = session.user.id;
+
+        syncBalanceUI();
+        renderFeaturedTasks();
+        renderLedger();
+        renderTasksBoard();
+        renderQAChecklist();
+        renderReferralsView();
+        const reference = new URLSearchParams(window.location.search).get('reference');
+        if (reference) {
+          const result = await apiRequest(`/api/paystack/verify/${encodeURIComponent(reference)}`);
+          await refreshAccountData();
+          showToast('Paystack Payment Verified', `${result.creditsAdded || 0} credits added.`, 'success');
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      } catch (error) {
+        setAuthMessage(error.message || 'Unable to load your KaziPulse account.');
+        document.body.classList.add('auth-pending');
+        document.getElementById('auth-gate').classList.remove('hidden');
+        if (/session|token|sign in/i.test(error.message || '')) await supabaseClient.auth.signOut();
+      } finally {
+        sessionActivationInProgress = false;
+      }
+    }
+
+    async function refreshAccountData() {
+      const me = await apiRequest('/api/me');
+      state.balanceKES = Number(me.user.wallet_kes);
+      state.creditBalance = Number(me.user.credit_balance);
+      state.unlockedTaskCodes = Object.fromEntries(me.unlockedTaskCodes.map((code) => [code, true]));
+      state.ledger = me.ledger || [];
+      const completedCodes = new Set(me.completedTaskCodes);
+      state.tasks.forEach((task) => {
+        task.status = completedCodes.has(task.code) ? 'Completed' : 'Open';
+      });
+      syncBalanceUI(true);
+      renderLedger();
+      renderTasksBoard();
+      renderFeaturedTasks();
+    }
+
+    async function initializeSupabaseAuth() {
+      try {
+        if (!window.supabase || !window.supabase.createClient) throw new Error('Supabase browser client failed to load.');
+        const configResponse = await fetch('/api/config');
+        const config = await configResponse.json();
+        if (!configResponse.ok || !config.supabaseUrl || !config.supabaseAnonKey) {
+          throw new Error('Supabase configuration is unavailable.');
+        }
+        supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) await activateAuthenticatedSession(session);
+        supabaseClient.auth.onAuthStateChange((_event, nextSession) => {
+          window.setTimeout(() => {
+            if (nextSession) activateAuthenticatedSession(nextSession);
+            else {
+              activeAuthUserId = null;
+              document.body.classList.add('auth-pending');
+              document.getElementById('auth-gate').classList.remove('hidden');
+            }
+          }, 0);
+        });
+      } catch (error) {
+        setAuthMessage(error.message || 'Unable to initialize Supabase.');
+      }
+    }
 
     function formatKES(amount) {
       return `KES ${Number(amount).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -965,6 +1183,16 @@
 
     function formatUSD(kesAmount) {
       return `$${(kesAmount / KES_PER_USD).toFixed(2)}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
     }
 
     function countWords(text) {
@@ -1220,40 +1448,15 @@
       return batch;
     }
 
-    // --- Recent Simulated Community Activity Feed (Motivation Only) ---
-    const SIMULATED_RECENT_FEED = [
-      { title: 'Wanjiru M. (Nairobi) — Surveys & Research Payout', time: 'Just now', amountKES: 185.00, type: 'credit', status: 'Credited' },
-      { title: 'Kevin Kiprop — Referral Bonus ($5.00)', time: '2 mins ago', amountKES: 650.00, type: 'referral', status: 'Credited' },
-      { title: 'Otieno D. (Kisumu) — Swahili NLP QA Verified', time: '5 mins ago', amountKES: 110.00, type: 'credit', status: 'Credited' },
-      { title: 'M-Pesa B2C Payment Cycle (+254 718 *** 419)', time: '9 mins ago', amountKES: 2400.00, type: 'withdrawal', status: 'Disbursed' },
-      { title: 'Chebet R. (Nakuru) — Document OCR Audit', time: '14 mins ago', amountKES: 95.00, type: 'credit', status: 'Credited' },
-      { title: 'Kamau P. (Kiambu) — Geo & Maps Pin Check', time: '19 mins ago', amountKES: 135.00, type: 'credit', status: 'Credited' },
-      { title: 'Faith Njeri — Referral Bonus ($5.00)', time: '26 mins ago', amountKES: 650.00, type: 'referral', status: 'Credited' },
-      { title: 'Hassan A. (Mombasa) — Consumer Product Study', time: '34 mins ago', amountKES: 310.00, type: 'credit', status: 'Credited' },
-      { title: 'Moraa E. (Kisii) — Audio & Speech Clarity QA', time: '42 mins ago', amountKES: 155.00, type: 'credit', status: 'Credited' },
-      { title: 'M-Pesa B2C Payment Cycle (+254 722 *** 904)', time: '51 mins ago', amountKES: 1850.00, type: 'withdrawal', status: 'Disbursed' }
-    ];
-
-    const MOTIVATIONAL_PULSE_POOL = [
-      { title: 'Njoroge T. (Thika) — Surveys & Research Payout', amountKES: 145.00, type: 'credit', status: 'Credited' },
-      { title: 'Akinyi S. (Mombasa) — Swahili NLP QA Verified', amountKES: 125.00, type: 'credit', status: 'Credited' },
-      { title: 'Mutua B. (Machakos) — Referral Bonus ($5.00)', amountKES: 650.00, type: 'referral', status: 'Credited' },
-      { title: 'Kipchoge E. (Eldoret) — Document OCR Audit', amountKES: 97.00, type: 'credit', status: 'Credited' },
-      { title: 'Wambui G. (Nairobi) — Multi-Part Health Study', amountKES: 370.00, type: 'credit', status: 'Credited' },
-      { title: 'Odhiambo L. (Kisumu) — Geo & Maps Stage Check', amountKES: 115.00, type: 'credit', status: 'Credited' }
-    ];
-
     // --- Application State ---
     const state = {
       currentView: 'overview',
-      balanceKES: 2450.00,
-      creditBalance: INITIAL_BONUS_CREDITS,
-      unlockedTaskCodes: {
-        '5f8d0d55b54764421b7156c4': true
-      },
-      tasks: buildTaskBatch(0, 100),
-      activeTaskCode: '5f8d0d55b54764421b7156c4',
-      selectedClassification: 'Instant Transaction Speed',
+      balanceKES: 0,
+      creditBalance: 0,
+      unlockedTaskCodes: {},
+      tasks: [],
+      activeTaskCode: '',
+      selectedClassification: '',
       qaWrittenResponse: '',
       checkedRules: {},
       selectedDomain: 'All',
@@ -1262,24 +1465,20 @@
       currentPage: 1,
       pageSize: 15,
       profile: {
-        name: 'Amina Wanjiku',
-        email: 'amina.wanjiku@kazipulse.co.ke',
-        phoneRaw: '712 345 678',
-        county: 'Nairobi County',
-        domain: 'NLP & Swahili QA',
-        paystackPublicKey: ''
+        name: '',
+        email: '',
+        phoneRaw: '',
+        county: '',
+        domain: '',
+        referralCode: ''
       },
       referrals: {
-        earnedUSD: 15.00,
+        earnedUSD: 0,
         maxUSD: 50.00,
         perInviteUSD: 5.00,
-        history: [
-          { name: 'Kevin Kiprop', county: 'Uasin Gishu', status: 'Verified', bonusUSD: 5.00, time: '4 hours ago' },
-          { name: 'Faith Njeri', county: 'Kiambu', status: 'Verified', bonusUSD: 5.00, time: '2 days ago' },
-          { name: 'Brian Ochieng', county: 'Kisumu', status: 'Verified', bonusUSD: 5.00, time: '5 days ago' }
-        ]
+        history: []
       },
-      ledger: [...SIMULATED_RECENT_FEED],
+      ledger: [],
       ledgerStreamTick: 0
     };
 
@@ -1302,9 +1501,7 @@
     }
 
     function getReferralCode() {
-      const first = (state.profile.name.trim().split(/\s+/)[0] || 'AMINA').toUpperCase().replace(/[^A-Z]/g, '');
-      const digits = state.profile.phoneRaw.replace(/\D/g, '').slice(0, 3) || '712';
-      return `KP-${first}${digits}`;
+      return state.profile.referralCode || '';
     }
 
     function isTaskUnlocked(task) {
@@ -1551,7 +1748,7 @@
       const prevBtn = document.getElementById('page-prev-btn');
       const nextBtn = document.getElementById('page-next-btn');
       if (prevBtn) prevBtn.disabled = state.currentPage <= 1;
-      if (nextBtn) nextBtn.disabled = false;
+      if (nextBtn) nextBtn.disabled = state.currentPage >= totalPages;
 
       const pagesContainer = document.getElementById('page-numbers-container');
       if (pagesContainer) {
@@ -1589,9 +1786,7 @@
       const filtered = getFilteredTasks();
       const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
       if (delta > 0 && state.currentPage >= totalPages) {
-        loadMoreEndlessTasks(25);
-        state.currentPage += 1;
-        renderTasksBoard();
+        showToast('No More Tasks', 'There are no additional tasks available right now.', 'info');
         return;
       }
       state.currentPage = Math.min(totalPages, Math.max(1, state.currentPage + delta));
@@ -1599,58 +1794,35 @@
     }
 
     function loadMoreEndlessTasks(count = 25) {
-      const nextBatch = buildTaskBatch(state.tasks.length, count);
-      state.tasks.push(...nextBatch);
-      syncBalanceUI();
-      renderTasksBoard();
-      renderFeaturedTasks();
-      showToast('Endless Queue Updated', `Added ${count} new studies & microtasks (${state.tasks.length} total).`, 'info');
+      void count;
+      showToast('No More Tasks', 'There are no additional tasks available right now.', 'info');
     }
 
     // --- Task Claiming (2 Credits Unlock) & Credit Replenishing Popup ---
-    function handleTaskAction(taskCode) {
+    async function handleTaskAction(taskCode) {
       const task = state.tasks.find((t) => t.code === taskCode);
       if (!task) return;
 
       if (!isTaskUnlocked(task)) {
-        if (state.creditBalance < CREDITS_PER_TASK_UNLOCK) {
-          openUnlockModal(true);
-          showToast(
-            'Credits Depleted',
-            `You have ${state.creditBalance} credit${state.creditBalance === 1 ? '' : 's'} left. Buy at least ${MIN_CREDIT_DEPOSIT} credits ($2.00 / KES 260) via Paystack to unlock more tasks.`,
-            'info'
-          );
-          return;
+        try {
+          const result = await apiRequest('/api/tasks/unlock', {
+            method: 'POST',
+            body: JSON.stringify({ taskCode })
+          });
+          state.creditBalance = Number(result.creditBalance);
+          state.unlockedTaskCodes[task.code] = true;
+          syncBalanceUI(true);
+          renderTasksBoard();
+          renderFeaturedTasks();
+          showToast('Task Unlocked', `Remaining balance: ${state.creditBalance} credits.`, 'success');
+        } catch (error) {
+          if (/INSUFFICIENT_CREDITS|need 2 credits/i.test(error.message)) {
+            openUnlockModal(true);
+          } else {
+            showToast('Unable to Unlock Task', error.message, 'error');
+            return;
+          }
         }
-        state.creditBalance -= CREDITS_PER_TASK_UNLOCK;
-        state.unlockedTaskCodes[task.code] = true;
-        syncBalanceUI(true);
-        renderTasksBoard();
-        renderFeaturedTasks();
-
-        // Automatically trigger replenishing popup when credits deplete (< 2 credits)
-        if (state.creditBalance < CREDITS_PER_TASK_UNLOCK) {
-          showToast(
-            'Task Unlocked • Credits Depleted',
-            `Deducted ${CREDITS_PER_TASK_UNLOCK} credits. Your credit balance is now 0—replenish credits to unlock future tasks.`,
-            'info'
-          );
-          state.activeTaskCode = taskCode;
-          state.selectedClassification = task.options[0];
-          state.qaWrittenResponse = '';
-          state.checkedRules = {};
-          document.getElementById('active-banner-code').textContent = task.code;
-          document.getElementById('active-banner-title').textContent = task.title;
-          switchView('checklist');
-          setTimeout(() => openUnlockModal(true), 350);
-          return;
-        }
-
-        showToast(
-          'Task Unlocked (-2 Credits)',
-          `Deducted ${CREDITS_PER_TASK_UNLOCK} credits. Remaining balance: ${state.creditBalance} credit${state.creditBalance === 1 ? '' : 's'}.`,
-          'success'
-        );
       }
 
       state.activeTaskCode = taskCode;
@@ -1745,21 +1917,7 @@
       if (btnEl) btnEl.textContent = `Pay with Paystack (KES ${Math.round(costKES)})`;
     }
 
-    function applyPurchasedCredits(credits, costUSD, costKES, reference) {
-      state.creditBalance += credits;
-      closeUnlockModal();
-      syncBalanceUI(true);
-      renderTasksBoard();
-      renderFeaturedTasks();
-      renderQAChecklist();
-      showToast(
-        'Paystack Payment Verified!',
-        `+${credits} credits ($${costUSD.toFixed(2)} / ${formatKES(costKES)}) credited • Ref: ${reference}`,
-        'success'
-      );
-    }
-
-    function initiatePaystackCreditCheckout() {
+    async function initiatePaystackCreditCheckout() {
       const input = document.getElementById('deposit-credits-input');
       const credits = Math.floor(Number(input ? input.value : 0));
 
@@ -1772,48 +1930,39 @@
         return;
       }
 
-      const discountRate = getDiscountRateForCredits(credits);
-      const costUSD = credits * CREDIT_PRICE_USD * (1 - discountRate);
-      const costKES = Number((costUSD * KES_PER_USD).toFixed(2));
-      const amountInSubunits = Math.round(costKES * 100); // Paystack KES subunit (cents)
-      const txRef = `KP-PS-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      const activeKey = (state.profile.paystackPublicKey || '').trim() || DEFAULT_PAYSTACK_PUBLIC_KEY;
-      const isPlaceholderKey = activeKey === DEFAULT_PAYSTACK_PUBLIC_KEY;
-
-      // Launch live Paystack Inline Popup when a real pk_test_ / pk_live_ key is provided
-      if (window.PaystackPop && !isPlaceholderKey && /^pk_(test|live)_/.test(activeKey)) {
-        try {
-          const handler = window.PaystackPop.setup({
-            key: activeKey,
-            email: state.profile.email || 'worker@kazipulse.co.ke',
-            amount: amountInSubunits,
-            currency: 'KES',
-            ref: txRef,
-            channels: ['card', 'mobile_money'],
-            metadata: {
-              custom_fields: [
-                { display_name: 'Freelancer Name', variable_name: 'freelancer_name', value: state.profile.name },
-                { display_name: 'M-Pesa Line', variable_name: 'mpesa_phone', value: formatKenyanPhoneDisplay(state.profile.phoneRaw) },
-                { display_name: 'Credits Purchased', variable_name: 'credits_purchased', value: String(credits) }
-              ]
-            },
-            callback: function (response) {
-              applyPurchasedCredits(credits, costUSD, costKES, response.reference || txRef);
-            },
-            onClose: function () {
-              showToast('Paystack Window Closed', 'Checkout cancelled before payment completion.', 'info');
+      try {
+        const initialized = await apiRequest('/api/paystack/initialize', {
+          method: 'POST',
+          body: JSON.stringify({ credits })
+        });
+        if (!window.PaystackPop) throw new Error('Paystack checkout could not be loaded.');
+        const handler = window.PaystackPop.setup({
+          key: initialized.publicKey,
+          email: state.profile.email,
+          amount: initialized.pricing.amountSubunits,
+          currency: 'KES',
+          ref: initialized.reference,
+          channels: ['card', 'mobile_money'],
+          callback: async function (response) {
+            try {
+              const reference = response.reference || initialized.reference;
+              const result = await apiRequest(`/api/paystack/verify/${encodeURIComponent(reference)}`);
+              await refreshAccountData();
+              closeUnlockModal();
+              renderQAChecklist();
+              showToast('Payment Verified', `${result.creditsAdded || 0} credits added.`, 'success');
+            } catch (error) {
+              showToast('Payment Verification Failed', error.message, 'error');
             }
-          });
-          handler.openIframe();
-          return;
-        } catch (err) {
-          showToast('Paystack Error', 'Unable to open Paystack popup. Check your public key in M-Pesa Profile.', 'info');
-          return;
-        }
+          },
+          onClose: function () {
+            showToast('Paystack Window Closed', 'Checkout closed. Credits are added only after server verification.', 'info');
+          }
+        });
+        handler.openIframe();
+      } catch (error) {
+        showToast('Paystack Error', error.message, 'error');
       }
-
-      // Sandbox / Preview Simulation Fallback when placeholder key is active
-      applyPurchasedCredits(credits, costUSD, costKES, `${txRef} (Sandbox)`);
     }
 
     // --- QA Checklist Workbench & 70-Word Minimum Counter ---
@@ -1976,7 +2125,7 @@
       document.getElementById('qa-total-pay').textContent = `${formatKES(task.payoutKES)} (${formatUSD(task.payoutKES)})`;
     }
 
-    function submitQATask() {
+    async function submitQATask() {
       const task = state.tasks.find((t) => t.code === state.activeTaskCode) || state.tasks[0];
       const words = countWords(state.qaWrittenResponse);
       if (words < MIN_QA_WORDS) {
@@ -1997,78 +2146,64 @@
         return;
       }
 
-      const earnedKES = task.payoutKES;
-      task.status = 'Completed';
-      state.balanceKES += earnedKES;
-
-      state.ledger.unshift({
-        title: `${state.profile.name} (${state.profile.county.replace(' County', '')}) — ${task.domain}`,
-        time: 'Just now',
-        amountKES: earnedKES,
-        type: 'credit',
-        status: 'Credited'
-      });
-      if (state.ledger.length > 18) state.ledger.pop();
-
-      syncBalanceUI(true);
-      renderLedger();
-      renderTasksBoard();
-      renderFeaturedTasks();
-      showToast('Task Verified & Credited!', `+${formatKES(earnedKES)} added to your KES wallet.`, 'success');
-
-      const nextUnlocked = state.tasks.find((t) => t.status !== 'Completed' && isTaskUnlocked(t));
-      if (nextUnlocked) {
-        selectTaskForQA(nextUnlocked.code);
-      } else {
-        switchView('tasks');
-      }
-    }
-
-    // --- Recent Simulated Community Feed (Motivation Only) ---
-    function pushLiveLedgerPulse() {
-      state.ledgerStreamTick += 1;
-      const item = MOTIVATIONAL_PULSE_POOL[state.ledgerStreamTick % MOTIVATIONAL_PULSE_POOL.length];
-      state.ledger.unshift({
-        ...item,
-        time: 'Just now'
-      });
-      if (state.ledger.length > 18) {
-        state.ledger.pop();
-      }
-      if (state.currentView === 'overview') {
-        renderLedger();
+      try {
+        const result = await apiRequest('/api/tasks/submit', {
+          method: 'POST',
+          body: JSON.stringify({
+            taskCode: task.code,
+            selectedOption: state.selectedClassification,
+            writtenJustification: state.qaWrittenResponse,
+            checkedRuleCount: checkedCount
+          })
+        });
+        await refreshAccountData();
+        renderQAChecklist();
+        showToast('Task Verified & Credited!', `+${formatKES(result.creditedKES)} added to your KES wallet.`, 'success');
+        const nextUnlocked = state.tasks.find((item) => item.status !== 'Completed' && isTaskUnlocked(item));
+        if (nextUnlocked) selectTaskForQA(nextUnlocked.code);
+        else switchView('tasks');
+      } catch (error) {
+        showToast('Submission Failed', error.message, 'error');
       }
     }
 
     function renderLedger() {
       const listEl = document.getElementById('ledger-list');
       if (!listEl) return;
+      if (!state.ledger.length) {
+        listEl.innerHTML = '<p class="py-3 text-xs text-slate-500">Your account activity will appear here.</p>';
+        return;
+      }
 
       listEl.innerHTML = state.ledger
         .map((item) => {
-          const isPending = item.status.toLowerCase().includes('processing');
+          const isPending = /processing|pending/i.test(item.status);
+          const isFailed = /failed|rejected|cancelled/i.test(item.status);
           const isReferral = item.type === 'referral';
+          const isDebit = item.type === 'withdrawal' || item.type === 'topup';
           return `
             <div class="py-1.5 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full shrink-0 ${
-                    isPending ? 'bg-amber-500' : isReferral ? 'bg-amber-400' : 'bg-emerald-500'
+                    isPending ? 'bg-amber-500' : isFailed ? 'bg-rose-500' : isReferral ? 'bg-amber-400' : 'bg-emerald-500'
                   }"></span>
-                  <p class="text-[11px] font-semibold text-slate-900 truncate">${item.title}</p>
+                  <p class="text-[11px] font-semibold text-slate-900 truncate">${escapeHtml(item.title)}</p>
                 </div>
-                <p class="text-[9px] text-slate-500 pl-3 leading-tight">${item.time}</p>
+                <p class="text-[9px] text-slate-500 pl-3 leading-tight">${escapeHtml(new Date(item.time).toLocaleString())}</p>
               </div>
               <div class="text-right shrink-0">
-                <p class="font-mono text-[11px] font-extrabold text-emerald-700 leading-tight">
-                  +${formatKES(Math.abs(item.amountKES))}
+                <p class="font-mono text-[11px] font-extrabold ${isDebit ? 'text-rose-700' : 'text-emerald-700'} leading-tight">
+                  ${isDebit ? '-' : '+'}${formatKES(Math.abs(Number(item.amountKES)))}
                 </p>
                 <span class="inline-block px-1.5 py-0.2 rounded font-mono text-[9px] font-bold leading-tight ${
                   isPending
                     ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                    : 'text-emerald-700'
+                    : isFailed
+                      ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                      : 'text-emerald-700'
                 }">
-                  ${item.status}
+                  ${escapeHtml(item.status)}
                 </span>
               </div>
             </div>
@@ -2088,7 +2223,7 @@
       document.getElementById('payout-modal').classList.add('hidden');
     }
 
-    function confirmMpesaWithdrawal() {
+    async function confirmMpesaWithdrawal() {
       const input = document.getElementById('withdraw-amount-input');
       const amount = Number(input.value);
       if (!amount || amount < 100) {
@@ -2100,25 +2235,17 @@
         return;
       }
 
-      state.balanceKES -= amount;
-      const maskedPhone = formatKenyanPhoneDisplay(state.profile.phoneRaw).replace(/(\+\d{3}\s\d{3})\s\d{3}\s(\d{3})/, '$1 *** $2');
-      state.ledger.unshift({
-        title: `External Payout Request (${maskedPhone})`,
-        time: 'Just now',
-        amountKES: amount,
-        type: 'withdrawal',
-        status: 'Processing'
-      });
-      if (state.ledger.length > 18) state.ledger.pop();
-
-      closePayoutModal();
-      syncBalanceUI(true);
-      renderLedger();
-      showToast(
-        'Payout Request Processing',
-        `${formatKES(amount)} is now in Processing status for external settlement.`,
-        'success'
-      );
+      try {
+        await apiRequest('/api/payouts/request', {
+          method: 'POST',
+          body: JSON.stringify({ amountKES: amount })
+        });
+        await refreshAccountData();
+        closePayoutModal();
+        showToast('Payout Request Processing', `${formatKES(amount)} is in Processing status.`, 'success');
+      } catch (error) {
+        showToast('Payout Request Failed', error.message, 'error');
+      }
     }
 
     // --- Freelancer M-Pesa & Paystack Profile ---
@@ -2133,32 +2260,38 @@
       }
     }
 
-    function saveFreelancerProfile(event) {
+    async function saveFreelancerProfile(event) {
       event.preventDefault();
       const name = document.getElementById('profile-name').value.trim();
-      const email = document.getElementById('profile-email').value.trim();
       const phone = document.getElementById('profile-phone').value.trim();
       const county = document.getElementById('profile-county').value;
       const domain = document.getElementById('profile-domain').value;
-      const paystackPublicKey = document.getElementById('profile-paystack-key').value.trim();
 
       if (!isValidKenyanPhone(phone)) {
         showToast('Invalid KE Number', 'Please enter a valid +254 mobile number.', 'info');
         return;
       }
 
-      state.profile = { name, email, phoneRaw: phone, county, domain, paystackPublicKey };
-      document.getElementById('card-preview-name').textContent = name;
-      document.getElementById('card-preview-phone').textContent = formatKenyanPhoneDisplay(phone);
-      document.getElementById('card-preview-county').textContent = county;
-      renderReferralsView();
-      showToast(
-        'Settings Saved',
-        paystackPublicKey
-          ? 'Live Paystack Public Key & M-Pesa payout details updated.'
-          : `Payment cycle disbursements linked to ${formatKenyanPhoneDisplay(phone)}.`,
-        'success'
-      );
+      try {
+        const result = await apiRequest('/api/profile', {
+          method: 'PATCH',
+          body: JSON.stringify({ fullName: name, mpesaPhone: phone, county, domain })
+        });
+        state.profile = {
+          ...state.profile,
+          name: result.user.full_name,
+          phoneRaw: result.user.mpesa_phone,
+          county: result.user.county,
+          domain: result.user.domain
+        };
+        document.getElementById('card-preview-name').textContent = name;
+        document.getElementById('card-preview-phone').textContent = formatKenyanPhoneDisplay(result.user.mpesa_phone);
+        document.getElementById('card-preview-county').textContent = county;
+        renderReferralsView();
+        showToast('Settings Saved', 'Your profile was updated.', 'success');
+      } catch (error) {
+        showToast('Profile Update Failed', error.message, 'error');
+      }
     }
 
     // --- Referral Link & $50 Bonus System ---
@@ -2227,46 +2360,7 @@
     }
 
     function simulateReferralSignup() {
-      if (state.referrals.earnedUSD >= state.referrals.maxUSD) {
-        showToast('$50 Cap Reached', 'You have unlocked the maximum $50.00 (KES 6,500) referral bonus!', 'info');
-        return;
-      }
-      const sampleFriends = [
-        { name: 'Mercy Chebet', county: 'Nakuru' },
-        { name: 'Dennis Mutua', county: 'Machakos' },
-        { name: 'Sharon Akinyi', county: 'Mombasa' },
-        { name: 'Peter Kamau', county: 'Nyeri' },
-        { name: 'Esther Moraa', county: 'Kisii' },
-        { name: 'Samuel Njoroge', county: 'Kiambu' },
-        { name: 'Grace Wambui', county: 'Nairobi' }
-      ];
-      const pick = sampleFriends[state.referrals.history.length % sampleFriends.length];
-      const bonusUSD = state.referrals.perInviteUSD;
-      const bonusKES = bonusUSD * KES_PER_USD;
-
-      state.referrals.earnedUSD += bonusUSD;
-      state.referrals.history.unshift({
-        name: pick.name,
-        county: pick.county,
-        status: 'Verified',
-        bonusUSD,
-        time: 'Just now'
-      });
-
-      state.balanceKES += bonusKES;
-      state.ledger.unshift({
-        title: `${pick.name} — Referral Bonus ($${bonusUSD.toFixed(2)})`,
-        time: 'Just now',
-        amountKES: bonusKES,
-        type: 'referral',
-        status: 'Credited'
-      });
-      if (state.ledger.length > 18) state.ledger.pop();
-
-      syncBalanceUI(true);
-      renderReferralsView();
-      renderLedger();
-      showToast('Referral Bonus Credited!', `Earned +$${bonusUSD.toFixed(2)} (${formatKES(bonusKES)}) from ${pick.name}!`, 'success');
+      showToast('Referral Tracking Unavailable', 'Referral rewards are not connected to the database yet.', 'info');
     }
 
     // --- Toast Notification Helper ---
@@ -2291,15 +2385,7 @@
     }
 
     // --- Initialize Workspace ---
-    window.addEventListener('DOMContentLoaded', () => {
-      syncBalanceUI();
-      renderFeaturedTasks();
-      renderLedger();
-      renderTasksBoard();
-      renderQAChecklist();
-      renderReferralsView();
-      setInterval(pushLiveLedgerPulse, 7500);
-    });
+    window.addEventListener('DOMContentLoaded', initializeSupabaseAuth);
   </script>
 </body>
 </html>

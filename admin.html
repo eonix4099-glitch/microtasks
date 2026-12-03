@@ -40,9 +40,27 @@
       color: #022c22;
       border: 1px solid rgba(4, 120, 87, 0.45);
     }
+    body.auth-pending > header,
+    body.auth-pending > main {
+      display: none;
+    }
   </style>
 </head>
-<body class="antialiased">
+<body class="auth-pending antialiased">
+  <section id="admin-auth-gate" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4">
+    <div class="titanium-card gold-border w-full max-w-md rounded-3xl p-6 sm:p-8">
+      <h1 class="font-display text-xl font-bold text-slate-900">Administrator sign in</h1>
+      <p class="mt-1 text-xs text-slate-600">Use a Supabase account granted the admin role.</p>
+      <form onsubmit="signInAdmin(event)" class="mt-5 space-y-3">
+        <input id="admin-auth-email" type="email" autocomplete="username" required placeholder="Email"
+               class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+        <input id="admin-auth-password" type="password" autocomplete="current-password" required placeholder="Password"
+               class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+        <p id="admin-auth-message" role="status" class="min-h-5 text-xs text-rose-700"></p>
+        <button type="submit" class="w-full rounded-xl gold-foil py-3 text-sm font-extrabold">Sign in</button>
+      </form>
+    </div>
+  </section>
   <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/90 border-b border-slate-300/70">
     <div class="h-0.5 bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-500"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -61,8 +79,9 @@
 
       <div class="flex items-center gap-2">
         <span id="connection-badge" class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
-          DEMO / OFFLINE
+          AUTHENTICATING
         </span>
+        <button onclick="signOutAdmin()" class="px-3 py-2 rounded-xl steel-well text-xs font-bold">Sign out</button>
         <button onclick="downloadProcessingPayoutsCSV()" class="px-3.5 py-2 rounded-xl emerald-foil font-extrabold text-xs">
           Export Processing Payouts CSV
         </button>
@@ -75,23 +94,17 @@
     <section class="titanium-card gold-border rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2.5 flex-1">
         <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-500">Backend API URL</label>
-          <input id="api-base-url" type="text" value="http://localhost:4000"
-                 class="steel-well px-3 py-1.5 rounded-xl font-mono text-xs font-bold text-slate-900 w-52" />
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-slate-500">Admin API Key (x-admin-key)</label>
-          <input id="admin-api-key" type="password" value="kazipulse-admin-secret-2026"
-                 class="steel-well px-3 py-1.5 rounded-xl font-mono text-xs font-bold text-slate-900 w-56" />
+          <label class="block text-[10px] font-bold uppercase text-slate-500">Signed-in administrator</label>
+          <span id="admin-session-email" class="font-mono text-xs font-bold text-slate-900">Not signed in</span>
         </div>
         <div class="pt-3.5">
           <button onclick="connectAndLoadAdminData()" class="px-4 py-1.5 rounded-xl gold-foil font-extrabold text-xs">
-            Connect &amp; Sync Server
+            Refresh Data
           </button>
         </div>
       </div>
       <p class="text-[11px] text-slate-600 max-w-sm">
-        Connects to <code class="font-mono font-bold">server.js</code>. If the Node server is offline, interactive sample users remain available for preview.
+        Administrator access is checked against the signed-in Supabase profile. Sample users are not shown.
       </p>
     </section>
 
@@ -125,12 +138,12 @@
           <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-3">
             <div>
               <span id="sel-user-badge" class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">ACTIVE</span>
-              <h3 id="sel-user-name" class="font-display text-lg font-bold text-slate-900 mt-1">Amina Wanjiku</h3>
-              <p id="sel-user-meta" class="font-mono text-xs text-slate-500">amina.wanjiku@kazipulse.co.ke • +254712345678</p>
+              <h3 id="sel-user-name" class="font-display text-lg font-bold text-slate-900 mt-1">No users found</h3>
+              <p id="sel-user-meta" class="font-mono text-xs text-slate-500"></p>
             </div>
             <div class="text-right font-mono text-xs">
-              <p id="sel-user-kes" class="font-extrabold text-amber-800">KES 2,450.00</p>
-              <p id="sel-user-credits" class="font-bold text-emerald-700">6 Credits</p>
+              <p id="sel-user-kes" class="font-extrabold text-amber-800">KES 0.00</p>
+              <p id="sel-user-credits" class="font-bold text-emerald-700">0 Credits</p>
             </div>
           </div>
 
@@ -234,6 +247,7 @@
 
   <div id="toast-box" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
+  <script src="/vendor/supabase.js"></script>
   <script>
     const ALL_PERMISSIONS = [
       'tasks:work',
@@ -248,93 +262,61 @@
 
     const adminState = {
       liveMode: false,
-      selectedUserId: 1,
-      users: [
-        {
-          id: 1,
-          full_name: 'Amina Wanjiku',
-          email: 'amina.wanjiku@kazipulse.co.ke',
-          mpesa_phone: '+254712345678',
-          role: 'worker',
-          account_status: 'active',
-          balance_status: 'authenticated',
-          warning_count: 0,
-          credit_balance: 6,
-          wallet_kes: 2450.0,
-          permissions: ['tasks:work', 'credits:buy', 'payouts:request', 'referrals:share']
-        },
-        {
-          id: 2,
-          full_name: 'Kevin Kiprop',
-          email: 'kevin.kiprop@example.co.ke',
-          mpesa_phone: '+254722904118',
-          role: 'worker',
-          account_status: 'suspended',
-          status_reason: 'QA word-count quality review',
-          balance_status: 'under_review',
-          warning_count: 1,
-          credit_balance: 44,
-          wallet_kes: 1850.0,
-          permissions: ['tasks:work', 'credits:buy']
-        },
-        {
-          id: 3,
-          full_name: 'Brian Ochieng',
-          email: 'brian.ochieng@example.co.ke',
-          mpesa_phone: '+254733519002',
-          role: 'worker',
-          account_status: 'banned',
-          status_reason: 'Automated copy-paste spam submissions',
-          balance_status: 'suspended',
-          warning_count: 3,
-          credit_balance: 0,
-          wallet_kes: 0.0,
-          permissions: []
-        }
-      ],
-      processingPayouts: [
-        { payout_id: 101, full_name: 'Amina Wanjiku', email: 'amina.wanjiku@kazipulse.co.ke', mpesa_phone: '+254712345678', amount_kes: 1000, status: 'Processing', requested_at: '2026-12-03 09:42:00' },
-        { payout_id: 102, full_name: 'Faith Njeri', email: 'faith.njeri@example.co.ke', mpesa_phone: '+254718419220', amount_kes: 1650, status: 'Processing', requested_at: '2026-12-03 10:15:00' }
-      ],
-      auditLogs: [
-        { actor: 'super_admin', action: 'ACCOUNT_SUSPEND', target_user_id: 2, created_at: '2026-12-03 08:20:00', details_json: '{"reason":"QA word-count quality review"}' },
-        { actor: 'super_admin', action: 'ACCOUNT_BAN', target_user_id: 3, created_at: '2026-12-02 17:05:00', details_json: '{"reason":"Automated copy-paste spam submissions"}' }
-      ]
+      selectedUserId: null,
+      users: [],
+      processingPayouts: [],
+      auditLogs: []
     };
 
-    function getHeaders() {
+    let adminSupabase = null;
+
+    async function getHeaders() {
+      const { data: { session } } = await adminSupabase.auth.getSession();
+      if (!session) throw new Error('Sign in to continue.');
       return {
         'Content-Type': 'application/json',
-        'x-admin-key': document.getElementById('admin-api-key').value.trim(),
-        'x-admin-actor': 'admin_console'
+        Authorization: `Bearer ${session.access_token}`
       };
     }
 
     function getBaseUrl() {
-      return document.getElementById('api-base-url').value.trim().replace(/\/+$/, '');
+      return window.location.origin;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
     }
 
     function notify(title, msg) {
       const box = document.getElementById('toast-box');
       const el = document.createElement('div');
       el.className = 'titanium-card gold-border rounded-2xl p-3.5 shadow-xl text-xs';
-      el.innerHTML = `<p class="font-bold text-slate-900">${title}</p><p class="text-slate-600 mt-0.5">${msg}</p>`;
+      el.innerHTML = `<p class="font-bold text-slate-900">${escapeHtml(title)}</p><p class="text-slate-600 mt-0.5">${escapeHtml(msg)}</p>`;
       box.appendChild(el);
       setTimeout(() => el.remove(), 4000);
     }
 
     async function connectAndLoadAdminData() {
       try {
+        const headers = await getHeaders();
         const [usersRes, payoutsRes, logsRes] = await Promise.all([
-          fetch(`${getBaseUrl()}/api/admin/users`, { headers: getHeaders() }),
-          fetch(`${getBaseUrl()}/api/admin/payouts/processing`, { headers: getHeaders() }),
-          fetch(`${getBaseUrl()}/api/admin/audit-logs`, { headers: getHeaders() })
+          fetch(`${getBaseUrl()}/api/admin/users`, { headers }),
+          fetch(`${getBaseUrl()}/api/admin/payouts/processing`, { headers }),
+          fetch(`${getBaseUrl()}/api/admin/audit-logs`, { headers })
         ]);
         const usersData = await usersRes.json();
         const payoutsData = await payoutsRes.json();
         const logsData = await logsRes.json();
 
-        if (!usersData.ok) throw new Error(usersData.error || 'Auth failed');
+        if (!usersRes.ok || !payoutsRes.ok || !logsRes.ok || !usersData.ok) {
+          throw new Error(usersData.error || payoutsData.error || logsData.error || 'Administrator access was denied.');
+        }
         adminState.liveMode = true;
         adminState.users = usersData.users;
         adminState.processingPayouts = payoutsData.payouts || [];
@@ -344,13 +326,88 @@
         }
 
         const badge = document.getElementById('connection-badge');
-        badge.textContent = 'LIVE SERVER CONNECTED';
+        badge.textContent = 'SUPABASE CONNECTED';
         badge.className = 'px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold emerald-foil';
         renderAll();
-        notify('Connected to Backend', `Synced ${adminState.users.length} users and ${adminState.processingPayouts.length} Processing payouts.`);
+        document.getElementById('admin-auth-gate').classList.add('hidden');
+        document.body.classList.remove('auth-pending');
+        return true;
       } catch (err) {
         adminState.liveMode = false;
-        notify('Offline / Demo Mode', `Could not reach server (${err.message}). Showing local preview data.`);
+        adminState.users = [];
+        adminState.processingPayouts = [];
+        adminState.auditLogs = [];
+        const badge = document.getElementById('connection-badge');
+        badge.textContent = 'ACCESS UNAVAILABLE';
+        badge.className = 'px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold bg-rose-100 text-rose-900 border border-rose-300';
+        document.getElementById('admin-auth-message').textContent = err.message;
+        document.getElementById('admin-auth-gate').classList.remove('hidden');
+        document.body.classList.add('auth-pending');
+        renderAll();
+        return false;
+      }
+    }
+
+    async function signInAdmin(event) {
+      event.preventDefault();
+      const email = document.getElementById('admin-auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('admin-auth-password').value;
+      try {
+        const { error } = await adminSupabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await connectAndLoadAdminData();
+      } catch (error) {
+        document.getElementById('admin-auth-message').textContent = error.message || 'Administrator sign in failed.';
+      }
+    }
+
+    async function signOutAdmin() {
+      if (adminSupabase) {
+        const { data: { session } } = await adminSupabase.auth.getSession();
+        if (session) await adminSupabase.auth.signOut();
+      }
+      resetAdminView();
+    }
+
+    function resetAdminView() {
+      adminState.liveMode = false;
+      adminState.users = [];
+      adminState.processingPayouts = [];
+      adminState.auditLogs = [];
+      document.getElementById('admin-session-email').textContent = 'Not signed in';
+      document.body.classList.add('auth-pending');
+      document.getElementById('admin-auth-gate').classList.remove('hidden');
+      renderAll();
+    }
+
+    async function initializeAdminAuth() {
+      try {
+        const response = await fetch('/api/config');
+        const config = await response.json();
+        if (!response.ok || !config.supabaseUrl || !config.supabaseAnonKey) {
+          throw new Error('Supabase configuration is unavailable.');
+        }
+        adminSupabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+        const { data: { session } } = await adminSupabase.auth.getSession();
+        if (session) {
+          document.getElementById('admin-session-email').textContent = session.user.email || '';
+          await connectAndLoadAdminData();
+        } else {
+          renderAll();
+        }
+        adminSupabase.auth.onAuthStateChange((_event, nextSession) => {
+          window.setTimeout(() => {
+            if (nextSession && !adminState.liveMode) {
+              document.getElementById('admin-session-email').textContent = nextSession.user.email || '';
+              connectAndLoadAdminData();
+            } else {
+              document.getElementById('admin-session-email').textContent = 'Not signed in';
+              resetAdminView();
+            }
+          }, 0);
+        });
+      } catch (error) {
+        document.getElementById('admin-auth-message').textContent = error.message || 'Unable to initialize Supabase.';
       }
     }
 
@@ -375,21 +432,21 @@
               ? 'bg-amber-200 text-amber-950'
               : 'emerald-foil';
           return `
-            <div onclick="selectUser(${u.id})"
+            <div onclick="selectUser('${escapeHtml(u.id)}')"
                  class="p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-2 ${
                    isSelected ? 'titanium-card gold-border' : 'steel-well hover:border-amber-400'
                  }">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold uppercase ${statusClass}">${u.account_status}</span>
-                  <span class="font-bold text-xs text-slate-900 truncate">${u.full_name}</span>
-                  <span class="font-mono text-[10px] text-slate-500">(${u.role})</span>
+                  <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold uppercase ${statusClass}">${escapeHtml(u.account_status)}</span>
+                  <span class="font-bold text-xs text-slate-900 truncate">${escapeHtml(u.full_name)}</span>
+                  <span class="font-mono text-[10px] text-slate-500">(${escapeHtml(u.role)})</span>
                 </div>
-                <p class="font-mono text-[11px] text-slate-500 truncate mt-0.5">${u.email} • Wallet: ${u.balance_status}</p>
+                <p class="font-mono text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(u.email)} • Wallet: ${escapeHtml(u.balance_status)}</p>
               </div>
               <div class="text-right font-mono text-xs shrink-0">
                 <p class="font-extrabold text-slate-900">KES ${Number(u.wallet_kes).toFixed(2)}</p>
-                <p class="text-[10px] text-emerald-700">${u.credit_balance} cr • ${u.warning_count} warn</p>
+                <p class="text-[10px] text-emerald-700">${Number(u.credit_balance)} cr • ${Number(u.warning_count)} warn</p>
               </div>
             </div>
           `;
@@ -405,7 +462,14 @@
 
     function renderSelectedUserPanel() {
       const user = adminState.users.find((u) => u.id === adminState.selectedUserId) || adminState.users[0];
-      if (!user) return;
+      if (!user) {
+        document.getElementById('sel-user-name').textContent = 'No users found';
+        document.getElementById('sel-user-meta').textContent = '';
+        document.getElementById('sel-user-kes').textContent = 'KES 0.00';
+        document.getElementById('sel-user-credits').textContent = '0 Credits';
+        document.getElementById('permissions-checkboxes').innerHTML = '';
+        return;
+      }
 
       const badge = document.getElementById('sel-user-badge');
       badge.textContent = user.account_status.toUpperCase();
@@ -447,7 +511,7 @@
       if (adminState.liveMode) {
         const res = await fetch(`${getBaseUrl()}/api/admin/users/${user.id}/permissions`, {
           method: 'PATCH',
-          headers: getHeaders(),
+          headers: await getHeaders(),
           body: JSON.stringify({ role, grant, revoke, notifyUser: true })
         });
         const data = await res.json();
@@ -470,7 +534,7 @@
       if (adminState.liveMode) {
         const res = await fetch(`${getBaseUrl()}/api/admin/users/${user.id}/account-status`, {
           method: 'POST',
-          headers: getHeaders(),
+          headers: await getHeaders(),
           body: JSON.stringify({
             action,
             reason,
@@ -498,7 +562,7 @@
       if (adminState.liveMode) {
         const res = await fetch(`${getBaseUrl()}/api/admin/users/${user.id}/balance-control`, {
           method: 'POST',
-          headers: getHeaders(),
+          headers: await getHeaders(),
           body: JSON.stringify({ balanceStatus, reason, sendAlert: true })
         });
         const data = await res.json();
@@ -523,7 +587,7 @@
       if (adminState.liveMode) {
         const res = await fetch(`${getBaseUrl()}/api/admin/users/${user.id}/alerts`, {
           method: 'POST',
-          headers: getHeaders(),
+          headers: await getHeaders(),
           body: JSON.stringify({ alertType, severity: alertType === 'warning' ? 'medium' : 'high', title, message, incrementWarning: alertType === 'warning' })
         });
         const data = await res.json();
@@ -548,12 +612,12 @@
               (p) => `
               <div class="py-2.5 flex items-center justify-between gap-2">
                 <div>
-                  <p class="font-bold text-slate-900">${p.full_name} <span class="font-mono text-slate-500">(${p.mpesa_phone})</span></p>
-                  <p class="font-mono text-[10px] text-slate-500">ID #${p.payout_id} • ${p.requested_at}</p>
+                  <p class="font-bold text-slate-900">${escapeHtml(p.full_name)} <span class="font-mono text-slate-500">(${escapeHtml(p.mpesa_phone)})</span></p>
+                  <p class="font-mono text-[10px] text-slate-500">ID #${escapeHtml(p.payout_id)} • ${escapeHtml(p.requested_at)}</p>
                 </div>
                 <div class="text-right">
                   <p class="font-mono font-extrabold text-slate-900">KES ${Number(p.amount_kes).toFixed(2)}</p>
-                  <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">${p.status}</span>
+                  <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">${escapeHtml(p.status)}</span>
                 </div>
               </div>
             `
@@ -569,11 +633,11 @@
           (l) => `
           <div class="py-2 flex items-start justify-between gap-2">
             <div>
-              <span class="font-mono text-[10px] font-extrabold text-amber-800">${l.action}</span>
-              <span class="text-slate-500"> • User #${l.target_user_id || '-'}</span>
-              <p class="font-mono text-[10px] text-slate-600 truncate max-w-md">${l.details_json || ''}</p>
+              <span class="font-mono text-[10px] font-extrabold text-amber-800">${escapeHtml(l.action)}</span>
+              <span class="text-slate-500"> • User #${escapeHtml(l.target_user_id || '-')}</span>
+              <p class="font-mono text-[10px] text-slate-600 truncate max-w-md">${escapeHtml(JSON.stringify(l.details_json || {}))}</p>
             </div>
-            <span class="font-mono text-[10px] text-slate-400 shrink-0">${l.created_at}</span>
+            <span class="font-mono text-[10px] text-slate-400 shrink-0">${escapeHtml(l.created_at)}</span>
           </div>
         `
         )
@@ -581,23 +645,18 @@
     }
 
     async function downloadProcessingPayoutsCSV() {
-      if (adminState.liveMode) {
-        const res = await fetch(`${getBaseUrl()}/api/admin/payouts/processing.csv`, { headers: getHeaders() });
-        const csvText = await res.text();
-        const blob = new Blob([csvText], { type: 'text/csv' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `kazipulse-processing-payouts-${Date.now()}.csv`;
-        a.click();
-        return;
+      if (!adminState.liveMode) return notify('Sign-In Required', 'Sign in as an administrator to export payout data.');
+      const res = await fetch(`${getBaseUrl()}/api/admin/payouts/processing.csv`, { headers: await getHeaders() });
+      if (!res.ok) {
+        const data = await res.json();
+        return notify('Export Failed', data.error || 'Unable to export payouts.');
       }
-      const header = 'payout_id,full_name,email,mpesa_phone,amount_kes,status,requested_at';
-      const lines = adminState.processingPayouts.map((r) => `${r.payout_id},"${r.full_name}",${r.email},${r.mpesa_phone},${Number(r.amount_kes).toFixed(2)},${r.status},${r.requested_at}`);
-      const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv' });
+      const blob = new Blob([await res.text()], { type: 'text/csv' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `kazipulse-processing-payouts-demo-${Date.now()}.csv`;
+      a.download = `kazipulse-processing-payouts-${Date.now()}.csv`;
       a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     function renderAll() {
@@ -607,7 +666,7 @@
       renderAuditLogs();
     }
 
-    window.addEventListener('DOMContentLoaded', renderAll);
+    window.addEventListener('DOMContentLoaded', initializeAdminAuth);
   </script>
 </body>
 </html>
