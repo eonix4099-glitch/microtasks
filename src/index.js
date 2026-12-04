@@ -55,6 +55,10 @@ export default {
       return expressHandler.fetch(request);
     }
 
+    if (/^\/invite\/[^/]+\/?$/.test(url.pathname)) {
+      url.pathname = '/';
+    }
+
     const response = await env.ASSETS.fetch(request);
     return withSecurityHeaders(response, env.SUPABASE_URL);
   }
