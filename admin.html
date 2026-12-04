@@ -270,6 +270,18 @@
 
     let adminSupabase = null;
 
+    async function readJsonResponse(response) {
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.toLowerCase().includes('application/json')) {
+        return { ok: false, error: `Server returned a non-JSON response (HTTP ${response.status}).` };
+      }
+      try {
+        return await response.json();
+      } catch {
+        return { ok: false, error: `Server returned invalid JSON (HTTP ${response.status}).` };
+      }
+    }
+
     async function getHeaders() {
       const { data: { session } } = await adminSupabase.auth.getSession();
       if (!session) throw new Error('Sign in to continue.');
@@ -310,9 +322,9 @@
           fetch(`${getBaseUrl()}/api/admin/payouts/processing`, { headers }),
           fetch(`${getBaseUrl()}/api/admin/audit-logs`, { headers })
         ]);
-        const usersData = await usersRes.json();
-        const payoutsData = await payoutsRes.json();
-        const logsData = await logsRes.json();
+        const usersData = await readJsonResponse(usersRes);
+        const payoutsData = await readJsonResponse(payoutsRes);
+        const logsData = await readJsonResponse(logsRes);
 
         if (!usersRes.ok || !payoutsRes.ok || !logsRes.ok || !usersData.ok) {
           throw new Error(usersData.error || payoutsData.error || logsData.error || 'Administrator access was denied.');
@@ -383,9 +395,9 @@
     async function initializeAdminAuth() {
       try {
         const response = await fetch('/api/config');
-        const config = await response.json();
+        const config = await readJsonResponse(response);
         if (!response.ok || !config.supabaseUrl || !config.supabaseAnonKey) {
-          throw new Error('Supabase configuration is unavailable.');
+          throw new Error(config.error || 'Supabase configuration is unavailable.');
         }
         adminSupabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
         const { data: { session } } = await adminSupabase.auth.getSession();
@@ -514,7 +526,7 @@
           headers: await getHeaders(),
           body: JSON.stringify({ role, grant, revoke, notifyUser: true })
         });
-        const data = await res.json();
+        const data = await readJsonResponse(res);
         if (!data.ok) return notify('Error', data.error);
         Object.assign(user, data.user);
       } else {
@@ -542,7 +554,7 @@
             alsoSuspendBalance: action !== 'activate'
           })
         });
-        const data = await res.json();
+        const data = await readJsonResponse(res);
         if (!data.ok) return notify('Error', data.error);
         Object.assign(user, data.user);
       } else {
@@ -565,7 +577,7 @@
           headers: await getHeaders(),
           body: JSON.stringify({ balanceStatus, reason, sendAlert: true })
         });
-        const data = await res.json();
+        const data = await readJsonResponse(res);
         if (!data.ok) return notify('Error', data.error);
         Object.assign(user, data.user);
       } else {
@@ -590,7 +602,7 @@
           headers: await getHeaders(),
           body: JSON.stringify({ alertType, severity: alertType === 'warning' ? 'medium' : 'high', title, message, incrementWarning: alertType === 'warning' })
         });
-        const data = await res.json();
+        const data = await readJsonResponse(res);
         if (!data.ok) return notify('Error', data.error);
         Object.assign(user, data.user);
       } else {
@@ -648,7 +660,7 @@
       if (!adminState.liveMode) return notify('Sign-In Required', 'Sign in as an administrator to export payout data.');
       const res = await fetch(`${getBaseUrl()}/api/admin/payouts/processing.csv`, { headers: await getHeaders() });
       if (!res.ok) {
-        const data = await res.json();
+        const data = await readJsonResponse(res);
         return notify('Export Failed', data.error || 'Unable to export payouts.');
       }
       const blob = new Blob([await res.text()], { type: 'text/csv' });

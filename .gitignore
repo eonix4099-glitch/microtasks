@@ -6,3 +6,5 @@ node_modules/
 kazipulse.db
 kazipulse.db-shm
 kazipulse.db-wal
+.wrangler/
+supabase/.temp/

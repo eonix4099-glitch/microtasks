@@ -4,10 +4,13 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  "observability": {
-    "enabled": true
-  },
+  "observability": { "enabled": true },
   "workers_dev": true,
+  "vars": {
+    "SUPABASE_URL": "https://gfmvjapwuuzdddlultfk.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_RkQ-lXfxoO7JUqwbI8nmjQ_5UDoU_BP",
+    "PAYSTACK_PUBLIC_KEY": "pk_test_5d4922f124a702692c6be7e882fd9efe16ef650d"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

@@ -992,6 +992,18 @@
     let activeAuthUserId = null;
     let sessionActivationInProgress = false;
 
+    async function readJsonResponse(response) {
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.toLowerCase().includes('application/json')) {
+        return { ok: false, error: `Server returned a non-JSON response (HTTP ${response.status}).` };
+      }
+      try {
+        return await response.json();
+      } catch {
+        return { ok: false, error: `Server returned invalid JSON (HTTP ${response.status}).` };
+      }
+    }
+
     async function apiRequest(url, options = {}) {
       if (!supabaseClient) throw new Error('Supabase authentication is not initialized.');
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -1000,7 +1012,7 @@
       headers.set('Authorization', `Bearer ${session.access_token}`);
       if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
       const response = await fetch(url, { ...options, headers });
-      const data = await response.json();
+      const data = await readJsonResponse(response);
       if (!response.ok || !data.ok) throw new Error(data.error || `Request failed (${response.status}).`);
       return data;
     }
@@ -1155,9 +1167,9 @@
       try {
         if (!window.supabase || !window.supabase.createClient) throw new Error('Supabase browser client failed to load.');
         const configResponse = await fetch('/api/config');
-        const config = await configResponse.json();
+        const config = await readJsonResponse(configResponse);
         if (!configResponse.ok || !config.supabaseUrl || !config.supabaseAnonKey) {
-          throw new Error('Supabase configuration is unavailable.');
+          throw new Error(config.error || 'Supabase configuration is unavailable.');
         }
         supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
         const { data: { session } } = await supabaseClient.auth.getSession();

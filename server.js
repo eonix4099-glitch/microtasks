@@ -32,8 +32,20 @@ if (!PAYSTACK_SECRET_KEY || !PAYSTACK_PUBLIC_KEY) {
   throw new Error('Missing required Paystack environment variables.');
 }
 
-const supabaseOrigin = new URL(SUPABASE_URL).origin;
-const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+function normalizeSupabaseUrl(rawUrl) {
+  let normalized = String(rawUrl || '').trim();
+  normalized = normalized.replace(/^https?:\/\/https?:\/\//i, 'https://');
+  normalized = normalized.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+  const parsed = new URL(normalized);
+  if (!['http:', 'https:'].includes(parsed.protocol)) {
+    throw new Error('SUPABASE_URL must use http or https.');
+  }
+  return parsed.origin;
+}
+
+const normalizedSupabaseUrl = normalizeSupabaseUrl(SUPABASE_URL);
+const supabaseOrigin = new URL(normalizedSupabaseUrl).origin;
+const supabase = createClient(normalizedSupabaseUrl, SUPABASE_SERVICE_ROLE_KEY, {
   auth: {
     autoRefreshToken: false,
     persistSession: false
@@ -214,7 +226,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
 app.get('/api/config', (_req, res) => {
   res.json({
-    supabaseUrl: SUPABASE_URL,
+    supabaseUrl: normalizedSupabaseUrl,
     supabaseAnonKey: SUPABASE_ANON_KEY,
     paystackPublicKey: PAYSTACK_PUBLIC_KEY
   });
