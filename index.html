@@ -2457,7 +2457,7 @@
     // --- Referral Link & $50 Bonus System ---
     function renderReferralsView() {
       const code = getReferralCode();
-      const url = `https://microtasks.kazipulse.workers.dev//invite/${code}`;
+      const url = `https://microtasks.kazipulse.workers.dev/invite/${code}`;
       const earnedUSD = state.referrals.earnedUSD;
       const earnedKES = earnedUSD * KES_PER_USD;
       const pct = Math.min(100, Math.round((earnedUSD / state.referrals.maxUSD) * 100));
