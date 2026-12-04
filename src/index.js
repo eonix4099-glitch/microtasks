@@ -5,8 +5,7 @@ const serverEnvironmentVariables = [
   'SUPABASE_URL',
   'SUPABASE_ANON_KEY',
   'SUPABASE_SERVICE_ROLE_KEY',
-  'PAYSTACK_SECRET_KEY',
-  'PAYSTACK_PUBLIC_KEY'
+  'PAYSTACK_SECRET_KEY'
 ];
 let expressHandlerPromise;
 
@@ -31,13 +30,11 @@ function withSecurityHeaders(response, supabaseUrl) {
       "default-src 'self'",
       "base-uri 'self'",
       "object-src 'none'",
-      "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://js.paystack.co",
+      "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com",
       "script-src-attr 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://paystack.com",
       "font-src 'self' https://fonts.gstatic.com data:",
-      `connect-src 'self' ${supabaseOrigin} https://api.paystack.co`,
-      "frame-src 'self' https://checkout.paystack.com",
-      "form-action 'self' https://api.paystack.co https://checkout.paystack.com"
+      `connect-src 'self' ${supabaseOrigin}`
     ].join('; ')
   );
   headers.set('X-Content-Type-Options', 'nosniff');

@@ -16,7 +16,6 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
-const PAYSTACK_PUBLIC_KEY = process.env.PAYSTACK_PUBLIC_KEY;
 
 for (const [name, value] of Object.entries({
   SUPABASE_URL,
@@ -28,9 +27,11 @@ for (const [name, value] of Object.entries({
   }
 }
 
-if (!PAYSTACK_SECRET_KEY || !PAYSTACK_PUBLIC_KEY) {
-  throw new Error('Missing required Paystack environment variables.');
+if (!PAYSTACK_SECRET_KEY) throw new Error('Missing required environment variable: PAYSTACK_SECRET_KEY');
+if (!/^sk_(?:test|live)_/.test(PAYSTACK_SECRET_KEY)) {
+  throw new Error('PAYSTACK_SECRET_KEY must be a Paystack test or live secret key.');
 }
+const PAYSTACK_MODE = PAYSTACK_SECRET_KEY.startsWith('sk_live_') ? 'live' : 'test';
 
 function normalizeSupabaseUrl(rawUrl) {
   let normalized = String(rawUrl || '').trim();
@@ -74,13 +75,11 @@ app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
-        scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.tailwindcss.com', 'https://js.paystack.co'],
+        scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.tailwindcss.com'],
         scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://paystack.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-        connectSrc: ["'self'", supabaseOrigin, 'https://api.paystack.co'],
-        frameSrc: ["'self'", 'https://checkout.paystack.com'],
-        formAction: ["'self'", 'https://api.paystack.co', 'https://checkout.paystack.com']
+        connectSrc: ["'self'", supabaseOrigin]
       }
     }
   })
@@ -228,7 +227,7 @@ app.get('/api/config', (_req, res) => {
   res.json({
     supabaseUrl: normalizedSupabaseUrl,
     supabaseAnonKey: SUPABASE_ANON_KEY,
-    paystackPublicKey: PAYSTACK_PUBLIC_KEY
+    paystackMode: PAYSTACK_MODE
   });
 });
 
@@ -410,6 +409,27 @@ app.post(
     } catch (error) {
       return res.status(400).json({ ok: false, error: error.message });
     }
+    const originHeader = req.get('origin');
+    let callbackUrl;
+    if (originHeader) {
+      let origin;
+      try {
+        origin = new URL(originHeader);
+      } catch {
+        return res.status(400).json({ ok: false, error: 'Invalid checkout origin.' });
+      }
+      const requestHost = String(req.get('host') || '').toLowerCase();
+      const isLocalHttp = origin.protocol === 'http:' &&
+        ['localhost', '127.0.0.1'].includes(origin.hostname);
+      if (
+        origin.host.toLowerCase() !== requestHost ||
+        (origin.protocol !== 'https:' && !isLocalHttp)
+      ) {
+        return res.status(400).json({ ok: false, error: 'Checkout origin must match this application.' });
+      }
+      callbackUrl = `${origin.origin}/`;
+    }
+
     const reference = `KP-PS-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
     const { error: insertError } = await supabase.from('paystack_transactions').insert({
       reference,
@@ -422,11 +442,72 @@ app.post(
     });
     throwIfError(insertError, 'payment record creation');
 
+    const markInitializationFailed = async () => {
+      const { error } = await supabase
+        .from('paystack_transactions')
+        .update({ status: 'failed' })
+        .eq('reference', reference)
+        .eq('status', 'pending');
+      throwIfError(error, 'failed payment initialization update');
+    };
+
+    const paystackResponse = await fetch('https://api.paystack.co/transaction/initialize', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${PAYSTACK_SECRET_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        email: req.authUser.email,
+        amount: pricing.amountSubunits,
+        currency: 'KES',
+        reference,
+        channels: ['card', 'mobile_money'],
+        ...(callbackUrl ? { callback_url: callbackUrl } : {}),
+        metadata: {
+          user_id: req.authUser.id,
+          credits_purchased: pricing.credits,
+          discount_percent: pricing.discountPercent
+        }
+      })
+    });
+
+    let paystackResult;
+    try {
+      paystackResult = await paystackResponse.json();
+    } catch {
+      await markInitializationFailed();
+      return res.status(502).json({ ok: false, error: 'Paystack returned an invalid initialization response.' });
+    }
+    const checkout = paystackResult && paystackResult.data;
+    let authorizationUrl;
+    try {
+      authorizationUrl = new URL(checkout && checkout.authorization_url);
+    } catch {
+      authorizationUrl = null;
+    }
+    if (
+      !paystackResponse.ok ||
+      !paystackResult ||
+      !paystackResult.status ||
+      !checkout ||
+      checkout.reference !== reference ||
+      !authorizationUrl ||
+      authorizationUrl.protocol !== 'https:' ||
+      authorizationUrl.hostname !== 'checkout.paystack.com'
+    ) {
+      await markInitializationFailed();
+      return res.status(502).json({
+        ok: false,
+        error: paystackResult.message || 'Paystack could not initialize this payment.'
+      });
+    }
+
     res.json({
       ok: true,
-      publicKey: PAYSTACK_PUBLIC_KEY,
       reference,
-      pricing
+      pricing,
+      authorizationUrl: authorizationUrl.href
     });
   })
 );
@@ -454,7 +535,12 @@ app.get(
     throwIfError(lookupError, 'payment lookup');
     if (!transaction) return res.status(404).json({ ok: false, error: 'Unknown payment reference.' });
     if (transaction.status === 'success') {
-      return res.json({ ok: true, alreadyProcessed: true, transaction });
+      return res.json({
+        ok: true,
+        alreadyProcessed: true,
+        creditsAdded: Number(transaction.credits_purchased),
+        transaction
+      });
     }
     const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
       headers: { Authorization: `Bearer ${PAYSTACK_SECRET_KEY}` }
@@ -462,6 +548,15 @@ app.get(
     const verification = await response.json();
     if (!response.ok || !verification.status || !verification.data) {
       return res.status(502).json({ ok: false, error: verification.message || 'Paystack verification failed.' });
+    }
+    if (verification.data.reference !== reference) {
+      return res.status(400).json({ ok: false, error: 'Paystack verification returned a different payment reference.' });
+    }
+    if (verification.data.status !== 'success') {
+      return res.status(409).json({
+        ok: false,
+        error: `Payment is not complete (status: ${verification.data.status || 'unknown'}).`
+      });
     }
     const result = await fulfillPaystackTransaction(reference, verification.data);
     res.json({ ok: true, ...result });

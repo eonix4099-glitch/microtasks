@@ -8,8 +8,7 @@
   "workers_dev": true,
   "vars": {
     "SUPABASE_URL": "https://gfmvjapwuuzdddlultfk.supabase.co",
-    "SUPABASE_ANON_KEY": "sb_publishable_RkQ-lXfxoO7JUqwbI8nmjQ_5UDoU_BP",
-    "PAYSTACK_PUBLIC_KEY": "pk_test_5d4922f124a702692c6be7e882fd9efe16ef650d"
+    "SUPABASE_ANON_KEY": "sb_publishable_RkQ-lXfxoO7JUqwbI8nmjQ_5UDoU_BP"
   },
   "assets": {
     "directory": "./public",

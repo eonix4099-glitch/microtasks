@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KaziPulse — Kenyan Microtask &amp; QA Workspace</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://js.paystack.co/v1/inline.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -1083,8 +1082,8 @@
     const CREDITS_PER_TASK_UNLOCK = 2;
     const MIN_QA_WORDS = 70;
 
-    // Replace with your live Paystack Public Key (pk_live_...) when going live
     let supabaseClient = null;
+    let paystackMode = 'test';
     let authMode = 'signin';
     let activeAuthUserId = null;
     let sessionActivationInProgress = false;
@@ -1303,11 +1302,20 @@
         renderTasksBoard();
         renderQAChecklist();
         renderReferralsView();
-        const reference = new URLSearchParams(window.location.search).get('reference');
+        const callbackParams = new URLSearchParams(window.location.search);
+        const reference = callbackParams.get('reference') || callbackParams.get('trxref');
         if (reference) {
-          const result = await apiRequest(`/api/paystack/verify/${encodeURIComponent(reference)}`);
-          await refreshAccountData();
-          showToast('Paystack Payment Verified', `${result.creditsAdded || 0} credits added.`, 'success');
+          try {
+            const result = await apiRequest(`/api/paystack/verify/${encodeURIComponent(reference)}`);
+            await refreshAccountData();
+            showToast('Paystack Payment Verified', `${result.creditsAdded || 0} credits added.`, 'success');
+          } catch (error) {
+            showToast(
+              'Payment Verification Pending',
+              `${error.message} If payment completed, credits will be applied after Paystack confirms it.`,
+              'info'
+            );
+          }
           window.history.replaceState({}, '', window.location.pathname);
         }
       } catch (error) {
@@ -1345,6 +1353,7 @@
         if (!configResponse.ok || !config.supabaseUrl || !config.supabaseAnonKey) {
           throw new Error(config.error || 'Supabase configuration is unavailable.');
         }
+        paystackMode = config.paystackMode === 'live' ? 'live' : 'test';
         supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session) await activateAuthenticatedSession(session);
@@ -2037,7 +2046,10 @@
 
       if (alertBox) alertBox.classList.toggle('hidden', !depleted);
       if (badgeEl) {
-        badgeEl.textContent = depleted ? 'REPLENISH VIA PAYSTACK' : 'PAYSTACK CHECKOUT • KES';
+        const modeLabel = paystackMode === 'live' ? 'LIVE' : 'TEST MODE';
+        badgeEl.textContent = depleted
+          ? `REPLENISH • ${modeLabel}`
+          : `${modeLabel} PAYSTACK CHECKOUT • KES`;
         badgeEl.className = depleted
           ? 'px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold gold-foil'
           : 'px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil';
@@ -2130,33 +2142,14 @@
           method: 'POST',
           body: JSON.stringify({ credits })
         });
-        if (!window.PaystackPop) throw new Error('Paystack checkout could not be loaded.');
-        const handler = window.PaystackPop.setup({
-          key: initialized.publicKey,
-          email: state.profile.email,
-          amount: initialized.pricing.amountSubunits,
-          currency: 'KES',
-          ref: initialized.reference,
-          channels: ['card', 'mobile_money'],
-          callback: function (response) {
-            void (async function () {
-              try {
-                const reference = response.reference || initialized.reference;
-                const result = await apiRequest(`/api/paystack/verify/${encodeURIComponent(reference)}`);
-                await refreshAccountData();
-                closeUnlockModal();
-                renderQAChecklist();
-                showToast('Payment Verified', `${result.creditsAdded || 0} credits added.`, 'success');
-              } catch (error) {
-                showToast('Payment Verification Failed', error.message, 'error');
-              }
-            })();
-          },
-          onClose: function () {
-            showToast('Paystack Window Closed', 'Checkout closed. Credits are added only after server verification.', 'info');
-          }
-        });
-        handler.openIframe();
+        const authorizationUrl = new URL(initialized.authorizationUrl);
+        if (
+          authorizationUrl.protocol !== 'https:' ||
+          authorizationUrl.hostname !== 'checkout.paystack.com'
+        ) {
+          throw new Error('Paystack returned an invalid checkout URL.');
+        }
+        window.location.assign(authorizationUrl.href);
       } catch (error) {
         showToast('Paystack Error', error.message, 'error');
       }
