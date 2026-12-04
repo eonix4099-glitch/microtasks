@@ -303,9 +303,8 @@
         <button onclick="switchView('overview')" data-nav="overview" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all gold-foil text-slate-900">
           Overview
         </button>
-        <button onclick="switchView('tasks')" data-nav="tasks" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
-          <span>Task Board</span>
-          <span id="nav-task-count" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-extrabold chrome-badge">0</span>
+        <button onclick="switchView('tasks')" data-nav="tasks" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+          Task Board
         </button>
         <button onclick="switchView('checklist')" data-nav="checklist" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
           QA Checklist
@@ -378,7 +377,7 @@
     <div class="md:hidden border-t border-slate-200/80 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto bg-slate-50/90">
       <button onclick="switchView('home')" data-nav="home" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">Home</button>
       <button onclick="switchView('overview')" data-nav="overview" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 gold-foil text-slate-900">Overview</button>
-      <button onclick="switchView('tasks')" data-nav="tasks" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">Tasks (<span id="mobile-nav-task-count">0</span>)</button>
+      <button onclick="switchView('tasks')" data-nav="tasks" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">Task Board</button>
       <button onclick="switchView('checklist')" data-nav="checklist" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 text-slate-600">QA Tool</button>
       <button onclick="switchView('referrals')" data-nav="referrals" class="nav-btn hot-referral-blink px-3 py-1.5 rounded-lg text-xs font-extrabold shrink-0 text-slate-900 bg-gradient-to-r from-amber-200 to-emerald-200 border border-amber-400">🔥 Refer ($50)</button>
       <button onclick="signOut()" class="ml-auto shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200">Sign out</button>
@@ -553,9 +552,6 @@
             <option value="payout-desc">Highest Payout First</option>
             <option value="time-asc">Shortest Time First</option>
           </select>
-          <button onclick="loadMoreTasks(25)" class="px-3.5 py-2 rounded-xl emerald-foil font-extrabold text-xs">
-            + Load 25 More Tasks
-          </button>
         </div>
       </div>
 
@@ -578,10 +574,10 @@
       <!-- Pagination Controls -->
       <div class="titanium-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
         <span id="pagination-range-label" class="font-semibold text-slate-600">Loading task catalog…</span>
-        <div class="flex items-center gap-1.5 flex-wrap justify-center">
-          <button id="page-prev-btn" onclick="changeTaskPage(-1)" class="px-3 py-1.5 rounded-lg chrome-badge font-bold disabled:opacity-40">← Prev</button>
-          <div id="page-numbers-container" class="flex items-center gap-1 flex-wrap"></div>
-          <button id="page-next-btn" onclick="changeTaskPage(1)" class="px-3 py-1.5 rounded-lg chrome-badge font-bold">Next →</button>
+        <div class="w-full sm:w-auto flex items-center justify-center gap-1 flex-nowrap">
+          <button id="page-prev-btn" onclick="changeTaskPage(-1)" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg chrome-badge font-bold disabled:opacity-40">Prev</button>
+          <div id="page-numbers-container" class="flex items-center justify-center gap-1 flex-nowrap"></div>
+          <button id="page-next-btn" onclick="changeTaskPage(1)" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg chrome-badge font-bold disabled:opacity-40">Next</button>
         </div>
       </div>
     </section>
@@ -1789,15 +1785,11 @@
       const openTasks = state.tasks.filter((t) => t.status !== 'Completed');
       const openPoolKES = openTasks.reduce((sum, t) => sum + t.payoutKES, 0);
 
-      const navCount = document.getElementById('nav-task-count');
-      const mobCount = document.getElementById('mobile-nav-task-count');
       const featuredAll = document.getElementById('featured-all-count');
       const kpiPool = document.getElementById('kpi-open-pool');
       const kpiCount = document.getElementById('kpi-open-count');
       const kpiRef = document.getElementById('kpi-referral-earned');
 
-      if (navCount) navCount.textContent = openTasks.length;
-      if (mobCount) mobCount.textContent = openTasks.length;
       if (featuredAll) featuredAll.textContent = openTasks.length;
       if (kpiPool) kpiPool.textContent = formatKES(openPoolKES);
       if (kpiCount) kpiCount.textContent = `${openTasks.length} active microtasks`;
@@ -1921,7 +1913,7 @@
       if (rangeEl) {
         const from = totalItems === 0 ? 0 : startIdx + 1;
         const to = Math.min(startIdx + state.pageSize, totalItems);
-        rangeEl.textContent = `Showing ${from}–${to} of ${totalItems} tasks`;
+        rangeEl.textContent = `Showing ${from}–${to} tasks`;
       }
 
       const prevBtn = document.getElementById('page-prev-btn');
@@ -1932,13 +1924,21 @@
       const pagesContainer = document.getElementById('page-numbers-container');
       if (pagesContainer) {
         const buttons = [];
-        for (let p = 1; p <= totalPages; p++) {
-          const isCurrent = p === state.currentPage;
+        const visiblePages = [...new Set([1, state.currentPage, totalPages])].sort((a, b) => a - b);
+        let previousPage = 0;
+        for (const page of visiblePages) {
+          if (previousPage && page - previousPage > 1) {
+            buttons.push('<span class="px-0.5 text-slate-400" aria-hidden="true">…</span>');
+          }
+          const isCurrent = page === state.currentPage;
           buttons.push(
-            `<button onclick="goToTaskPage(${p})" class="w-7 h-7 rounded-lg font-mono text-xs font-extrabold ${
+            `<button onclick="goToTaskPage(${page})" aria-label="Go to page ${page}" ${
+              isCurrent ? 'aria-current="page"' : ''
+            } class="w-6 h-7 shrink-0 rounded-lg font-mono text-xs font-extrabold ${
               isCurrent ? 'gold-foil text-slate-900' : 'chrome-badge hover:border-amber-400'
-            }">${p}</button>`
+            }">${page}</button>`
           );
+          previousPage = page;
         }
         pagesContainer.innerHTML = buttons.join('');
       }
@@ -1969,17 +1969,6 @@
         return;
       }
       state.currentPage = Math.min(totalPages, Math.max(1, state.currentPage + delta));
-      renderTasksBoard();
-    }
-
-    function loadMoreTasks(count = 25) {
-      const totalItems = getFilteredTasks().length;
-      if (state.pageSize >= totalItems) {
-        showToast('No More Tasks', 'There are no additional tasks available right now.', 'info');
-        return;
-      }
-      state.pageSize = Math.min(state.pageSize + count, totalItems);
-      state.currentPage = 1;
       renderTasksBoard();
     }
 
