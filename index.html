@@ -839,7 +839,7 @@
             <p class="text-xs text-slate-500">Copy and share on WhatsApp groups, X (Twitter), or Telegram to earn KES bonuses.</p>
           </div>
           <span id="ref-code-pill" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg chrome-badge self-start sm:self-auto">
-            CODE: KP-AMINA712
+            Loading referral code...
           </span>
         </div>
 
@@ -881,7 +881,7 @@
             <h3 class="font-display text-base font-bold text-slate-900">Invited Freelancers &amp; Bonus History</h3>
             <p class="text-xs text-slate-500">Track friends who signed up with your link</p>
           </div>
-          <span class="px-3.5 py-2 rounded-xl steel-well text-xs font-bold text-slate-500">Referral tracking is not enabled yet</span>
+          <span id="referral-status-badge" class="px-3.5 py-2 rounded-xl steel-well text-xs font-bold text-slate-500">0 verified referrals</span>
         </div>
         <div id="referral-history-list" class="divide-y divide-slate-200/80"></div>
       </div>
@@ -1065,6 +1065,38 @@
     let activeAuthUserId = null;
     let sessionActivationInProgress = false;
     let passwordRecoveryInProgress = false;
+    const REFERRAL_STORAGE_KEY = 'kazipulse_referral_code';
+
+    function normalizeReferralCode(raw) {
+      const code = String(raw || '').trim().toUpperCase();
+      return /^KP-[A-Z0-9-]{3,32}$/.test(code) ? code : '';
+    }
+
+    function captureReferralCode() {
+      const inviteMatch = window.location.pathname.match(/^\/invite\/([^/]+)\/?$/i);
+      const urlCode = normalizeReferralCode(
+        inviteMatch ? decodeURIComponent(inviteMatch[1]) : new URLSearchParams(window.location.search).get('ref')
+      );
+      if (urlCode) {
+        try {
+          window.localStorage.setItem(REFERRAL_STORAGE_KEY, urlCode);
+        } catch (_error) {
+          // Storage may be blocked by privacy settings; the URL code still works during this session.
+        }
+        if (inviteMatch) {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.pathname = '/';
+          cleanUrl.searchParams.set('ref', urlCode);
+          window.history.replaceState({}, '', `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
+        }
+        return urlCode;
+      }
+      try {
+        return normalizeReferralCode(window.localStorage.getItem(REFERRAL_STORAGE_KEY));
+      } catch (_error) {
+        return '';
+      }
+    }
 
     function getPendingReferralCode() {
       try {
@@ -1196,7 +1228,7 @@
           if (!isValidKenyanPhone(phoneInput)) throw new Error('Enter a valid Kenyan mobile number.');
           const digits = phoneInput.replace(/\D/g, '');
           const mpesaPhone = digits.startsWith('254') ? `+${digits}` : digits.startsWith('0') ? `+254${digits.slice(1)}` : `+254${digits}`;
-          const referralCode = getPendingReferralCode();
+          const referralCode = captureReferralCode();
           const { data, error } = await supabaseClient.auth.signUp({
             email,
             password,
@@ -1271,7 +1303,13 @@
         state.balanceKES = Number(user.wallet_kes || 0);
         state.creditBalance = Number(user.credit_balance || 0);
         state.referrals.earnedUSD = Number(user.referral_earned_usd || 0);
-        state.referrals.history = [];
+        state.referrals.history = (me.referralHistory || []).map((row) => ({
+          name: row.name,
+          county: row.county,
+          time: row.time ? new Date(row.time).toLocaleString() : '',
+          bonusUSD: Number(row.bonusUSD),
+          status: row.status
+        }));
         state.unlockedTaskCodes = Object.fromEntries(me.unlockedTaskCodes.map((code) => [code, true]));
         const completedCodes = new Set(me.completedTaskCodes);
         state.tasks = taskData.tasks.map((task) => ({
@@ -2511,7 +2549,7 @@
       const code = getReferralCode();
       const url = code
         ? `${window.location.origin}/invite/${encodeURIComponent(code)}`
-        : window.location.origin;
+        : '';
       const earnedUSD = state.referrals.earnedUSD;
       const earnedKES = earnedUSD * KES_PER_USD;
       const pct = Math.min(100, Math.round((earnedUSD / state.referrals.maxUSD) * 100));
@@ -2524,20 +2562,24 @@
       const kesEl = document.getElementById('ref-earned-kes');
       const barEl = document.getElementById('ref-progress-bar');
       const subEl = document.getElementById('ref-progress-sub');
+      const statusBadge = document.getElementById('referral-status-badge');
 
-      if (codePill) codePill.textContent = `CODE: ${code}`;
+      if (codePill) codePill.textContent = code ? `CODE: ${code}` : 'Referral code unavailable';
       if (linkInput) linkInput.value = url;
+      if (linkInput) linkInput.disabled = !code;
       if (capBadge) capBadge.textContent = `$${earnedUSD.toFixed(0)} / $50 Max`;
       if (usdEl) usdEl.textContent = `$${earnedUSD.toFixed(2)}`;
       if (kesEl) kesEl.textContent = `(${formatKES(earnedKES)})`;
       if (barEl) barEl.style.width = `${pct}%`;
       if (subEl) subEl.textContent = `${count} of 10 verified referrals completed`;
+      if (statusBadge) statusBadge.textContent = `${count} verified referral${count === 1 ? '' : 's'}`;
 
       const histEl = document.getElementById('referral-history-list');
       if (histEl) {
-        histEl.innerHTML = state.referrals.history
-          .map(
-            (r) => `
+        histEl.innerHTML = state.referrals.history.length
+          ? state.referrals.history
+              .map(
+                (r) => `
             <div class="py-3 flex items-center justify-between gap-3">
               <div>
                 <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(r.name)} <span class="text-slate-400 font-normal">• ${escapeHtml(r.county)}</span></p>
@@ -2549,8 +2591,9 @@
               </div>
             </div>
           `
-          )
-          .join('');
+              )
+              .join('')
+          : '<p class="py-4 text-xs text-slate-500">No referral activity yet. Share your unique link to invite your first freelancer.</p>';
       }
     }
 
@@ -2560,10 +2603,10 @@
       input.select();
       input.setSelectionRange(0, 99999);
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
+        if (navigator.clipboard && window.isSecureContext) {
           await navigator.clipboard.writeText(input.value);
-        } else {
-          document.execCommand('copy');
+        } else if (!document.execCommand('copy')) {
+          throw new Error('Copy is unavailable');
         }
         showToast('Referral Link Copied', 'Share your link with friends to earn up to $50.00!', 'success');
       } catch (e) {
@@ -2573,12 +2616,12 @@
 
     function shareReferralWhatsApp() {
       const link = document.getElementById('referral-link-input').value;
+      if (!link) {
+        showToast('Referral Link Unavailable', 'Your referral link will appear after account setup.', 'info');
+        return;
+      }
       const msg = encodeURIComponent(`Join me on KaziPulse Kenya to complete quick surveys & microtasks with scheduled M-Pesa payouts: ${link}`);
       window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener');
-    }
-
-    function simulateReferralSignup() {
-      showToast('Referral Tracking Unavailable', 'Referral rewards are not connected to the database yet.', 'info');
     }
 
     // --- Toast Notification Helper ---
@@ -2603,6 +2646,7 @@
     }
 
     // --- Initialize Workspace ---
+    captureReferralCode();
     window.addEventListener('DOMContentLoaded', initializeSupabaseAuth);
   </script>
 </body>

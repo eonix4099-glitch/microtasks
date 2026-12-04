@@ -7,7 +7,7 @@ const migrationPath = path.join(
   rootDir,
   'supabase',
   'migrations',
-  '20261204154700_import_600_microtasks.sql'
+  '20261205020400_import_600_microtasks.sql'
 );
 
 function sqlString(value) {

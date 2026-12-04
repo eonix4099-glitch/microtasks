@@ -243,7 +243,7 @@ app.get(
   '/api/me',
   requireAuth,
   asyncRoute(async (req, res) => {
-    const [profile, unlocks, submissions, payouts, alerts, payments] = await Promise.all([
+    const [profile, unlocks, submissions, payouts, alerts, payments, referrals] = await Promise.all([
       getProfile(req.authUser.id),
       supabase.from('task_unlocks').select('task_code').eq('user_id', req.authUser.id),
       supabase.from('task_submissions')
@@ -253,18 +253,46 @@ app.get(
       supabase.from('user_alerts').select('*').eq('user_id', req.authUser.id).order('created_at', { ascending: false }).limit(25),
       supabase.from('paystack_transactions')
         .select('reference,credits_purchased,amount_kes,status,created_at')
-        .eq('user_id', req.authUser.id)
+        .eq('user_id', req.authUser.id),
+      supabase.from('referrals')
+        .select('referred_id,status,bonus_usd,created_at,verified_at')
+        .eq('referrer_id', req.authUser.id)
+        .order('created_at', { ascending: false })
+        .limit(20)
     ]);
     throwIfError(unlocks.error, 'task unlock lookup');
     throwIfError(submissions.error, 'task submission lookup');
     throwIfError(payouts.error, 'payout lookup');
     throwIfError(alerts.error, 'alert lookup');
     throwIfError(payments.error, 'payment lookup');
+    throwIfError(referrals.error, 'referral lookup');
     if (!profile) return res.status(404).json({ ok: false, error: 'User profile not found.' });
     const access = checkProfileAccess(profile);
     if (access) {
       return res.status(access.status).json({ ok: false, ...access, alerts: alerts.data || [] });
     }
+    const referralRows = referrals.data || [];
+    const referredIds = referralRows.map((row) => row.referred_id);
+    let referredProfiles = [];
+    if (referredIds.length) {
+      const referredLookup = await supabase
+        .from('profiles')
+        .select('id,full_name,county')
+        .in('id', referredIds);
+      throwIfError(referredLookup.error, 'referred profile lookup');
+      referredProfiles = referredLookup.data || [];
+    }
+    const referredById = Object.fromEntries(referredProfiles.map((row) => [row.id, row]));
+    const referralHistory = referralRows.map((row) => {
+      const referred = referredById[row.referred_id];
+      return {
+        name: referred ? referred.full_name : 'Invited freelancer',
+        county: referred ? referred.county : '',
+        status: row.status === 'verified' ? 'Verified' : 'Signed up',
+        bonusUSD: Number(row.status === 'verified' ? row.bonus_usd : 0),
+        time: row.verified_at || row.created_at
+      };
+    });
     const ledger = [
       ...(submissions.data || []).map((row) => ({
         title: `${row.task_title} — Task payout`,
@@ -295,6 +323,7 @@ app.get(
       completedTaskCodes: (submissions.data || []).map((row) => row.task_code),
       payoutRequests: payouts.data || [],
       alerts: alerts.data || [],
+      referralHistory,
       ledger
     });
   })
@@ -903,7 +932,7 @@ app.get('/vendor/supabase.js', (_req, res) => {
 });
 app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/invite', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-app.get('/invite/:code', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/invite/:referralCode', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/admin', (_req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('/admin.html', (_req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 
