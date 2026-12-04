@@ -476,7 +476,7 @@
             <option value="payout-desc">Highest Payout First</option>
             <option value="time-asc">Shortest Time First</option>
           </select>
-          <button onclick="loadMoreEndlessTasks(25)" class="px-3.5 py-2 rounded-xl emerald-foil font-extrabold text-xs">
+          <button onclick="loadMoreTasks(25)" class="px-3.5 py-2 rounded-xl emerald-foil font-extrabold text-xs">
             + Load 25 More Tasks
           </button>
         </div>
@@ -500,7 +500,7 @@
 
       <!-- Pagination Controls -->
       <div class="titanium-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <span id="pagination-range-label" class="font-semibold text-slate-600">Showing 1–15 of 100 tasks</span>
+        <span id="pagination-range-label" class="font-semibold text-slate-600">Loading task catalog…</span>
         <div class="flex items-center gap-1.5 flex-wrap justify-center">
           <button id="page-prev-btn" onclick="changeTaskPage(-1)" class="px-3 py-1.5 rounded-lg chrome-badge font-bold disabled:opacity-40">← Prev</button>
           <div id="page-numbers-container" class="flex items-center gap-1 flex-wrap"></div>
@@ -1805,9 +1805,15 @@
       renderTasksBoard();
     }
 
-    function loadMoreEndlessTasks(count = 25) {
-      void count;
-      showToast('No More Tasks', 'There are no additional tasks available right now.', 'info');
+    function loadMoreTasks(count = 25) {
+      const totalItems = getFilteredTasks().length;
+      if (state.pageSize >= totalItems) {
+        showToast('No More Tasks', 'There are no additional tasks available right now.', 'info');
+        return;
+      }
+      state.pageSize = Math.min(state.pageSize + count, totalItems);
+      state.currentPage = 1;
+      renderTasksBoard();
     }
 
     // --- Task Claiming (2 Credits Unlock) & Credit Replenishing Popup ---
