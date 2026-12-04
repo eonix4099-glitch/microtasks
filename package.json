@@ -8,7 +8,8 @@
     "test": "node --test",
     "start": "node server.js",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "import-task-catalogs": "node scripts/import-task-catalogs.js"
   },
   "keywords": [],
   "author": "",
