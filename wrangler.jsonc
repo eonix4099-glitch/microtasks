@@ -1,10 +1,15 @@
+
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "microtasks",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "observability": {
+    "enabled": true
+  },
   "workers_dev": true,
   "vars": {
     "SUPABASE_URL": "https://gfmvjapwuuzdddlultfk.supabase.co",

@@ -844,7 +844,7 @@
         </div>
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <input id="referral-link-input" type="text" readonly value="https://microtasks.kazipulse.workers.dev/invite/KP-AMINA712"
+          <input id="referral-link-input" type="text" readonly value=""
                  class="flex-1 steel-well px-3.5 py-2.5 rounded-xl font-mono text-xs sm:text-sm font-bold text-slate-800 focus:outline-none select-all" />
           <button onclick="copyReferralLink()" class="px-5 py-2.5 rounded-xl gold-foil font-extrabold text-xs sm:text-sm shrink-0">
             Copy Referral Link
@@ -970,7 +970,7 @@
         </div>
         <div class="flex justify-between">
           <span class="text-slate-500">Paystack Receipt Email:</span>
-          <span id="unlock-modal-email" class="font-mono font-bold text-slate-900 truncate max-w-[190px]">amina.wanjiku@kazipulse.co.ke</span>
+          <span id="unlock-modal-email" class="font-mono font-bold text-slate-900 truncate max-w-[190px]">—</span>
         </div>
         <div class="pt-1.5 border-t border-slate-200/80 flex items-center justify-between">
           <div class="flex items-center gap-1.5">
@@ -1065,6 +1065,28 @@
     let activeAuthUserId = null;
     let sessionActivationInProgress = false;
     let passwordRecoveryInProgress = false;
+
+    function getPendingReferralCode() {
+      try {
+        const pathMatch = /^\/invite\/([^/?#]+)/i.exec(window.location.pathname || '');
+        if (pathMatch && pathMatch[1]) {
+          const code = decodeURIComponent(pathMatch[1]).trim().toUpperCase();
+          if (code) {
+            sessionStorage.setItem('kp_referral_code', code);
+            return code;
+          }
+        }
+        const queryCode = new URLSearchParams(window.location.search).get('ref');
+        if (queryCode && queryCode.trim()) {
+          const code = queryCode.trim().toUpperCase();
+          sessionStorage.setItem('kp_referral_code', code);
+          return code;
+        }
+        return (sessionStorage.getItem('kp_referral_code') || '').trim().toUpperCase();
+      } catch {
+        return '';
+      }
+    }
 
     async function readJsonResponse(response) {
       const contentType = response.headers.get('content-type') || '';
@@ -1174,10 +1196,17 @@
           if (!isValidKenyanPhone(phoneInput)) throw new Error('Enter a valid Kenyan mobile number.');
           const digits = phoneInput.replace(/\D/g, '');
           const mpesaPhone = digits.startsWith('254') ? `+${digits}` : digits.startsWith('0') ? `+254${digits.slice(1)}` : `+254${digits}`;
+          const referralCode = getPendingReferralCode();
           const { data, error } = await supabaseClient.auth.signUp({
             email,
             password,
-            options: { data: { full_name: fullName, mpesa_phone: mpesaPhone } }
+            options: {
+              data: {
+                full_name: fullName,
+                mpesa_phone: mpesaPhone,
+                ...(referralCode ? { referral_code: referralCode } : {})
+              }
+            }
           });
           if (error) throw error;
           if (!data.session) {
@@ -1239,9 +1268,9 @@
           domain: user.domain,
           referralCode: user.referral_code
         };
-        state.balanceKES = Number(user.wallet_kes);
-        state.creditBalance = Number(user.credit_balance);
-        state.referrals.earnedUSD = Number(user.referral_earned_usd);
+        state.balanceKES = Number(user.wallet_kes || 0);
+        state.creditBalance = Number(user.credit_balance || 0);
+        state.referrals.earnedUSD = Number(user.referral_earned_usd || 0);
         state.referrals.history = [];
         state.unlockedTaskCodes = Object.fromEntries(me.unlockedTaskCodes.map((code) => [code, true]));
         const completedCodes = new Set(me.completedTaskCodes);
@@ -1252,19 +1281,19 @@
           writingGuidance: task.writing_guidance,
           status: completedCodes.has(task.code) ? 'Completed' : 'Open'
         }));
-        state.activeTaskCode = state.tasks.find((task) => isTaskUnlocked(task))?.code || state.tasks[0]?.code;
-        state.selectedClassification = state.tasks[0]?.options[0] || '';
-        if (state.activeTaskCode) {
-          const activeTask = state.tasks.find((task) => task.code === state.activeTaskCode);
-          document.getElementById('active-banner-code').textContent = state.activeTaskCode;
+        state.activeTaskCode = state.tasks.find((task) => isTaskUnlocked(task))?.code || state.tasks[0]?.code || '';
+        const activeTask = state.tasks.find((task) => task.code === state.activeTaskCode);
+        state.selectedClassification = activeTask?.options?.[0] || '';
+        if (activeTask) {
+          document.getElementById('active-banner-code').textContent = activeTask.code;
           document.getElementById('active-banner-title').textContent = activeTask.title;
         }
         state.ledger = me.ledger || [];
-        document.getElementById('profile-name').value = user.full_name;
-        document.getElementById('profile-email').value = user.email;
-        document.getElementById('profile-phone').value = user.mpesa_phone;
-        document.getElementById('profile-county').value = user.county;
-        document.getElementById('profile-domain').value = user.domain;
+        document.getElementById('profile-name').value = user.full_name || '';
+        document.getElementById('profile-email').value = user.email || '';
+        document.getElementById('profile-phone').value = String(user.mpesa_phone || '').replace(/^\+?254/, '');
+        document.getElementById('profile-county').value = user.county || 'Nairobi County';
+        document.getElementById('profile-domain').value = user.domain || 'NLP & Swahili QA';
         document.getElementById('card-preview-name').textContent = user.full_name;
         document.getElementById('card-preview-phone').textContent = formatKenyanPhoneDisplay(user.mpesa_phone);
         document.getElementById('card-preview-county').textContent = user.county;
@@ -1293,7 +1322,9 @@
               'info'
             );
           }
-          window.history.replaceState({}, '', window.location.pathname);
+          window.history.replaceState({}, '', '/');
+        } else if (window.location.pathname.startsWith('/invite/')) {
+          window.history.replaceState({}, '', '/');
         }
       } catch (error) {
         setAuthMessage(error.message || 'Unable to load your KaziPulse account.');
@@ -1308,8 +1339,9 @@
 
     async function refreshAccountData() {
       const me = await apiRequest('/api/me');
-      state.balanceKES = Number(me.user.wallet_kes);
-      state.creditBalance = Number(me.user.credit_balance);
+      state.balanceKES = Number(me.user.wallet_kes || 0);
+      state.creditBalance = Number(me.user.credit_balance || 0);
+      state.referrals.earnedUSD = Number(me.user.referral_earned_usd || 0);
       state.unlockedTaskCodes = Object.fromEntries(me.unlockedTaskCodes.map((code) => [code, true]));
       state.ledger = me.ledger || [];
       const completedCodes = new Set(me.completedTaskCodes);
@@ -1323,6 +1355,7 @@
     }
 
     async function initializeSupabaseAuth() {
+      getPendingReferralCode();
       try {
         if (!window.supabase || !window.supabase.createClient) throw new Error('Supabase browser client failed to load.');
         const configResponse = await fetch('/api/config');
@@ -1802,8 +1835,9 @@
       const isCompleted = task.status === 'Completed';
       const usdBadge = formatUSD(task.payoutKES);
 
+      const safeCode = escapeHtml(task.code);
       return `
-        <div onclick="handleTaskAction('${task.code}')"
+        <div data-task-code="${safeCode}" onclick="handleTaskAction(this.dataset.taskCode)"
              class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border transition-all cursor-pointer ${
                !unlocked
                  ? 'bg-slate-200/75 border-slate-300/80 opacity-85 hover:opacity-100'
@@ -1815,22 +1849,22 @@
             <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
               !unlocked ? 'bg-slate-300 text-slate-700' : 'chrome-badge'
             }">
-              ${task.code.slice(0, 8)}…
+              ${escapeHtml(task.code.slice(0, 8))}…
             </span>
             <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
               task.domain === 'Surveys & Research'
                 ? 'bg-emerald-100 text-emerald-800 border border-emerald-300/70'
                 : 'bg-slate-200/80 text-slate-700'
             }">
-              ${task.domain}
+              ${escapeHtml(task.domain)}
             </span>
             <p class="text-xs font-bold truncate ${!unlocked ? 'text-slate-700' : 'text-slate-900'}">
-              ${task.title}
+              ${escapeHtml(task.title)}
             </p>
           </div>
 
           <div class="flex items-center gap-2.5 shrink-0">
-            <span class="hidden md:inline text-[11px] font-mono text-slate-500">${task.estMinutes}m</span>
+            <span class="hidden md:inline text-[11px] font-mono text-slate-500">${Number(task.estMinutes)}m</span>
             <div class="text-right">
               <span class="font-mono text-xs font-extrabold ${!unlocked ? 'text-slate-700' : 'gold-text'}">
                 ${formatKES(task.payoutKES)}
@@ -1839,10 +1873,10 @@
             </div>
             ${
               !unlocked
-                ? `<button type="button" onclick="event.stopPropagation(); handleTaskAction('${task.code}');" class="px-2.5 py-1 rounded-lg bg-slate-300 hover:bg-amber-200 text-slate-800 font-mono text-[10px] font-extrabold">UNLOCK • ${CREDITS_PER_TASK_UNLOCK} CR</button>`
+                ? `<button type="button" data-task-code="${safeCode}" onclick="event.stopPropagation(); handleTaskAction(this.dataset.taskCode);" class="px-2.5 py-1 rounded-lg bg-slate-300 hover:bg-amber-200 text-slate-800 font-mono text-[10px] font-extrabold">UNLOCK • ${CREDITS_PER_TASK_UNLOCK} CR</button>`
                 : isCompleted
                 ? `<span class="px-2.5 py-1 rounded-lg emerald-foil font-mono text-[10px] font-extrabold">DONE</span>`
-                : `<button type="button" onclick="event.stopPropagation(); handleTaskAction('${task.code}');" class="px-3 py-1 rounded-lg gold-foil font-extrabold text-[11px]">Work</button>`
+                : `<button type="button" data-task-code="${safeCode}" onclick="event.stopPropagation(); handleTaskAction(this.dataset.taskCode);" class="px-3 py-1 rounded-lg gold-foil font-extrabold text-[11px]">Work</button>`
             }
           </div>
         </div>
@@ -1881,15 +1915,16 @@
     }
 
     function renderTasksBoard() {
-      const domains = ['All', 'Surveys & Research', 'NLP & Swahili QA', 'Document OCR', 'Geo & Maps', 'Audio & Speech'];
+      const taskDomains = Array.from(new Set(state.tasks.map((t) => t.domain).filter(Boolean)));
+      const domains = ['All', ...(taskDomains.length ? taskDomains : ['Surveys & Research', 'NLP & Swahili QA', 'Document OCR', 'Geo & Maps', 'Audio & Speech'])];
       const pillsEl = document.getElementById('domain-filter-pills');
       if (pillsEl) {
         pillsEl.innerHTML = domains
           .map((dom) => {
             const active = state.selectedDomain === dom;
-            return `<button onclick="filterTasksByDomain('${dom}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+            return `<button data-domain="${escapeHtml(dom)}" onclick="filterTasksByDomain(this.dataset.domain)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
               active ? 'gold-foil text-slate-900' : 'chrome-badge hover:border-amber-400'
-            }">${dom}</button>`;
+            }">${escapeHtml(dom)}</button>`;
           })
           .join('');
       }
@@ -2189,6 +2224,13 @@
 
     function renderQAChecklist() {
       const task = state.tasks.find((t) => t.code === state.activeTaskCode) || state.tasks[0];
+      if (!task) {
+        document.getElementById('qa-task-title').textContent = 'No active tasks available';
+        document.getElementById('qa-task-code').textContent = '—';
+        document.getElementById('qa-domain-pill').textContent = 'Queue';
+        document.getElementById('qa-sample-prompt').textContent = 'Check back soon for new microtasks.';
+        return;
+      }
       document.getElementById('qa-task-title').textContent = task.title;
       document.getElementById('qa-task-code').textContent = task.code;
       document.getElementById('qa-domain-pill').textContent = task.domain;
@@ -2213,7 +2255,7 @@
         switcher.innerHTML = pool
           .map(
             (t) =>
-              `<option value="${t.code}" ${t.code === task.code ? 'selected' : ''}>${t.code.slice(0, 8)}… — ${t.title.slice(0, 34)}</option>`
+              `<option value="${escapeHtml(t.code)}" ${t.code === task.code ? 'selected' : ''}>${escapeHtml(t.code.slice(0, 8))}… — ${escapeHtml(t.title.slice(0, 34))}</option>`
           )
           .join('');
       }
@@ -2221,12 +2263,12 @@
       const optContainer = document.getElementById('qa-classification-buttons');
       if (optContainer) {
         optContainer.innerHTML = task.options
-          .map((opt) => {
+          .map((opt, idx) => {
             const active = state.selectedClassification === opt;
-            return `<button type="button" onclick="selectClassificationOption('${opt.replace(/'/g, "\\'")}')"
+            return `<button type="button" onclick="selectClassificationOptionByIndex(${idx})"
               class="px-3.5 py-2.5 rounded-xl text-left text-xs font-bold transition-all ${
                 active ? 'emerald-foil text-slate-950' : 'steel-well text-slate-800 hover:border-amber-500'
-              }">${opt}</button>`;
+              }">${escapeHtml(opt)}</button>`;
           })
           .join('');
       }
@@ -2244,7 +2286,7 @@
                      checked ? 'bg-emerald-50 border border-emerald-400' : 'steel-well hover:border-amber-400'
                    }">
                 <input type="checkbox" ${checked ? 'checked' : ''} tabindex="-1" class="mt-0.5 accent-emerald-600 pointer-events-none" />
-                <span class="text-xs font-medium text-slate-800 leading-snug">${rule}</span>
+                <span class="text-xs font-medium text-slate-800 leading-snug">${escapeHtml(rule)}</span>
               </div>
             `;
           })
@@ -2260,6 +2302,12 @@
       renderQAChecklist();
     }
 
+    function selectClassificationOptionByIndex(idx) {
+      const task = state.tasks.find((t) => t.code === state.activeTaskCode) || state.tasks[0];
+      if (!task || !Array.isArray(task.options) || task.options[idx] === undefined) return;
+      selectClassificationOption(task.options[idx]);
+    }
+
     function toggleQARule(ruleIndex) {
       state.checkedRules[ruleIndex] = !state.checkedRules[ruleIndex];
       renderQAChecklist();
@@ -2271,7 +2319,7 @@
       const allRulesChecked = checkedCount === totalRules;
 
       document.getElementById('qa-progress-badge').textContent = `${checkedCount} / ${totalRules}`;
-      document.getElementById('qa-progress-bar').style.width = `${Math.round((checkedCount / totalRules) * 100)}%`;
+      document.getElementById('qa-progress-bar').style.width = `${totalRules > 0 ? Math.round((checkedCount / totalRules) * 100) : 0}%`;
       document.getElementById('qa-base-pay').textContent = `${formatKES(task.payoutKES)} (${formatUSD(task.payoutKES)})`;
 
       const rulesStatusEl = document.getElementById('qa-rules-status-label');
@@ -2287,6 +2335,10 @@
 
     async function submitQATask() {
       const task = state.tasks.find((t) => t.code === state.activeTaskCode) || state.tasks[0];
+      if (!task) {
+        showToast('No Task Selected', 'Select an unlocked task before submitting.', 'info');
+        return;
+      }
       const words = countWords(state.qaWrittenResponse);
       if (words < MIN_QA_WORDS) {
         const needed = MIN_QA_WORDS - words;
@@ -2457,7 +2509,9 @@
     // --- Referral Link & $50 Bonus System ---
     function renderReferralsView() {
       const code = getReferralCode();
-      const url = `https://microtasks.kazipulse.workers.dev/invite/${code}`;
+      const url = code
+        ? `${window.location.origin}/invite/${encodeURIComponent(code)}`
+        : window.location.origin;
       const earnedUSD = state.referrals.earnedUSD;
       const earnedKES = earnedUSD * KES_PER_USD;
       const pct = Math.min(100, Math.round((earnedUSD / state.referrals.maxUSD) * 100));
@@ -2486,12 +2540,12 @@
             (r) => `
             <div class="py-3 flex items-center justify-between gap-3">
               <div>
-                <p class="text-xs sm:text-sm font-bold text-slate-900">${r.name} <span class="text-slate-400 font-normal">• ${r.county}</span></p>
-                <p class="text-[11px] text-slate-500">${r.time}</p>
+                <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(r.name)} <span class="text-slate-400 font-normal">• ${escapeHtml(r.county)}</span></p>
+                <p class="text-[11px] text-slate-500">${escapeHtml(r.time)}</p>
               </div>
               <div class="text-right">
-                <p class="font-mono text-xs font-extrabold text-emerald-700">+$${r.bonusUSD.toFixed(2)} (${formatKES(r.bonusUSD * KES_PER_USD)})</p>
-                <span class="font-mono text-[10px] font-bold text-slate-500">${r.status}</span>
+                <p class="font-mono text-xs font-extrabold text-emerald-700">+$${Number(r.bonusUSD).toFixed(2)} (${formatKES(Number(r.bonusUSD) * KES_PER_USD)})</p>
+                <span class="font-mono text-[10px] font-bold text-slate-500">${escapeHtml(r.status)}</span>
               </div>
             </div>
           `
@@ -2500,13 +2554,17 @@
       }
     }
 
-    function copyReferralLink() {
+    async function copyReferralLink() {
       const input = document.getElementById('referral-link-input');
       if (!input) return;
       input.select();
       input.setSelectionRange(0, 99999);
       try {
-        document.execCommand('copy');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(input.value);
+        } else {
+          document.execCommand('copy');
+        }
         showToast('Referral Link Copied', 'Share your link with friends to earn up to $50.00!', 'success');
       } catch (e) {
         showToast('Link Ready', input.value, 'info');
@@ -2533,8 +2591,8 @@
       } rounded-2xl p-3.5 shadow-xl flex items-start justify-between gap-3 transition-all`;
       toast.innerHTML = `
         <div class="space-y-0.5">
-          <p class="font-display text-xs font-extrabold ${variant === 'success' ? 'emerald-text' : 'text-slate-900'}">${title}</p>
-          <p class="text-[11px] text-slate-600 leading-snug">${message}</p>
+          <p class="font-display text-xs font-extrabold ${variant === 'success' ? 'emerald-text' : 'text-slate-900'}">${escapeHtml(title)}</p>
+          <p class="text-[11px] text-slate-600 leading-snug">${escapeHtml(message)}</p>
         </div>
         <button onclick="this.parentElement.remove()" class="text-xs font-bold text-slate-400 hover:text-slate-700">✕</button>
       `;

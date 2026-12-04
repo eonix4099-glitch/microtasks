@@ -409,9 +409,9 @@
         }
         adminSupabase.auth.onAuthStateChange((_event, nextSession) => {
           window.setTimeout(() => {
-            if (nextSession && !adminState.liveMode) {
+            if (nextSession) {
               document.getElementById('admin-session-email').textContent = nextSession.user.email || '';
-              connectAndLoadAdminData();
+              if (!adminState.liveMode) connectAndLoadAdminData();
             } else {
               document.getElementById('admin-session-email').textContent = 'Not signed in';
               resetAdminView();
@@ -430,7 +430,9 @@
 
       const filtered = adminState.users.filter((u) => {
         const matchStatus = statusFilter === 'all' || u.account_status === statusFilter;
-        const matchSearch = !q || u.email.toLowerCase().includes(q) || u.full_name.toLowerCase().includes(q);
+        const matchSearch = !q ||
+          (u.email || '').toLowerCase().includes(q) ||
+          (u.full_name || '').toLowerCase().includes(q);
         return matchStatus && matchSearch;
       });
 
@@ -521,7 +523,7 @@
       const revoke = (user.permissions || []).filter((p) => !selectedPerms.includes(p));
 
       if (adminState.liveMode) {
-        const res = await fetch(`${getBaseUrl()}/api/admin/users/${user.id}/permissions`, {
+        const res = await fetch(`${getBaseUrl()}/api/admin/users/${encodeURIComponent(user.id)}/permissions`, {
           method: 'PATCH',
           headers: await getHeaders(),
           body: JSON.stringify({ role, grant, revoke, notifyUser: true })
@@ -544,7 +546,7 @@
       const reason = document.getElementById('status-reason-input').value.trim() || `Administrative ${action}`;
 
       if (adminState.liveMode) {
-        const res = await fetch(`${getBaseUrl()}/api/admin/users/${user.id}/account-status`, {
+        const res = await fetch(`${getBaseUrl()}/api/admin/users/${encodeURIComponent(user.id)}/account-status`, {
           method: 'POST',
           headers: await getHeaders(),
           body: JSON.stringify({
@@ -572,7 +574,7 @@
       const reason = document.getElementById('status-reason-input').value.trim() || `Wallet set to ${balanceStatus}`;
 
       if (adminState.liveMode) {
-        const res = await fetch(`${getBaseUrl()}/api/admin/users/${user.id}/balance-control`, {
+        const res = await fetch(`${getBaseUrl()}/api/admin/users/${encodeURIComponent(user.id)}/balance-control`, {
           method: 'POST',
           headers: await getHeaders(),
           body: JSON.stringify({ balanceStatus, reason, sendAlert: true })
@@ -597,7 +599,7 @@
       if (!title || !message) return notify('Missing Fields', 'Enter both an alert headline and message.');
 
       if (adminState.liveMode) {
-        const res = await fetch(`${getBaseUrl()}/api/admin/users/${user.id}/alerts`, {
+        const res = await fetch(`${getBaseUrl()}/api/admin/users/${encodeURIComponent(user.id)}/alerts`, {
           method: 'POST',
           headers: await getHeaders(),
           body: JSON.stringify({ alertType, severity: alertType === 'warning' ? 'medium' : 'high', title, message, incrementWarning: alertType === 'warning' })

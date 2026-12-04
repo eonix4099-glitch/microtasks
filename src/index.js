@@ -1,5 +1,5 @@
 import { httpServerHandler } from 'cloudflare:node';
-import { env as processEnv } from 'node:process';
+import process from 'node:process';
 
 const serverEnvironmentVariables = [
   'SUPABASE_URL',
@@ -11,19 +11,38 @@ let expressHandlerPromise;
 
 async function getExpressHandler(env) {
   for (const name of serverEnvironmentVariables) {
-    if (typeof env[name] === 'string') processEnv[name] = env[name];
+    if (typeof env[name] === 'string' && env[name].trim()) {
+      process.env[name] = env[name];
+    }
   }
   if (!expressHandlerPromise) {
-    expressHandlerPromise = import('../server.js').then((serverModule) =>
-      httpServerHandler(serverModule.default.server)
-    );
+    expressHandlerPromise = import('../server.js')
+      .then((serverModule) => httpServerHandler(serverModule.default.server))
+      .catch((error) => {
+        expressHandlerPromise = null;
+        throw error;
+      });
   }
   return expressHandlerPromise;
 }
 
+function getSupabaseOrigin(supabaseUrl) {
+  if (!supabaseUrl) return '';
+  try {
+    const normalized = String(supabaseUrl)
+      .trim()
+      .replace(/^https?:\/\/https?:\/\//i, 'https://')
+      .replace(/\/rest\/v1\/?$/i, '')
+      .replace(/\/+$/, '');
+    return new URL(normalized).origin;
+  } catch {
+    return '';
+  }
+}
+
 function withSecurityHeaders(response, supabaseUrl) {
   const headers = new Headers(response.headers);
-  const supabaseOrigin = supabaseUrl ? new URL(supabaseUrl).origin : '';
+  const supabaseOrigin = getSupabaseOrigin(supabaseUrl);
   headers.set(
     'Content-Security-Policy',
     [
@@ -51,11 +70,28 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
-      const expressHandler = await getExpressHandler(env);
-      return expressHandler.fetch(request);
+      try {
+        const expressHandler = await getExpressHandler(env);
+        return await expressHandler.fetch(request);
+      } catch (error) {
+        console.error('[Worker API error]', error && error.message ? error.message : error);
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: 'Server configuration error. Verify Worker environment variables and secrets.'
+          }),
+          {
+            status: 500,
+            headers: { 'Content-Type': 'application/json; charset=utf-8' }
+          }
+        );
+      }
     }
 
-    const response = await env.ASSETS.fetch(request);
+    const assetRequest = url.pathname === '/invite' || url.pathname.startsWith('/invite/')
+      ? new Request(new URL('/', request.url), request)
+      : request;
+    const response = await env.ASSETS.fetch(assetRequest);
     return withSecurityHeaders(response, env.SUPABASE_URL);
   }
 };

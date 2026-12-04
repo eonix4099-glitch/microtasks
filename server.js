@@ -1,7 +1,14 @@
-require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
+
+if (typeof __dirname !== 'undefined') {
+  const envPath = path.join(__dirname, '.env');
+  if (fs.existsSync(envPath)) {
+    require('dotenv').config({ path: envPath, quiet: true });
+  }
+}
 
 const crypto = require('crypto');
-const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const { createClient } = require('@supabase/supabase-js');
@@ -54,6 +61,7 @@ const supabase = createClient(normalizedSupabaseUrl, SUPABASE_SERVICE_ROLE_KEY, 
 });
 
 const app = express();
+app.set('trust proxy', 1);
 const CREDITS_PER_TASK_UNLOCK = 2;
 const MIN_QA_WORDS = 70;
 const MIN_WITHDRAWAL_KES = 100;
@@ -545,9 +553,17 @@ app.get(
     const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
       headers: { Authorization: `Bearer ${PAYSTACK_SECRET_KEY}` }
     });
-    const verification = await response.json();
-    if (!response.ok || !verification.status || !verification.data) {
-      return res.status(502).json({ ok: false, error: verification.message || 'Paystack verification failed.' });
+    let verification;
+    try {
+      verification = await response.json();
+    } catch {
+      return res.status(502).json({ ok: false, error: 'Paystack returned an invalid verification response.' });
+    }
+    if (!response.ok || !verification || !verification.status || !verification.data) {
+      return res.status(502).json({
+        ok: false,
+        error: (verification && verification.message) || 'Paystack verification failed.'
+      });
     }
     if (verification.data.reference !== reference) {
       return res.status(400).json({ ok: false, error: 'Paystack verification returned a different payment reference.' });
@@ -840,8 +856,8 @@ async function getProcessingPayouts() {
   throwIfError(error, 'processing payout lookup');
   return (data || []).map((row) => ({
     payout_id: row.id,
-    full_name: row.profiles.full_name,
-    email: row.profiles.email,
+    full_name: row.profiles ? row.profiles.full_name : '',
+    email: row.profiles ? row.profiles.email : '',
     mpesa_phone: row.mpesa_phone,
     amount_kes: row.amount_kes,
     status: row.status,
@@ -886,8 +902,14 @@ app.get('/vendor/supabase.js', (_req, res) => {
   res.sendFile(path.join(__dirname, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js'));
 });
 app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/invite', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/invite/:code', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/admin', (_req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('/admin.html', (_req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ ok: false, error: 'API endpoint not found.' });
+});
 
 app.use((error, req, res, _next) => {
   const status = Number(error.statusCode) || 500;
@@ -896,8 +918,15 @@ app.use((error, req, res, _next) => {
   res.status(status).json({ ok: false, error: error.message });
 });
 
+const isCloudflareWorker =
+  typeof globalThis.navigator !== 'undefined' &&
+  globalThis.navigator.userAgent === 'Cloudflare-Workers';
+
 const server = app.listen(PORT, () => {
-  console.log(`KaziPulse Supabase API running on http://localhost:${PORT}`);
+  if (isCloudflareWorker) return;
+  const address = server.address();
+  const activePort = address && typeof address === 'object' ? address.port : PORT;
+  console.log(`KaziPulse Supabase API running on http://localhost:${activePort}`);
 });
 
 module.exports = { app, server };
