@@ -544,8 +544,7 @@
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Open Task Pool</p>
-          <p id="kpi-open-pool" class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900">KES 0.00</p>
-          <p id="kpi-open-count" class="text-[11px] text-slate-500">0 active tasks</p>
+          <p id="kpi-open-count" class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900">0 active tasks</p>
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Referral Rewards</p>
@@ -1933,13 +1932,10 @@
       }
 
       const openTasks = state.tasks.filter((t) => t.status !== 'Completed');
-      const openPoolKES = openTasks.reduce((sum, t) => sum + t.payoutKES, 0);
 
-      const kpiPool = document.getElementById('kpi-open-pool');
       const kpiCount = document.getElementById('kpi-open-count');
       const kpiRef = document.getElementById('kpi-referral-earned');
 
-      if (kpiPool) kpiPool.textContent = formatKES(openPoolKES);
       if (kpiCount) kpiCount.textContent = `${openTasks.length} active microtasks`;
       if (kpiRef) kpiRef.textContent = `$${state.referrals.earnedUSD.toFixed(2)} / $50`;
     }

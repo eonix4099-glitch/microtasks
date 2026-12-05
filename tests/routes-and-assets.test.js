@@ -31,6 +31,14 @@ test('task board offers 10, 20, and 30 tasks per page with next navigation', () 
   assert.match(indexRoot, /function handleTaskPageSize\(val\)[\s\S]*?state\.currentPage = 1;[\s\S]*?renderTasksBoard\(\);/);
 });
 
+test('open task pool shows active task count without payout total', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  assert.match(indexRoot, /<p[^>]*>Open Task Pool<\/p>\s*<p id="kpi-open-count"[^>]*>0 active tasks<\/p>/);
+  assert.doesNotMatch(indexRoot, /id="kpi-open-pool"/);
+  assert.doesNotMatch(indexRoot, /openPoolKES/);
+});
+
 test('login forms report unavailable authentication clients instead of throwing', async () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const adminRoot = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8');

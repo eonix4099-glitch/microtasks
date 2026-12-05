@@ -10,10 +10,15 @@ const serverEnvironmentVariables = [
 let expressHandlerPromise;
 
 async function getExpressHandler(env) {
+  const missingVariables = serverEnvironmentVariables.filter(
+    (name) => typeof env[name] !== 'string' || !env[name].trim()
+  );
+  if (missingVariables.length) {
+    throw new Error(`Missing required Worker environment variables: ${missingVariables.join(', ')}`);
+  }
+
   for (const name of serverEnvironmentVariables) {
-    if (typeof env[name] === 'string' && env[name].trim()) {
-      process.env[name] = env[name];
-    }
+    process.env[name] = env[name];
   }
   if (!expressHandlerPromise) {
     expressHandlerPromise = import('../server.js')
@@ -74,11 +79,15 @@ export default {
         const expressHandler = await getExpressHandler(env);
         return await expressHandler.fetch(request);
       } catch (error) {
-        console.error('[Worker API error]', error && error.message ? error.message : error);
+        const errorMessage = error && error.message ? error.message : String(error);
+        console.error('[Worker API error]', errorMessage);
+        const missingVariables = /^Missing required Worker environment variables: (.+)$/.exec(errorMessage);
         return new Response(
           JSON.stringify({
             ok: false,
-            error: 'Server configuration error. Verify Worker environment variables and secrets.'
+            error: missingVariables
+              ? `Worker configuration is missing: ${missingVariables[1]}. Add these as Worker variables or secrets and redeploy.`
+              : 'Server configuration error. Verify Worker environment variables and secrets.'
           }),
           {
             status: 500,
