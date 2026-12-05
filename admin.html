@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaziPulse — Admin Governance &amp; Moderation Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.12), transparent 38%),
+        linear-gradient(145deg, #f3f5f9 0%, #e4e8f0 52%, #dce2ec 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .titanium-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.92) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .steel-well {
+      background: linear-gradient(180deg, #e8edf4 0%, #f1f5f9 100%);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+    .gold-border { border-color: rgba(217, 119, 6, 0.55) !important; }
+    .gold-foil {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 48%, #d97706 100%);
+      color: #1c1917;
+      border: 1px solid rgba(180, 83, 9, 0.45);
+    }
+    .emerald-foil {
+      background: linear-gradient(135deg, #6ee7b7 0%, #10b981 48%, #059669 100%);
+      color: #022c22;
+      border: 1px solid rgba(4, 120, 87, 0.45);
+    }
+    body.auth-pending > header,
+    body.auth-pending > main {
+      display: none;
+    }
+  </style>
+</head>
+<body class="auth-pending antialiased">
+  <section id="admin-auth-gate" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4">
+    <div class="titanium-card gold-border w-full max-w-md rounded-3xl p-6 sm:p-8">
+      <h1 class="font-display text-xl font-bold text-slate-900">Administrator sign in</h1>
+      <p class="mt-1 text-xs text-slate-600">Use a Supabase account granted the admin role.</p>
+      <form onsubmit="signInAdmin(event)" class="mt-5 space-y-3">
+        <input id="admin-auth-email" type="email" autocomplete="username" required placeholder="Email"
+               class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+        <input id="admin-auth-password" type="password" autocomplete="current-password" required placeholder="Password"
+               class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+        <p id="admin-auth-message" role="status" class="min-h-5 text-xs text-rose-700"></p>
+        <button type="submit" class="w-full rounded-xl gold-foil py-3 text-sm font-extrabold">Sign in</button>
+      </form>
+    </div>
+  </section>
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/90 border-b border-slate-300/70">
+    <div class="h-0.5 bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-500"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-amber-300 font-display font-bold text-sm flex items-center justify-center border border-amber-400">
+          KP
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-base sm:text-lg text-slate-900">KaziPulse Admin</span>
+            <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold gold-foil">GOVERNANCE</span>
+          </div>
+          <p class="text-[10px] text-slate-500">Permissions • Suspensions &amp; Bans • Balance Holds • Processing Payout CSV</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="connection-badge" class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+          AUTHENTICATING
+        </span>
+        <button onclick="signOutAdmin()" class="px-3 py-2 rounded-xl steel-well text-xs font-bold">Sign out</button>
+        <button onclick="downloadProcessingPayoutsCSV()" class="px-3.5 py-2 rounded-xl emerald-foil font-extrabold text-xs">
+          Export Processing Payouts CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Server Connection Bar -->
+    <section class="titanium-card gold-border rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2.5 flex-1">
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-500">Signed-in administrator</label>
+          <span id="admin-session-email" class="font-mono text-xs font-bold text-slate-900">Not signed in</span>
+        </div>
+        <div class="pt-3.5">
+          <button onclick="connectAndLoadAdminData()" class="px-4 py-1.5 rounded-xl gold-foil font-extrabold text-xs">
+            Refresh Data
+          </button>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-600 max-w-sm">
+        Administrator access is checked against the signed-in Supabase profile. Sample users are not shown.
+      </p>
+    </section>
+
+    <!-- Main Grid: Users List + Enforcement & Governance Drawer -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Users Directory -->
+      <section class="lg:col-span-7 titanium-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900">Freelancer Accounts &amp; Standing</h2>
+            <p class="text-xs text-slate-500">Click any user to manage permissions, ban/suspend, freeze balance, or issue alerts</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="status-filter" onchange="renderUsersTable()" class="steel-well px-2.5 py-1.5 rounded-xl text-xs font-bold">
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+              <option value="banned">Banned</option>
+            </select>
+            <input id="user-search" type="text" oninput="renderUsersTable()" placeholder="Search email or name..."
+                   class="steel-well px-3 py-1.5 rounded-xl text-xs w-44" />
+          </div>
+        </div>
+
+        <div id="users-list" class="space-y-2"></div>
+      </section>
+
+      <!-- Right: Selected User Action Console -->
+      <section class="lg:col-span-5 space-y-4">
+        <div id="selected-user-panel" class="titanium-card gold-border rounded-2xl p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span id="sel-user-badge" class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">ACTIVE</span>
+              <h3 id="sel-user-name" class="font-display text-lg font-bold text-slate-900 mt-1">No users found</h3>
+              <p id="sel-user-meta" class="font-mono text-xs text-slate-500"></p>
+            </div>
+            <div class="text-right font-mono text-xs">
+              <p id="sel-user-kes" class="font-extrabold text-amber-800">KES 0.00</p>
+              <p id="sel-user-credits" class="font-bold text-emerald-700">0 Credits</p>
+            </div>
+          </div>
+
+          <!-- 1. Permissions & Role -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Role &amp; Granular Permissions</label>
+              <select id="sel-user-role" onchange="applyRolePermissionPreset()" class="steel-well px-2.5 py-1 rounded-lg font-mono text-xs font-bold">
+              </select>
+            </div>
+            <div id="permissions-checkboxes" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+            <p class="text-[10px] text-slate-500">Changing a role applies its defaults. You can customize the permissions before saving.</p>
+            <button onclick="saveUserPermissions()" class="w-full py-2 rounded-xl gold-foil font-extrabold text-xs">
+              Save Role &amp; Permissions
+            </button>
+          </div>
+
+          <!-- 2. Account Status: Suspend / Ban / Activate -->
+          <div class="space-y-2 pt-2 border-t border-slate-200">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">2. Account Access Control</label>
+            <input id="status-reason-input" type="text" placeholder="Reason for suspension, ban, or reactivation..."
+                   class="w-full steel-well px-3 py-2 rounded-xl text-xs" />
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="applyAccountAction('activate')" class="py-2 rounded-xl emerald-foil font-extrabold text-xs">
+                Activate
+              </button>
+              <button onclick="applyAccountAction('suspend')" class="py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-extrabold text-xs border border-amber-400">
+                Suspend (24h)
+              </button>
+              <button onclick="applyAccountAction('ban')" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">
+                Ban Account
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Wallet Balance Authentication & Freeze -->
+          <div class="space-y-2 pt-2 border-t border-slate-200">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700">3. Wallet Balance Authentication</label>
+              <span id="sel-balance-status" class="font-mono text-[11px] font-extrabold text-emerald-700">authenticated</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="applyBalanceControl('authenticated')" class="py-2 rounded-xl emerald-foil font-extrabold text-[11px]">
+                Authenticate
+              </button>
+              <button onclick="applyBalanceControl('under_review')" class="py-2 rounded-xl bg-amber-100 text-amber-950 font-extrabold text-[11px] border border-amber-300">
+                Under Review
+              </button>
+              <button onclick="applyBalanceControl('suspended')" class="py-2 rounded-xl bg-rose-100 text-rose-900 font-extrabold text-[11px] border border-rose-300">
+                Freeze Balance
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Issue Warning / Suspension Alert -->
+          <div class="space-y-2 pt-2 border-t border-slate-200">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">4. Send Warning or Suspension Alert</label>
+            <div class="flex gap-2">
+              <select id="alert-type-select" class="steel-well px-2.5 py-1.5 rounded-xl text-xs font-bold">
+                <option value="warning">Warning (+1 Strike)</option>
+                <option value="suspension">Suspension Alert</option>
+                <option value="balance_hold">Balance Hold Notice</option>
+              </select>
+              <input id="alert-title-input" type="text" placeholder="Alert headline..."
+                     class="flex-1 steel-well px-3 py-1.5 rounded-xl text-xs" />
+            </div>
+            <textarea id="alert-message-input" rows="2" placeholder="Write clear compliance guidance or suspension notice..."
+                      class="w-full steel-well p-2.5 rounded-xl text-xs"></textarea>
+            <button onclick="sendUserAlert()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 font-extrabold text-xs">
+              Dispatch Alert to User Dashboard
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Processing Payouts Queue (External Settlement Only) & Audit Log -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <section class="lg:col-span-6 titanium-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-display text-base font-bold text-slate-900">Processing Payout Requests (External Settlement)</h3>
+            <p class="text-xs text-slate-500">All requests stay in <code class="font-mono font-bold">Processing</code> for export to your external payout platform</p>
+          </div>
+          <span id="processing-count-pill" class="px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold gold-foil">2 Processing</span>
+        </div>
+        <div id="processing-payouts-list" class="divide-y divide-slate-200 text-xs"></div>
+      </section>
+
+      <section class="lg:col-span-6 titanium-card rounded-2xl p-5 space-y-3">
+        <div>
+          <h3 class="font-display text-base font-bold text-slate-900">Admin Governance Audit Trail</h3>
+          <p class="text-xs text-slate-500">Immutable log of permission edits, bans, suspensions, balance freezes &amp; warnings</p>
+        </div>
+        <div id="audit-logs-list" class="divide-y divide-slate-200 text-xs max-h-64 overflow-y-auto"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+
+  <script src="/vendor/supabase.js"></script>
+  <script>
+    const ALL_PERMISSIONS = [
+      'tasks:work',
+      'tasks:priority_batches',
+      'credits:buy',
+      'payouts:request',
+      'referrals:share',
+      'qa:review_submissions',
+      'admin:manage_users',
+      'admin:manage_balances'
+    ];
+
+    const adminState = {
+      liveMode: false,
+      selectedUserId: null,
+      users: [],
+      processingPayouts: [],
+      auditLogs: [],
+      availableRoles: ['worker', 'moderator', 'admin'],
+      availablePermissions: ALL_PERMISSIONS,
+      rolePermissionPresets: {}
+    };
+
+    let adminSupabase = null;
+    let adminSupabaseInitializationError = '';
+    let adminAuthRevision = 0;
+
+    async function readJsonResponse(response) {
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.toLowerCase().includes('application/json')) {
+        return { ok: false, error: `Server returned a non-JSON response (HTTP ${response.status}).` };
+      }
+      try {
+        return await response.json();
+      } catch {
+        return { ok: false, error: `Server returned invalid JSON (HTTP ${response.status}).` };
+      }
+    }
+
+    async function getHeaders() {
+      if (!adminSupabase || !adminSupabase.auth) {
+        throw new Error(adminSupabaseInitializationError || 'Supabase authentication is not initialized.');
+      }
+      const { data, error } = await adminSupabase.auth.getSession();
+      if (error) throw error;
+      const session = data?.session;
+      if (!session) throw new Error('Sign in to continue.');
+      return {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`
+      };
+    }
+
+    function getBaseUrl() {
+      return window.location.origin;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+    }
+
+    function notify(title, msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'titanium-card gold-border rounded-2xl p-3.5 shadow-xl text-xs';
+      el.innerHTML = `<p class="font-bold text-slate-900">${escapeHtml(title)}</p><p class="text-slate-600 mt-0.5">${escapeHtml(msg)}</p>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    async function connectAndLoadAdminData(revision = adminAuthRevision) {
+      if (revision !== adminAuthRevision) return false;
+      try {
+        const headers = await getHeaders();
+        const [usersRes, payoutsRes, logsRes] = await Promise.all([
+          fetch(`${getBaseUrl()}/api/admin/users`, { headers }),
+          fetch(`${getBaseUrl()}/api/admin/payouts/processing`, { headers }),
+          fetch(`${getBaseUrl()}/api/admin/audit-logs`, { headers })
+        ]);
+        const usersData = await readJsonResponse(usersRes);
+        const payoutsData = await readJsonResponse(payoutsRes);
+        const logsData = await readJsonResponse(logsRes);
+
+        if (revision !== adminAuthRevision) return false;
+        if (!usersRes.ok || !payoutsRes.ok || !logsRes.ok || !usersData.ok) {
+          throw new Error(usersData.error || payoutsData.error || logsData.error || 'Administrator access was denied.');
+        }
+        adminState.liveMode = true;
+        adminState.users = usersData.users;
+        adminState.availableRoles = usersData.availableRoles || adminState.availableRoles;
+        adminState.availablePermissions = usersData.availablePermissions || adminState.availablePermissions;
+        adminState.rolePermissionPresets = usersData.rolePermissionPresets || {};
+        adminState.processingPayouts = payoutsData.payouts || [];
+        adminState.auditLogs = logsData.logs || [];
+        if (adminState.users.length && !adminState.users.some((u) => u.id === adminState.selectedUserId)) {
+          adminState.selectedUserId = adminState.users[0].id;
+        }
+
+        const badge = document.getElementById('connection-badge');
+        badge.textContent = 'SUPABASE CONNECTED';
+        badge.className = 'px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold emerald-foil';
+        renderAll();
+        document.getElementById('admin-auth-gate').classList.add('hidden');
+        document.body.classList.remove('auth-pending');
+        return true;
+      } catch (err) {
+        if (revision !== adminAuthRevision) return false;
+        adminState.liveMode = false;
+        adminState.users = [];
+        adminState.processingPayouts = [];
+        adminState.auditLogs = [];
+        const badge = document.getElementById('connection-badge');
+        badge.textContent = 'ACCESS UNAVAILABLE';
+        badge.className = 'px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold bg-rose-100 text-rose-900 border border-rose-300';
+        document.getElementById('admin-auth-message').textContent = err.message;
+        document.getElementById('admin-auth-gate').classList.remove('hidden');
+        document.body.classList.add('auth-pending');
+        renderAll();
+        return false;
+      }
+    }
+
+    async function signInAdmin(event) {
+      event.preventDefault();
+      const email = document.getElementById('admin-auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('admin-auth-password').value;
+      if (!adminSupabase || !adminSupabase.auth) {
+        document.getElementById('admin-auth-message').textContent =
+          adminSupabaseInitializationError || 'Authentication is still initializing. Please try again shortly.';
+        return;
+      }
+      try {
+        const { error } = await adminSupabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      } catch (error) {
+        document.getElementById('admin-auth-message').textContent = error.message || 'Administrator sign in failed.';
+      }
+    }
+
+    async function signOutAdmin() {
+      if (adminSupabase && adminSupabase.auth) {
+        const { data, error } = await adminSupabase.auth.getSession();
+        if (error) throw error;
+        const session = data?.session;
+        if (session) await adminSupabase.auth.signOut();
+      }
+      resetAdminView();
+    }
+
+    function resetAdminView() {
+      adminAuthRevision += 1;
+      adminState.liveMode = false;
+      adminState.users = [];
+      adminState.processingPayouts = [];
+      adminState.auditLogs = [];
+      document.getElementById('admin-session-email').textContent = 'Not signed in';
+      document.body.classList.add('auth-pending');
+      document.getElementById('admin-auth-gate').classList.remove('hidden');
+      renderAll();
+    }
+
+    async function initializeAdminAuth() {
+      try {
+        if (!window.supabase || !window.supabase.createClient) {
+          throw new Error('Supabase browser client failed to load.');
+        }
+        const response = await fetch('/api/config');
+        const config = await readJsonResponse(response);
+        if (!response.ok || !config.supabaseUrl || !config.supabaseAnonKey) {
+          throw new Error(config.error || 'Supabase configuration is unavailable.');
+        }
+        const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+        if (!client || !client.auth) {
+          throw new Error('Supabase authentication client failed to initialize.');
+        }
+        adminSupabase = client;
+        adminSupabaseInitializationError = '';
+        adminSupabase.auth.onAuthStateChange((_event, nextSession) => {
+          const revision = ++adminAuthRevision;
+          window.setTimeout(() => {
+            if (revision !== adminAuthRevision) return;
+            if (nextSession) {
+              document.getElementById('admin-session-email').textContent = nextSession.user.email || '';
+              if (!adminState.liveMode) connectAndLoadAdminData(revision);
+            } else {
+              document.getElementById('admin-session-email').textContent = 'Not signed in';
+              resetAdminView();
+            }
+          }, 0);
+        });
+      } catch (error) {
+        adminSupabase = null;
+        adminSupabaseInitializationError = error.message || 'Unable to initialize Supabase.';
+        document.getElementById('admin-auth-message').textContent = adminSupabaseInitializationError;
+      }
+    }
+
+    function renderUsersTable() {
+      const statusFilter = document.getElementById('status-filter').value;
+      const q = document.getElementById('user-search').value.trim().toLowerCase();
+      const container = document.getElementById('users-list');
+
+      const filtered = adminState.users.filter((u) => {
+        const matchStatus = statusFilter === 'all' || u.account_status === statusFilter;
+        const matchSearch = !q ||
+          (u.email || '').toLowerCase().includes(q) ||
+          (u.full_name || '').toLowerCase().includes(q);
+        return matchStatus && matchSearch;
+      });
+
+      container.innerHTML = filtered
+        .map((u) => {
+          const isSelected = u.id === adminState.selectedUserId;
+          const statusClass =
+            u.account_status === 'banned'
+              ? 'bg-rose-600 text-white'
+              : u.account_status === 'suspended'
+              ? 'bg-amber-200 text-amber-950'
+              : 'emerald-foil';
+          return `
+            <div onclick="selectUser('${escapeHtml(u.id)}')"
+                 class="p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-2 ${
+                   isSelected ? 'titanium-card gold-border' : 'steel-well hover:border-amber-400'
+                 }">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold uppercase ${statusClass}">${escapeHtml(u.account_status)}</span>
+                  <span class="font-bold text-xs text-slate-900 truncate">${escapeHtml(u.full_name)}</span>
+                  <span class="font-mono text-[10px] text-slate-500">(${escapeHtml(u.role)})</span>
+                </div>
+                <p class="font-mono text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(u.email)} • Wallet: ${escapeHtml(u.balance_status)}</p>
+              </div>
+              <div class="text-right font-mono text-xs shrink-0">
+                <p class="font-extrabold text-slate-900">KES ${Number(u.wallet_kes).toFixed(2)}</p>
+                <p class="text-[10px] text-emerald-700">${Number(u.credit_balance)} cr • ${Number(u.warning_count)} warn</p>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function selectUser(id) {
+      adminState.selectedUserId = id;
+      renderUsersTable();
+      renderSelectedUserPanel();
+    }
+
+    function renderSelectedUserPanel() {
+      const user = adminState.users.find((u) => u.id === adminState.selectedUserId) || adminState.users[0];
+      if (!user) {
+        document.getElementById('sel-user-name').textContent = 'No users found';
+        document.getElementById('sel-user-meta').textContent = '';
+        document.getElementById('sel-user-kes').textContent = 'KES 0.00';
+        document.getElementById('sel-user-credits').textContent = '0 Credits';
+        document.getElementById('permissions-checkboxes').innerHTML = '';
+        return;
+      }
+
+      const badge = document.getElementById('sel-user-badge');
+      badge.textContent = user.account_status.toUpperCase();
+      badge.className = `px-2 py-0.5 rounded font-mono text-[10px] font-extrabold ${
+        user.account_status === 'banned'
+          ? 'bg-rose-600 text-white'
+          : user.account_status === 'suspended'
+          ? 'bg-amber-200 text-amber-950'
+          : 'emerald-foil'
+      }`;
+
+      document.getElementById('sel-user-name').textContent = user.full_name;
+      document.getElementById('sel-user-meta').textContent = `${user.email} • ${user.mpesa_phone}`;
+      document.getElementById('sel-user-kes').textContent = `KES ${Number(user.wallet_kes).toFixed(2)}`;
+      document.getElementById('sel-user-credits').textContent = `${user.credit_balance} Credits`;
+      const roleSelect = document.getElementById('sel-user-role');
+      roleSelect.innerHTML = adminState.availableRoles
+        .map((role) => `<option value="${escapeHtml(role)}">${escapeHtml(role)}</option>`)
+        .join('');
+      roleSelect.value = user.role || 'worker';
+      document.getElementById('sel-balance-status').textContent = user.balance_status;
+
+      const permBox = document.getElementById('permissions-checkboxes');
+      permBox.innerHTML = adminState.availablePermissions.map((perm) => {
+        const checked = (user.permissions || []).includes(perm);
+        return `
+          <label class="flex items-center gap-1.5 p-1.5 rounded-lg steel-well cursor-pointer">
+            <input type="checkbox" value="${perm}" ${checked ? 'checked' : ''} class="perm-check accent-emerald-600" />
+            <span class="font-mono text-[10px] font-bold text-slate-800 truncate">${perm}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function applyRolePermissionPreset() {
+      const role = document.getElementById('sel-user-role').value;
+      const permissions = adminState.rolePermissionPresets[role];
+      if (!Array.isArray(permissions)) {
+        return notify('Role Defaults Unavailable', `No permission defaults are configured for ${role}.`);
+      }
+      document.querySelectorAll('.perm-check').forEach((checkbox) => {
+        checkbox.checked = permissions.includes(checkbox.value);
+      });
+    }
+
+    async function saveUserPermissions() {
+      const user = adminState.users.find((u) => u.id === adminState.selectedUserId);
+      if (!user) return;
+      const role = document.getElementById('sel-user-role').value;
+      const selectedPerms = Array.from(document.querySelectorAll('.perm-check:checked')).map((el) => el.value);
+      const grant = selectedPerms.filter((p) => !(user.permissions || []).includes(p));
+      const revoke = (user.permissions || []).filter((p) => !selectedPerms.includes(p));
+
+      if (adminState.liveMode) {
+        const res = await fetch(`${getBaseUrl()}/api/admin/users/${encodeURIComponent(user.id)}/permissions`, {
+          method: 'PATCH',
+          headers: await getHeaders(),
+          body: JSON.stringify({ role, grant, revoke, notifyUser: true })
+        });
+        const data = await readJsonResponse(res);
+        if (!data.ok) return notify('Error', data.error);
+        Object.assign(user, data.user);
+      } else {
+        user.role = role;
+        user.permissions = selectedPerms;
+        adminState.auditLogs.unshift({ actor: 'admin_console', action: 'UPDATE_PERMISSIONS', target_user_id: user.id, created_at: 'Just now', details_json: JSON.stringify({ role, grant, revoke }) });
+      }
+      renderAll();
+      notify('Permissions Updated', `Saved role (${role}) and ${user.permissions.length} active permissions for ${user.full_name}.`);
+    }
+
+    async function applyAccountAction(action) {
+      const user = adminState.users.find((u) => u.id === adminState.selectedUserId);
+      if (!user) return;
+      const reason = document.getElementById('status-reason-input').value.trim() || `Administrative ${action}`;
+
+      if (adminState.liveMode) {
+        const res = await fetch(`${getBaseUrl()}/api/admin/users/${encodeURIComponent(user.id)}/account-status`, {
+          method: 'POST',
+          headers: await getHeaders(),
+          body: JSON.stringify({
+            action,
+            reason,
+            durationHours: action === 'suspend' ? 24 : undefined,
+            alsoSuspendBalance: action !== 'activate'
+          })
+        });
+        const data = await readJsonResponse(res);
+        if (!data.ok) return notify('Error', data.error);
+        Object.assign(user, data.user);
+      } else {
+        user.account_status = action === 'activate' ? 'active' : action === 'ban' ? 'banned' : 'suspended';
+        user.balance_status = action === 'activate' ? 'authenticated' : 'suspended';
+        adminState.auditLogs.unshift({ actor: 'admin_console', action: `ACCOUNT_${action.toUpperCase()}`, target_user_id: user.id, created_at: 'Just now', details_json: JSON.stringify({ reason }) });
+      }
+      renderAll();
+      notify(`Account ${action.toUpperCase()}`, `${user.full_name} is now '${user.account_status}'.`);
+    }
+
+    async function applyBalanceControl(balanceStatus) {
+      const user = adminState.users.find((u) => u.id === adminState.selectedUserId);
+      if (!user) return;
+      const reason = document.getElementById('status-reason-input').value.trim() || `Wallet set to ${balanceStatus}`;
+
+      if (adminState.liveMode) {
+        const res = await fetch(`${getBaseUrl()}/api/admin/users/${encodeURIComponent(user.id)}/balance-control`, {
+          method: 'POST',
+          headers: await getHeaders(),
+          body: JSON.stringify({ balanceStatus, reason, sendAlert: true })
+        });
+        const data = await readJsonResponse(res);
+        if (!data.ok) return notify('Error', data.error);
+        Object.assign(user, data.user);
+      } else {
+        user.balance_status = balanceStatus;
+        adminState.auditLogs.unshift({ actor: 'admin_console', action: 'BALANCE_CONTROL', target_user_id: user.id, created_at: 'Just now', details_json: JSON.stringify({ balanceStatus, reason }) });
+      }
+      renderAll();
+      notify('Wallet Balance Updated', `${user.full_name} wallet balance status: ${balanceStatus}.`);
+    }
+
+    async function sendUserAlert() {
+      const user = adminState.users.find((u) => u.id === adminState.selectedUserId);
+      if (!user) return;
+      const alertType = document.getElementById('alert-type-select').value;
+      const title = document.getElementById('alert-title-input').value.trim();
+      const message = document.getElementById('alert-message-input').value.trim();
+      if (!title || !message) return notify('Missing Fields', 'Enter both an alert headline and message.');
+
+      if (adminState.liveMode) {
+        const res = await fetch(`${getBaseUrl()}/api/admin/users/${encodeURIComponent(user.id)}/alerts`, {
+          method: 'POST',
+          headers: await getHeaders(),
+          body: JSON.stringify({ alertType, severity: alertType === 'warning' ? 'medium' : 'high', title, message, incrementWarning: alertType === 'warning' })
+        });
+        const data = await readJsonResponse(res);
+        if (!data.ok) return notify('Error', data.error);
+        Object.assign(user, data.user);
+      } else {
+        if (alertType === 'warning') user.warning_count += 1;
+        adminState.auditLogs.unshift({ actor: 'admin_console', action: 'SEND_USER_ALERT', target_user_id: user.id, created_at: 'Just now', details_json: JSON.stringify({ alertType, title }) });
+      }
+      document.getElementById('alert-title-input').value = '';
+      document.getElementById('alert-message-input').value = '';
+      renderAll();
+      notify('Alert Sent', `Dispatched ${alertType} notice to ${user.full_name}.`);
+    }
+
+    function renderProcessingPayouts() {
+      const list = document.getElementById('processing-payouts-list');
+      document.getElementById('processing-count-pill').textContent = `${adminState.processingPayouts.length} Processing`;
+      list.innerHTML = adminState.processingPayouts.length
+        ? adminState.processingPayouts
+            .map(
+              (p) => `
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-slate-900">${escapeHtml(p.full_name)} <span class="font-mono text-slate-500">(${escapeHtml(p.mpesa_phone)})</span></p>
+                  <p class="font-mono text-[10px] text-slate-500">ID #${escapeHtml(p.payout_id)} • ${escapeHtml(p.requested_at)}</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-mono font-extrabold text-slate-900">KES ${Number(p.amount_kes).toFixed(2)}</p>
+                  <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">${escapeHtml(p.status)}</span>
+                </div>
+              </div>
+            `
+            )
+            .join('')
+        : `<p class="py-4 text-slate-500">No payouts currently in Processing status.</p>`;
+    }
+
+    function renderAuditLogs() {
+      const list = document.getElementById('audit-logs-list');
+      list.innerHTML = adminState.auditLogs
+        .map(
+          (l) => `
+          <div class="py-2 flex items-start justify-between gap-2">
+            <div>
+              <span class="font-mono text-[10px] font-extrabold text-amber-800">${escapeHtml(l.action)}</span>
+              <span class="text-slate-500"> • User #${escapeHtml(l.target_user_id || '-')}</span>
+              <p class="font-mono text-[10px] text-slate-600 truncate max-w-md">${escapeHtml(JSON.stringify(l.details_json || {}))}</p>
+            </div>
+            <span class="font-mono text-[10px] text-slate-400 shrink-0">${escapeHtml(l.created_at)}</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    async function downloadProcessingPayoutsCSV() {
+      if (!adminState.liveMode) return notify('Sign-In Required', 'Sign in as an administrator to export payout data.');
+      const res = await fetch(`${getBaseUrl()}/api/admin/payouts/processing.csv`, { headers: await getHeaders() });
+      if (!res.ok) {
+        const data = await readJsonResponse(res);
+        return notify('Export Failed', data.error || 'Unable to export payouts.');
+      }
+      const blob = new Blob([await res.text()], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `kazipulse-processing-payouts-${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function renderAll() {
+      renderUsersTable();
+      renderSelectedUserPanel();
+      renderProcessingPayouts();
+      renderAuditLogs();
+    }
+
+    window.addEventListener('DOMContentLoaded', initializeAdminAuth);
+  </script>
+</body>
+</html>

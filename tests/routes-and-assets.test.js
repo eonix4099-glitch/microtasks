@@ -272,6 +272,42 @@ test('admin auth restores and loads sessions through the auth-state listener', a
   assert.deepEqual(loads, [1]);
 });
 
+test('admin role selection applies the server-provided permission preset', () => {
+  const adminRoot = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8');
+  const start = adminRoot.indexOf('    function applyRolePermissionPreset()');
+  const end = adminRoot.indexOf('\n    async function saveUserPermissions()', start);
+  assert.ok(start >= 0 && end > start, 'role permission preset handler must exist');
+
+  const roleSelect = { value: 'moderator' };
+  const checkboxes = [
+    { value: 'tasks:work', checked: false },
+    { value: 'qa:review_submissions', checked: false },
+    { value: 'admin:manage_users', checked: true }
+  ];
+  const notifications = [];
+  const context = {
+    adminState: {
+      rolePermissionPresets: {
+        moderator: ['tasks:work', 'qa:review_submissions']
+      }
+    },
+    document: {
+      getElementById: () => roleSelect,
+      querySelectorAll: () => checkboxes
+    },
+    notify: (...args) => notifications.push(args)
+  };
+  vm.runInNewContext(
+    `${adminRoot.slice(start, end)}\nthis.applyRolePermissionPreset = applyRolePermissionPreset;`,
+    context
+  );
+
+  context.applyRolePermissionPreset();
+
+  assert.deepEqual(checkboxes.map(({ checked }) => checked), [true, true, false]);
+  assert.deepEqual(notifications, []);
+});
+
 test('unlocked Work tasks lead the queue with the active task first', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    function getFilteredTasks() {');

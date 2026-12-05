@@ -18,6 +18,12 @@ const {
   normalizeKenyanPhone,
   shuffleTaskQueueForUser
 } = require('./lib/business-rules');
+const {
+  KNOWN_PERMISSIONS,
+  KNOWN_ROLES,
+  ROLE_PERMISSION_PRESETS,
+  resolveRolePermissions
+} = require('./lib/role-permissions');
 
 const PORT = Number(process.env.PORT || 4000);
 const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -66,19 +72,6 @@ app.set('trust proxy', 1);
 const CREDITS_PER_TASK_UNLOCK = 2;
 const MIN_QA_WORDS = 70;
 const MIN_WITHDRAWAL_KES = 100;
-const DEFAULT_WORKER_PERMISSIONS = [
-  'tasks:work',
-  'credits:buy',
-  'payouts:request',
-  'referrals:share'
-];
-const KNOWN_PERMISSIONS = [
-  ...DEFAULT_WORKER_PERMISSIONS,
-  'tasks:priority_batches',
-  'qa:review_submissions',
-  'admin:manage_users',
-  'admin:manage_balances'
-];
 
 app.use(
   helmet({
@@ -682,7 +675,14 @@ app.get(
     }
     const { data, error } = await query;
     throwIfError(error, 'admin user list');
-    res.json({ ok: true, count: data.length, availablePermissions: KNOWN_PERMISSIONS, users: data });
+    res.json({
+      ok: true,
+      count: data.length,
+      availablePermissions: KNOWN_PERMISSIONS,
+      availableRoles: KNOWN_ROLES,
+      rolePermissionPresets: ROLE_PERMISSION_PRESETS,
+      users: data
+    });
   })
 );
 
@@ -701,16 +701,20 @@ app.patch(
         [...grant, ...revoke].some((item) => !KNOWN_PERMISSIONS.includes(item))) {
       return res.status(400).json({ ok: false, error: 'One or more permissions are invalid.' });
     }
-    const validRoles = ['worker', 'moderator', 'admin'];
-    if (role && !validRoles.includes(role)) {
+    if (role && !KNOWN_ROLES.includes(role)) {
       return res.status(400).json({ ok: false, error: 'Invalid account role.' });
     }
-    const permissions = new Set(user.permissions || DEFAULT_WORKER_PERMISSIONS);
-    grant.forEach((permission) => permissions.add(permission));
-    revoke.forEach((permission) => permissions.delete(permission));
+    const nextRole = role || user.role;
+    const permissions = resolveRolePermissions(
+      user.permissions,
+      user.role,
+      nextRole,
+      grant,
+      revoke
+    );
     const { data: updated, error } = await supabase.from('profiles').update({
-      permissions: Array.from(permissions),
-      role: role || user.role
+      permissions,
+      role: nextRole
     }).eq('id', user.id).select('*').single();
     throwIfError(error, 'permission update');
     if (notifyUser) {

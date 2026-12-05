@@ -151,13 +151,11 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Role &amp; Granular Permissions</label>
-              <select id="sel-user-role" class="steel-well px-2.5 py-1 rounded-lg font-mono text-xs font-bold">
-                <option value="worker">worker</option>
-                <option value="moderator">moderator</option>
-                <option value="admin">admin</option>
+              <select id="sel-user-role" onchange="applyRolePermissionPreset()" class="steel-well px-2.5 py-1 rounded-lg font-mono text-xs font-bold">
               </select>
             </div>
             <div id="permissions-checkboxes" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+            <p class="text-[10px] text-slate-500">Changing a role applies its defaults. You can customize the permissions before saving.</p>
             <button onclick="saveUserPermissions()" class="w-full py-2 rounded-xl gold-foil font-extrabold text-xs">
               Save Role &amp; Permissions
             </button>
@@ -265,7 +263,10 @@
       selectedUserId: null,
       users: [],
       processingPayouts: [],
-      auditLogs: []
+      auditLogs: [],
+      availableRoles: ['worker', 'moderator', 'admin'],
+      availablePermissions: ALL_PERMISSIONS,
+      rolePermissionPresets: {}
     };
 
     let adminSupabase = null;
@@ -340,6 +341,9 @@
         }
         adminState.liveMode = true;
         adminState.users = usersData.users;
+        adminState.availableRoles = usersData.availableRoles || adminState.availableRoles;
+        adminState.availablePermissions = usersData.availablePermissions || adminState.availablePermissions;
+        adminState.rolePermissionPresets = usersData.rolePermissionPresets || {};
         adminState.processingPayouts = payoutsData.payouts || [];
         adminState.auditLogs = logsData.logs || [];
         if (adminState.users.length && !adminState.users.some((u) => u.id === adminState.selectedUserId)) {
@@ -521,11 +525,15 @@
       document.getElementById('sel-user-meta').textContent = `${user.email} • ${user.mpesa_phone}`;
       document.getElementById('sel-user-kes').textContent = `KES ${Number(user.wallet_kes).toFixed(2)}`;
       document.getElementById('sel-user-credits').textContent = `${user.credit_balance} Credits`;
-      document.getElementById('sel-user-role').value = user.role || 'worker';
+      const roleSelect = document.getElementById('sel-user-role');
+      roleSelect.innerHTML = adminState.availableRoles
+        .map((role) => `<option value="${escapeHtml(role)}">${escapeHtml(role)}</option>`)
+        .join('');
+      roleSelect.value = user.role || 'worker';
       document.getElementById('sel-balance-status').textContent = user.balance_status;
 
       const permBox = document.getElementById('permissions-checkboxes');
-      permBox.innerHTML = ALL_PERMISSIONS.map((perm) => {
+      permBox.innerHTML = adminState.availablePermissions.map((perm) => {
         const checked = (user.permissions || []).includes(perm);
         return `
           <label class="flex items-center gap-1.5 p-1.5 rounded-lg steel-well cursor-pointer">
@@ -534,6 +542,17 @@
           </label>
         `;
       }).join('');
+    }
+
+    function applyRolePermissionPreset() {
+      const role = document.getElementById('sel-user-role').value;
+      const permissions = adminState.rolePermissionPresets[role];
+      if (!Array.isArray(permissions)) {
+        return notify('Role Defaults Unavailable', `No permission defaults are configured for ${role}.`);
+      }
+      document.querySelectorAll('.perm-check').forEach((checkbox) => {
+        checkbox.checked = permissions.includes(checkbox.value);
+      });
     }
 
     async function saveUserPermissions() {
