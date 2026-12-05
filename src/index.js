@@ -57,6 +57,7 @@ function withSecurityHeaders(response, supabaseUrl) {
       "object-src 'none'",
       "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://js.paystack.co",
       "script-src-attr 'unsafe-inline'",
+      "frame-src 'self' https://checkout.paystack.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://paystack.com https://cdn.jsdelivr.net",
       "font-src 'self' https://fonts.gstatic.com data:",
       `connect-src 'self' ${supabaseOrigin}`

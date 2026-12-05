@@ -946,11 +946,15 @@ test('Paystack appears only on the payment execution button', () => {
 
 test('Credit checkout uses the Paystack popup InlineJS flow', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
+  const workerSource = fs.readFileSync(path.join(rootDir, 'src', 'index.js'), 'utf8');
 
-  assert.match(indexRoot, /https:\/\/js\.paystack\.co\/v1\/inline\.js/);
+  assert.match(indexRoot, /<script src="https:\/\/js\.paystack\.co\/v1\/inline\.js" defer><\/script>/);
   assert.match(indexRoot, /PaystackPop\.setup/);
   assert.match(indexRoot, /handler\.openIframe/);
   assert.doesNotMatch(indexRoot, /window\.location\.assign\(authorizationUrl\.href\)/);
+  assert.match(serverSource, /frameSrc:\s*\["'self'",\s*'https:\/\/checkout\.paystack\.com'\]/);
+  assert.match(workerSource, /frame-src 'self' https:\/\/checkout\.paystack\.com/);
 });
 
 test('Express server serves /, /admin, /admin.html, /invite/:code, /vendor/supabase.js, and health/config APIs', async () => {

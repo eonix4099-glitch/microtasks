@@ -84,6 +84,7 @@ app.use(
       directives: {
         scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.tailwindcss.com', 'https://cdn.jsdelivr.net', 'https://js.paystack.co'],
         scriptSrcAttr: ["'unsafe-inline'"],
+        frameSrc: ["'self'", 'https://checkout.paystack.com'],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://paystack.com', 'https://cdn.jsdelivr.net'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
         connectSrc: ["'self'", supabaseOrigin]
