@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css" />
   <style>
     :root {
       --silver-bg: #eef1f6;
@@ -186,6 +187,51 @@
       animation: hotReferralBlink 1.15s infinite ease-in-out;
     }
 
+    .driver-popover.kazipulse-tour-popover {
+      width: min(340px, calc(100vw - 32px));
+      max-width: calc(100vw - 24px);
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      border-radius: 18px;
+      padding: 18px;
+      color: #0f172a;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
+    }
+
+    .driver-popover.kazipulse-tour-popover .driver-popover-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .driver-popover.kazipulse-tour-popover .driver-popover-description {
+      color: #475569;
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+
+    .driver-popover.kazipulse-tour-popover .driver-popover-next-btn {
+      border-color: #b45309;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #1c1917;
+      text-shadow: none;
+    }
+
+    .driver-popover.kazipulse-tour-popover .driver-popover-prev-btn {
+      border-radius: 9px;
+    }
+
+    @media (max-width: 480px) {
+      .driver-popover.kazipulse-tour-popover {
+        padding: 15px;
+      }
+
+      .driver-popover.kazipulse-tour-popover .driver-popover-title {
+        font-size: 0.95rem;
+      }
+    }
+
     body.auth-pending > header,
     body.auth-pending > main {
       display: none;
@@ -198,7 +244,7 @@
 </head>
 <body class="auth-pending antialiased selection:bg-amber-200 selection:text-slate-900">
   <section id="landing-page" class="min-h-screen">
-    <header class="border-b border-slate-300/70 bg-white/80 backdrop-blur-xl">
+    <header id="tour-landing-header" class="border-b border-slate-300/70 bg-white/80 backdrop-blur-xl">
       <div class="header-hairline w-full"></div>
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div class="flex items-center gap-2.5">
@@ -212,6 +258,10 @@
         </div>
         <div class="flex items-center gap-2">
           <span class="hidden text-xs font-semibold text-slate-500 sm:inline">Already have an account?</span>
+          <button type="button" onclick="startGuidedTour()" aria-label="Take a Tour" title="Take a Tour" class="rounded-xl px-2.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span class="sm:hidden">Tour</span>
+            <span class="hidden sm:inline">Take a Tour</span>
+          </button>
           <button type="button" onclick="openAuth('signin')" class="rounded-xl steel-well px-4 py-2 text-xs font-bold text-slate-800 hover:border-amber-500">
             Sign in
           </button>
@@ -220,7 +270,7 @@
     </header>
 
     <main class="mx-auto grid min-h-[calc(100vh-4.1rem)] max-w-7xl items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:py-14">
-      <section class="space-y-6">
+      <section id="tour-landing-intro" class="space-y-6">
         <div class="inline-flex items-center gap-2 rounded-full chrome-badge px-3 py-1 text-xs font-mono font-bold">
           <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
           KENYA-FOCUSED • FLEXIBLE ONLINE TASKS
@@ -238,7 +288,7 @@
           <span class="rounded-lg chrome-badge px-3 py-2 text-xs font-bold">Research &amp; Surveys</span>
           <span class="rounded-lg chrome-badge px-3 py-2 text-xs font-bold">Document &amp; Map Checks</span>
         </div>
-        <div class="grid max-w-xl grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
+        <div id="tour-landing-workflow" class="grid max-w-xl grid-cols-1 gap-3 pt-2 sm:grid-cols-3">
           <div class="titanium-card rounded-2xl p-4">
             <p class="font-mono text-xs font-extrabold emerald-text">01</p>
             <p class="mt-1 text-xs font-bold text-slate-800">Choose a task</p>
@@ -254,7 +304,7 @@
         </div>
       </section>
 
-      <aside class="relative mx-auto w-full max-w-md lg:ml-auto">
+      <aside id="tour-signup-card" class="relative mx-auto w-full max-w-md lg:ml-auto">
         <div class="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-amber-300/30 via-transparent to-emerald-300/40 blur-2xl"></div>
         <div class="relative titanium-card gold-border rounded-3xl p-6 sm:p-8">
           <span class="rounded-lg emerald-foil px-2.5 py-1 font-mono text-[10px] font-extrabold">GET STARTED</span>
@@ -320,7 +370,7 @@
   <!-- ======================================================= -->
   <!-- STICKY PUBLIC CHROME HEADER                             -->
   <!-- ======================================================= -->
-  <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 border-b border-slate-300/70">
+  <header id="tour-workspace-header" class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 border-b border-slate-300/70">
     <div class="header-hairline w-full"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2.5">
       <!-- Brand Crest (Clicks to Homepage) -->
@@ -361,6 +411,10 @@
 
       <!-- Credits Balance Pill + Earnings Wallet Pill -->
       <div class="flex items-center gap-2">
+        <button type="button" onclick="startGuidedTour()" aria-label="Take a Tour" title="Take a Tour" class="shrink-0 rounded-lg px-2 py-2 text-[10px] font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+          <span class="sm:hidden">Tour</span>
+          <span class="hidden sm:inline">Take a Tour</span>
+        </button>
         <!-- Task Credits Pill -->
         <button onclick="openUnlockModal(false)" title="Buy Task Credits (1 Credit = $0.04 | 2 Credits per task unlock)"
                 class="flex items-center gap-1.5 px-3 py-2 rounded-xl titanium-card hover:gold-border transition-all cursor-pointer">
@@ -511,7 +565,7 @@
     <!-- ======================================================= -->
     <section id="view-overview" class="space-y-6">
       <!-- Active Session Banner -->
-      <div class="titanium-card gold-border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div id="tour-active-session" class="titanium-card gold-border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
             <span class="px-2 py-0.5 rounded text-[10px] font-mono font-extrabold emerald-foil">ACTIVE SESSION</span>
@@ -548,7 +602,7 @@
       </div>
 
       <!-- Featured Starter Tasks -->
-      <div class="titanium-card rounded-2xl p-5 space-y-3">
+      <div id="tour-featured-tasks" class="titanium-card rounded-2xl p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="font-display text-base font-bold text-slate-900">Starter &amp; Priority Microtasks</h3>
@@ -557,7 +611,7 @@
         </div>
         <div id="featured-tasks-list" class="space-y-1.5"></div>
         <div class="flex justify-end pt-1">
-          <button onclick="switchView('tasks')" class="px-4 py-2.5 rounded-xl gold-foil font-extrabold text-xs">
+          <button id="tour-task-board-cta" onclick="switchView('tasks')" class="px-4 py-2.5 rounded-xl gold-foil font-extrabold text-xs">
             Proceed to Task Board →
           </button>
         </div>
@@ -565,7 +619,7 @@
 
       <!-- Referral call-to-action -->
       <div id="ledger-section" class="titanium-card rounded-2xl p-4 sm:p-5 flex justify-center">
-        <button onclick="switchView('referrals')" class="px-4 py-2.5 rounded-xl gold-foil hot-referral-blink text-xs sm:text-sm font-extrabold">
+        <button id="tour-referral-cta" onclick="switchView('referrals')" class="px-4 py-2.5 rounded-xl gold-foil hot-referral-blink text-xs sm:text-sm font-extrabold">
           🔥 Invite &amp; Earn up to $50
         </button>
       </div>
@@ -2813,5 +2867,146 @@
       </div>
     </div>
   </section>
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
+  <script>
+    const tourStorageKey = 'kazipulse_tour_seen_v1';
+    let tourStartedThisPage = false;
+
+    function startGuidedTour() {
+      const createDriver = window.driver && window.driver.js && window.driver.js.driver;
+      if (typeof createDriver !== 'function') {
+        console.error('The KaziPulse tour could not start because Driver.js did not load.');
+        return;
+      }
+
+      const landingPage = document.getElementById('landing-page');
+      const isLandingVisible = landingPage &&
+        !landingPage.classList.contains('hidden') &&
+        window.getComputedStyle(landingPage).display !== 'none';
+      const steps = isLandingVisible
+        ? [
+            {
+              element: '#tour-landing-header',
+              popover: {
+                title: 'Welcome to KaziPulse',
+                description: 'This is your starting point. Sign in if you already have an account, or take this quick look around.',
+                side: 'bottom',
+                align: 'start'
+              }
+            },
+            {
+              element: '#tour-landing-intro',
+              popover: {
+                title: 'Your local insight matters',
+                description: 'Explore flexible research, language, document, and local knowledge tasks.',
+                side: 'bottom',
+                align: 'start'
+              }
+            },
+            {
+              element: '#tour-landing-workflow',
+              popover: {
+                title: 'Three simple steps',
+                description: 'Choose a task, complete the review, then keep track of your progress.',
+                side: 'bottom',
+                align: 'start'
+              }
+            },
+            {
+              element: '#tour-signup-card',
+              popover: {
+                title: 'Ready to get started?',
+                description: 'Create an account to browse tasks, save your work, and manage your profile.',
+                side: 'left',
+                align: 'center'
+              }
+            }
+          ]
+        : [
+            {
+              element: '#tour-workspace-header',
+              popover: {
+                title: 'Your workspace',
+                description: 'Use the navigation to move around, and check your credits and earnings here.',
+                side: 'bottom',
+                align: 'start'
+              }
+            },
+            {
+              element: '#tour-active-session',
+              popover: {
+                title: 'Pick up where you left off',
+                description: 'Your active task and a shortcut back to the QA workbench are at the top.',
+                side: 'bottom',
+                align: 'start'
+              }
+            },
+            {
+              element: '#tour-featured-tasks',
+              popover: {
+                title: 'Find a task to start',
+                description: 'Your starter and priority microtasks appear here.',
+                side: 'bottom',
+                align: 'start'
+              }
+            },
+            {
+              element: '#tour-task-board-cta',
+              popover: {
+                title: 'Browse all tasks',
+                description: 'Open the Task Board to search and explore the available work.',
+                side: 'top',
+                align: 'end'
+              }
+            },
+            {
+              element: '#tour-referral-cta',
+              popover: {
+                title: 'Invite friends',
+                description: 'Share KaziPulse and view your referral rewards from the referrals page.',
+                side: 'top',
+                align: 'center'
+              }
+            }
+          ];
+
+      tourStartedThisPage = true;
+      try {
+        window.localStorage.setItem(tourStorageKey, 'true');
+      } catch (error) {
+        console.warn('Tour preference could not be saved in local storage.', error);
+      }
+
+      createDriver({
+        animate: true,
+        allowClose: true,
+        overlayClickBehavior: 'close',
+        smoothScroll: true,
+        showProgress: true,
+        stagePadding: 8,
+        stageRadius: 14,
+        popoverClass: 'kazipulse-tour-popover',
+        nextBtnText: 'Next',
+        prevBtnText: 'Back',
+        doneBtnText: 'Done',
+        steps
+      }).drive();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      let tourAlreadySeen;
+      try {
+        tourAlreadySeen = window.localStorage.getItem(tourStorageKey);
+      } catch (error) {
+        console.warn('First-visit tour is disabled because local storage is unavailable.', error);
+        return;
+      }
+      if (!tourAlreadySeen) {
+        window.setTimeout(() => {
+          if (!tourStartedThisPage) startGuidedTour();
+        }, 900);
+      }
+    }, { once: true });
+  </script>
 </body>
 </html>

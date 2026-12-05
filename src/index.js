@@ -54,9 +54,9 @@ function withSecurityHeaders(response, supabaseUrl) {
       "default-src 'self'",
       "base-uri 'self'",
       "object-src 'none'",
-      "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com",
+      "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net",
       "script-src-attr 'unsafe-inline'",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://paystack.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://paystack.com https://cdn.jsdelivr.net",
       "font-src 'self' https://fonts.gstatic.com data:",
       `connect-src 'self' ${supabaseOrigin}`
     ].join('; ')

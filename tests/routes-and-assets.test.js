@@ -20,6 +20,33 @@ test('worker public assets stay synchronized with root HTML and vendor bundle', 
   assert.ok(!indexRoot.includes('microtasks.kazipulse.workers.dev'), 'index.html must not hardcode workers.dev host');
 });
 
+test('landing and workspace expose a replayable first-visit tour', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
+  const workerSource = fs.readFileSync(path.join(rootDir, 'src', 'index.js'), 'utf8');
+
+  assert.match(indexRoot, /driver\.js@1\.3\.1\/dist\/driver\.css/);
+  assert.match(indexRoot, /driver\.js@1\.3\.1\/dist\/driver\.js\.iife\.js/);
+  assert.match(indexRoot, /localStorage\.getItem\(tourStorageKey\)/);
+  assert.match(indexRoot, /localStorage\.setItem\(tourStorageKey, 'true'\)/);
+  assert.match(indexRoot, /onclick="startGuidedTour\(\)"/);
+  for (const selector of [
+    'tour-landing-header',
+    'tour-landing-intro',
+    'tour-landing-workflow',
+    'tour-signup-card',
+    'tour-workspace-header',
+    'tour-active-session',
+    'tour-featured-tasks',
+    'tour-task-board-cta',
+    'tour-referral-cta'
+  ]) {
+    assert.ok(indexRoot.includes(`id="${selector}"`), `tour target #${selector} must exist`);
+  }
+  assert.match(serverSource, /https:\/\/cdn\.jsdelivr\.net/);
+  assert.match(workerSource, /https:\/\/cdn\.jsdelivr\.net/);
+});
+
 test('worker rewrites the admin route to its static page', () => {
   const workerSource = fs.readFileSync(path.join(rootDir, 'src', 'index.js'), 'utf8');
   const start = workerSource.indexOf('function resolveAssetPathname(');
