@@ -66,20 +66,67 @@ test('worker rewrites the admin route to its static page', () => {
   assert.equal(context.resolveAssetPathname('/other'), '/other');
 });
 
-test('task board shows paginated Available, In Progress, and Completed columns', () => {
+test('task board shows paginated Available, In Progress, and Completed tabs', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
   for (const pageSize of [10, 20, 30]) {
     assert.match(indexRoot, new RegExp(`<option value="${pageSize}"`));
   }
-  for (const status of ['available', 'in-progress', 'completed']) {
+  for (const [status, key] of [['available', 'available'], ['in-progress', 'inProgress'], ['completed', 'completed']]) {
+    assert.match(indexRoot, new RegExp(`id="task-tab-${status}"[^>]*role="tab"[^>]*data-task-tab="${key}"`));
+    assert.match(indexRoot, new RegExp(`id="task-panel-${status}"[^>]*role="tabpanel"[^>]*data-task-panel="${key}"`));
     assert.match(indexRoot, new RegExp(`id="tasks-${status}-list"`));
     assert.match(indexRoot, new RegExp(`id="task-next-${status}" onclick="changeTaskPage\\('${status === 'in-progress' ? 'inProgress' : status}', 1\\)"`));
   }
+  assert.match(indexRoot, /id="task-status-tabs" role="tablist"[^>]*class="grid grid-cols-3/);
   assert.match(indexRoot, /per status/);
   assert.doesNotMatch(indexRoot, /<h3[^>]*>In Review<\/h3>/);
   assert.doesNotMatch(indexRoot, /featured-all-count|View All <span/);
   assert.match(indexRoot, /function handleTaskPageSize\(val\)[\s\S]*?resetTaskBoardPages\(\);[\s\S]*?renderTasksBoard\(\);/);
+});
+
+test('task status tabs update visible panels and support arrow-key navigation', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    function switchTaskTab(status)');
+  const end = indexRoot.indexOf('\n    function renderTasksBoard()', start);
+  assert.ok(start >= 0 && end > start, 'task tab helpers must exist');
+
+  const tabs = ['available', 'inProgress', 'completed'].map((status) => ({
+    dataset: { taskTab: status },
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
+    focus() { this.focused = true; }
+  }));
+  const panels = ['available', 'inProgress', 'completed'].map((status) => ({
+    dataset: { taskPanel: status },
+    hidden: status !== 'available'
+  }));
+  const context = {
+    document: {
+      querySelectorAll(selector) {
+        return selector.includes('tabpanel') ? panels : tabs;
+      }
+    }
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.switchTaskTab = switchTaskTab; this.handleTaskTabKeydown = handleTaskTabKeydown;`,
+    context
+  );
+
+  context.switchTaskTab('completed');
+  assert.deepEqual(tabs.map((tab) => tab.attributes['aria-selected']), ['false', 'false', 'true']);
+  assert.deepEqual(panels.map((panel) => panel.hidden), [true, true, false]);
+
+  let prevented = false;
+  context.handleTaskTabKeydown({
+    currentTarget: tabs[0],
+    key: 'ArrowRight',
+    preventDefault() { prevented = true; }
+  });
+  assert.equal(prevented, true);
+  assert.equal(tabs[1].focused, true);
+  assert.equal(tabs[1].attributes['aria-selected'], 'true');
+  assert.deepEqual(panels.map((panel) => panel.hidden), [true, false, true]);
 });
 
 test('tasks are grouped by unlock and completion state', () => {
