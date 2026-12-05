@@ -7,6 +7,9 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  "vars": {
+    "PAYSTACK_PUBLIC_KEY": "pk_test_5d4922f124a702692c6be7e882fd9efe16ef650d"
+  },
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1
