@@ -935,13 +935,22 @@ test('Kenyan towns ticker lists at least 20 towns and supports reduced motion', 
   assert.match(indexRoot, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
-test('Paystack appears only on the payment execution button', () => {
+test('Credit checkout offers four payment options that open Paystack', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
-  const buttons = Array.from(indexRoot.matchAll(/<button\b[\s\S]*?<\/button>/gi), (match) => match[0]);
-  const brandedButtons = buttons.filter((button) => /paystack/i.test(button));
+  const paymentOptions = indexRoot.match(/<div id="paystack-payment-options"[\s\S]*?<\/div>/);
 
-  assert.equal(brandedButtons.length, 1);
-  assert.match(brandedButtons[0], /id="confirm-credit-deposit-btn"/);
+  assert.ok(paymentOptions);
+  assert.match(indexRoot, /max-w-2xl w-full max-h-\[90vh\]/);
+  for (const [id, label] of [
+    ['mpesa', 'M-Pesa'],
+    ['till', 'Till'],
+    ['paybill', 'Paybill'],
+    ['card', 'Card']
+  ]) {
+    assert.match(paymentOptions[0], new RegExp(
+      `<button type="button" id="paystack-option-${id}" onclick="initiatePaystackCreditCheckout\\(\\)"[^>]*>\\s*${label}\\s*</button>`
+    ));
+  }
 });
 
 test('Credit checkout uses the Paystack popup InlineJS flow', () => {

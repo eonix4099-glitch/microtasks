@@ -8,7 +8,7 @@
     "nodejs_compat"
   ],
   "vars": {
-    "PAYSTACK_PUBLIC_KEY": "pk_test_5d4922f124a702692c6be7e882fd9efe16ef650d"
+    "PAYSTACK_PUBLIC_KEY": "pk_live_207bddeb533c016e3c611ee23e64d46aa943c9e4"
   },
   "observability": {
     "enabled": true,
