@@ -54,8 +54,15 @@
       <form onsubmit="signInAdmin(event)" class="mt-5 space-y-3">
         <input id="admin-auth-email" type="email" autocomplete="username" required placeholder="Email"
                class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
-        <input id="admin-auth-password" type="password" autocomplete="current-password" required placeholder="Password"
-               class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+        <div class="relative">
+          <input id="admin-auth-password" type="password" autocomplete="current-password" required placeholder="Password"
+                 class="w-full steel-well rounded-xl px-3.5 py-3 pr-16 text-sm" />
+          <button type="button" onclick="togglePasswordVisibility('admin-auth-password', this)"
+                  aria-controls="admin-auth-password" aria-label="Show password" aria-pressed="false"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            Show
+          </button>
+        </div>
         <p id="admin-auth-message" role="status" class="min-h-5 text-xs text-rose-700"></p>
         <button type="submit" class="w-full rounded-xl gold-foil py-3 text-sm font-extrabold">Sign in</button>
       </form>
@@ -372,6 +379,15 @@
         renderAll();
         return false;
       }
+    }
+
+    function togglePasswordVisibility(inputId, button) {
+      const input = document.getElementById(inputId);
+      const isVisible = input.type === 'password';
+      input.type = isVisible ? 'text' : 'password';
+      button.textContent = isVisible ? 'Hide' : 'Show';
+      button.setAttribute('aria-label', `${isVisible ? 'Hide' : 'Show'} password`);
+      button.setAttribute('aria-pressed', String(isVisible));
     }
 
     async function signInAdmin(event) {

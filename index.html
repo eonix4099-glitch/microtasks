@@ -350,8 +350,15 @@
                class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
         <input id="auth-reset-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Email recovery code"
                class="hidden w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
-        <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" placeholder="Password (at least 8 characters)"
-               class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+        <div id="auth-password-field" class="relative">
+          <input id="auth-password" type="password" autocomplete="current-password" required minlength="8" placeholder="Password (at least 8 characters)"
+                 class="w-full steel-well rounded-xl px-3.5 py-3 pr-16 text-sm" />
+          <button id="auth-password-toggle" type="button" onclick="togglePasswordVisibility('auth-password', this)"
+                  aria-controls="auth-password" aria-label="Show password" aria-pressed="false"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            Show
+          </button>
+        </div>
         <div id="auth-forgot-password" class="text-right">
           <button type="button" onclick="openPasswordRecovery()" class="text-xs font-bold text-emerald-800 hover:underline">
             Forgot password?
@@ -1307,6 +1314,15 @@
       element.className = `min-h-5 text-xs ${isError ? 'text-rose-700' : 'text-emerald-700'}`;
     }
 
+    function togglePasswordVisibility(inputId, button) {
+      const input = document.getElementById(inputId);
+      const isVisible = input.type === 'password';
+      input.type = isVisible ? 'text' : 'password';
+      button.textContent = isVisible ? 'Hide' : 'Show';
+      button.setAttribute('aria-label', `${isVisible ? 'Hide' : 'Show'} password`);
+      button.setAttribute('aria-pressed', String(isVisible));
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
       const signup = authMode === 'signup';
@@ -1324,7 +1340,12 @@
       document.getElementById('auth-full-name').required = signup;
       document.getElementById('auth-phone').required = signup;
       const passwordInput = document.getElementById('auth-password');
-      passwordInput.hidden = recoveryRequest;
+      document.getElementById('auth-password-field').hidden = recoveryRequest;
+      const passwordToggle = document.getElementById('auth-password-toggle');
+      passwordInput.type = 'password';
+      passwordToggle.textContent = 'Show';
+      passwordToggle.setAttribute('aria-label', 'Show password');
+      passwordToggle.setAttribute('aria-pressed', 'false');
       passwordInput.required = !recoveryRequest;
       passwordInput.autocomplete = signup || recoveryVerify ? 'new-password' : 'current-password';
       passwordInput.placeholder = recoveryVerify ? 'New password (at least 8 characters)' : 'Password (at least 8 characters)';

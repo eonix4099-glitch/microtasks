@@ -242,6 +242,53 @@ test('login forms report unavailable authentication clients instead of throwing'
   }
 });
 
+test('main and admin password controls toggle visibility accessibly', () => {
+  const pages = [
+    {
+      source: fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8'),
+      inputId: 'auth-password',
+      endMarker: '\n    function setAuthMode('
+    },
+    {
+      source: fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8'),
+      inputId: 'admin-auth-password',
+      endMarker: '\n    async function signInAdmin('
+    }
+  ];
+
+  for (const { source, inputId, endMarker } of pages) {
+    const start = source.indexOf('    function togglePasswordVisibility(');
+    const end = source.indexOf(endMarker, start);
+    assert.ok(start >= 0 && end > start, 'password visibility toggle must exist');
+
+    const input = { type: 'password' };
+    const attributes = {};
+    const button = {
+      textContent: 'Show',
+      setAttribute: (name, value) => { attributes[name] = value; }
+    };
+    const context = {
+      document: { getElementById: (id) => id === inputId ? input : null }
+    };
+    vm.runInNewContext(
+      `${source.slice(start, end)}\nthis.togglePasswordVisibility = togglePasswordVisibility;`,
+      context
+    );
+
+    context.togglePasswordVisibility(inputId, button);
+    assert.equal(input.type, 'text');
+    assert.equal(button.textContent, 'Hide');
+    assert.equal(attributes['aria-label'], 'Hide password');
+    assert.equal(attributes['aria-pressed'], 'true');
+
+    context.togglePasswordVisibility(inputId, button);
+    assert.equal(input.type, 'password');
+    assert.equal(button.textContent, 'Show');
+    assert.equal(attributes['aria-label'], 'Show password');
+    assert.equal(attributes['aria-pressed'], 'false');
+  }
+});
+
 test('main auth initialization restores sessions through the auth-state listener', async () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    async function initializeSupabaseAuth() {');
