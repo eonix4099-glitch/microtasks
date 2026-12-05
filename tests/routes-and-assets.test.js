@@ -163,6 +163,107 @@ test('tasks are grouped by unlock and completion state', () => {
   assert.deepEqual(Array.from(groups.completed, ({ task }) => task.code), ['completed']);
 });
 
+test('QA task list excludes completed work and falls back to unfinished tasks', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const helperStart = indexRoot.indexOf('    function getUnlockedQATasks()');
+  const helperEnd = indexRoot.indexOf('\n    // --- Balance Dropdown Controls ---', helperStart);
+  const renderStart = indexRoot.indexOf('    function renderQAChecklist()');
+  const renderEnd = indexRoot.indexOf('\n    function selectClassificationOption(', renderStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart, 'QA task filter must exist');
+  assert.ok(renderStart >= 0 && renderEnd > renderStart, 'QA checklist renderer must exist');
+
+  const makeTask = (code, status) => ({
+    code,
+    status,
+    title: code,
+    domain: 'General',
+    prompt: 'Task prompt',
+    options: [`${code} option`],
+    rules: [],
+    payoutKES: 10
+  });
+  const state = {
+    tasks: [
+      makeTask('completed', 'Completed'),
+      makeTask('locked', 'Open'),
+      makeTask('work', 'Open')
+    ],
+    unlockedTaskCodes: { work: true },
+    activeTaskCode: 'completed',
+    selectedClassification: 'completed option',
+    qaWrittenResponse: 'old response',
+    checkedRules: { 0: true }
+  };
+  const elements = new Map();
+  const context = {
+    state,
+    isTaskUnlocked: (task) => !!state.unlockedTaskCodes[task.code] || task.status === 'Completed',
+    escapeHtml: (value) => value,
+    updateQAWordCounterUI() {},
+    updateQAPayoutSummary() {},
+    document: {
+      getElementById(id) {
+        if (!elements.has(id)) elements.set(id, { textContent: '', innerHTML: '', value: '', disabled: false });
+        return elements.get(id);
+      }
+    }
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(helperStart, helperEnd)}\n${indexRoot.slice(renderStart, renderEnd)}\n` +
+      'this.getUnlockedQATasks = getUnlockedQATasks; this.renderQAChecklist = renderQAChecklist;',
+    context
+  );
+
+  assert.deepEqual(Array.from(context.getUnlockedQATasks(), ({ code }) => code), ['work']);
+  context.renderQAChecklist();
+  assert.equal(state.activeTaskCode, 'work');
+  assert.equal(state.selectedClassification, 'work option');
+  assert.equal(state.qaWrittenResponse, '');
+  assert.match(elements.get('qa-task-switcher').innerHTML, /work/);
+  assert.doesNotMatch(elements.get('qa-task-switcher').innerHTML, /completed|locked/);
+
+  state.tasks = [makeTask('completed', 'Completed')];
+  state.activeTaskCode = 'completed';
+  context.renderQAChecklist();
+  assert.equal(elements.get('qa-task-title').textContent, 'No unfinished tasks available');
+  assert.equal(elements.get('qa-submit-button').disabled, true);
+});
+
+test('QA submission rejects locked or completed tasks before sending a request', async () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    async function submitQATask()');
+  const end = indexRoot.indexOf('\n    function renderLedger()', start);
+  assert.ok(start >= 0 && end > start, 'QA submission handler must exist');
+
+  const state = {
+    tasks: [
+      { code: 'locked', status: 'Open' },
+      { code: 'completed', status: 'Completed' }
+    ],
+    activeTaskCode: 'locked'
+  };
+  const notifications = [];
+  let requestCount = 0;
+  const context = {
+    state,
+    isTaskUnlocked: (task) => task.status === 'Completed',
+    showToast: (...args) => notifications.push(args),
+    apiRequest: async () => { requestCount += 1; },
+    document: { getElementById: () => ({ focus() {} }) }
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.submitQATask = submitQATask;`,
+    context
+  );
+
+  await context.submitQATask();
+  state.activeTaskCode = 'completed';
+  await context.submitQATask();
+
+  assert.equal(requestCount, 0);
+  assert.deepEqual(notifications.map(([title]) => title), ['Task Not Unlocked', 'Task Already Completed']);
+});
+
 test('task status panels show clear empty states', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    function renderTasksBoard()');

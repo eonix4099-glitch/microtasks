@@ -859,7 +859,7 @@
               </div>
             </div>
 
-            <button type="button" onclick="submitQATask()" class="w-full py-3 rounded-xl emerald-foil font-extrabold text-xs sm:text-sm">
+            <button id="qa-submit-button" type="button" onclick="submitQATask()" class="w-full py-3 rounded-xl emerald-foil font-extrabold text-xs sm:text-sm disabled:cursor-not-allowed disabled:opacity-40">
               Verify &amp; Submit
             </button>
           </div>
@@ -1530,7 +1530,10 @@
           writingGuidance: task.writing_guidance,
           status: completedCodes.has(task.code) ? 'Completed' : 'Open'
         }));
-        state.activeTaskCode = state.tasks.find((task) => isTaskUnlocked(task))?.code || state.tasks[0]?.code || '';
+        state.activeTaskCode =
+          state.tasks.find((task) => task.status !== 'Completed' && isTaskUnlocked(task))?.code ||
+          state.tasks.find((task) => task.status !== 'Completed')?.code ||
+          '';
         const activeTask = state.tasks.find((task) => task.code === state.activeTaskCode);
         state.selectedClassification = activeTask?.options?.[0] || '';
         if (activeTask) {
@@ -1979,6 +1982,10 @@
 
     function isTaskUnlocked(task) {
       return !!state.unlockedTaskCodes[task.code] || task.status === 'Completed';
+    }
+
+    function getUnlockedQATasks() {
+      return state.tasks.filter((task) => task.status !== 'Completed' && isTaskUnlocked(task));
     }
 
     // --- Balance Dropdown Controls ---
@@ -2494,6 +2501,10 @@
     function selectTaskForQA(code) {
       const task = state.tasks.find((t) => t.code === code);
       if (!task) return;
+      if (task.status === 'Completed') {
+        showToast('Task Already Completed', 'Choose an unfinished task to continue working.', 'info');
+        return;
+      }
       if (!isTaskUnlocked(task)) {
         handleTaskAction(code);
         return;
@@ -2553,13 +2564,36 @@
     }
 
     function renderQAChecklist() {
-      const task = state.tasks.find((t) => t.code === state.activeTaskCode) || state.tasks[0];
+      const unlockedTasks = getUnlockedQATasks();
+      const activeTask = state.tasks.find((t) => t.code === state.activeTaskCode);
+      const task = activeTask &&
+        activeTask.status !== 'Completed' &&
+        (isTaskUnlocked(activeTask) || unlockedTasks.length === 0)
+        ? activeTask
+        : unlockedTasks[0] || state.tasks.find((t) => t.status !== 'Completed');
       if (!task) {
-        document.getElementById('qa-task-title').textContent = 'No active tasks available';
+        state.activeTaskCode = '';
+        document.getElementById('qa-task-title').textContent = 'No unfinished tasks available';
         document.getElementById('qa-task-code').textContent = '—';
         document.getElementById('qa-domain-pill').textContent = 'Queue';
-        document.getElementById('qa-sample-prompt').textContent = 'Check back soon for new microtasks.';
+        document.getElementById('qa-sample-prompt').textContent = 'All current tasks are complete. Check the task board for new work.';
+        const switcher = document.getElementById('qa-task-switcher');
+        if (switcher) switcher.innerHTML = '';
+        const optContainer = document.getElementById('qa-classification-buttons');
+        if (optContainer) optContainer.innerHTML = '';
+        const rulesContainer = document.getElementById('checklist-items-container');
+        if (rulesContainer) rulesContainer.innerHTML = '';
+        const notesEl = document.getElementById('qa-notes');
+        if (notesEl) notesEl.value = '';
+        const submitButton = document.getElementById('qa-submit-button');
+        if (submitButton) submitButton.disabled = true;
         return;
+      }
+      if (state.activeTaskCode !== task.code) {
+        state.activeTaskCode = task.code;
+        state.selectedClassification = task.options[0] || '';
+        state.qaWrittenResponse = '';
+        state.checkedRules = {};
       }
       document.getElementById('qa-task-title').textContent = task.title;
       document.getElementById('qa-task-code').textContent = task.code;
@@ -2580,7 +2614,6 @@
 
       const switcher = document.getElementById('qa-task-switcher');
       if (switcher) {
-        const unlockedTasks = state.tasks.filter((t) => isTaskUnlocked(t));
         const pool = unlockedTasks.length ? unlockedTasks : [task];
         switcher.innerHTML = pool
           .map(
@@ -2589,6 +2622,8 @@
           )
           .join('');
       }
+      const submitButton = document.getElementById('qa-submit-button');
+      if (submitButton) submitButton.disabled = !isTaskUnlocked(task);
 
       const optContainer = document.getElementById('qa-classification-buttons');
       if (optContainer) {
@@ -2664,9 +2699,19 @@
     }
 
     async function submitQATask() {
-      const task = state.tasks.find((t) => t.code === state.activeTaskCode) || state.tasks[0];
+      const task =
+        state.tasks.find((t) => t.code === state.activeTaskCode) ||
+        state.tasks.find((t) => t.status !== 'Completed');
       if (!task) {
         showToast('No Task Selected', 'Select an unlocked task before submitting.', 'info');
+        return;
+      }
+      if (task.status === 'Completed') {
+        showToast('Task Already Completed', 'Choose an unfinished task to continue working.', 'info');
+        return;
+      }
+      if (!isTaskUnlocked(task)) {
+        showToast('Task Not Unlocked', 'Unlock this task from the task board before submitting it.', 'info');
         return;
       }
       const words = countWords(state.qaWrittenResponse);
