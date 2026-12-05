@@ -365,7 +365,7 @@
         <button onclick="openUnlockModal(false)" title="Buy Task Credits (1 Credit = $0.04 | 2 Credits per task unlock)"
                 class="flex items-center gap-1.5 px-3 py-2 rounded-xl titanium-card hover:gold-border transition-all cursor-pointer">
           <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">CREDITS</span>
-          <span id="header-credits-balance" class="font-mono text-xs sm:text-sm font-extrabold emerald-text">0 ($0.00)</span>
+          <span id="header-credits-balance" class="font-mono text-xs sm:text-sm font-extrabold emerald-text">0</span>
           <span class="hidden sm:inline text-[10px] font-bold text-slate-500">+ Buy</span>
         </button>
 
@@ -388,7 +388,7 @@
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Available Wallet</p>
               </div>
               <p id="dropdown-balance-display" class="font-mono text-base font-extrabold gold-text">$0.00</p>
-              <p id="dropdown-credits-display" class="font-mono text-[11px] font-bold text-emerald-700 mt-0.5">Task Credits: 0 Credits ($0.00)</p>
+              <p id="dropdown-credits-display" class="font-mono text-[11px] font-bold text-emerald-700 mt-0.5">Task Credits: 0</p>
             </div>
             <button onclick="closeBalanceMenu(); openUnlockModal(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-950 bg-amber-50/90 hover:bg-amber-100 transition-colors text-left">
               <span class="w-6 h-6 rounded-lg gold-foil flex items-center justify-center font-mono text-[11px] font-extrabold">+C</span>
@@ -537,7 +537,7 @@
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Task Credits Balance</p>
-          <p id="kpi-credits-balance" class="font-mono text-xl sm:text-2xl font-extrabold emerald-text">6 Credits ($0.24)</p>
+          <p id="kpi-credits-balance" class="font-mono text-xl sm:text-2xl font-extrabold emerald-text">6</p>
           <button onclick="openUnlockModal(false)" class="text-[11px] font-bold text-amber-800 hover:underline">2 credits/unlock • Buy More →</button>
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
@@ -1009,7 +1009,7 @@
         </div>
         <div class="flex justify-between">
           <span class="text-slate-500">Current Credit Balance:</span>
-          <span id="modal-current-credits" class="font-mono font-bold text-slate-900">6 Credits ($0.24)</span>
+          <span id="modal-current-credits" class="font-mono font-bold text-slate-900">6</span>
         </div>
         <div class="flex justify-between">
           <span class="text-slate-500">Paystack Receipt Email:</span>
@@ -1908,7 +1908,7 @@
 
       const unlocksLeft = Math.floor(state.creditBalance / CREDITS_PER_TASK_UNLOCK);
       if (headerCreditsEl) {
-        headerCreditsEl.textContent = `${state.creditBalance} ($${(state.creditBalance * CREDIT_PRICE_USD).toFixed(2)})`;
+        headerCreditsEl.textContent = state.creditBalance;
         if (animate) {
           headerCreditsEl.classList.remove('balance-pop');
           void headerCreditsEl.offsetWidth;
@@ -1916,11 +1916,10 @@
         }
       }
       if (dropdownCreditsEl) {
-        dropdownCreditsEl.textContent = `Task Credits: ${state.creditBalance} Credits ($${(state.creditBalance * CREDIT_PRICE_USD).toFixed(2)})`;
+        dropdownCreditsEl.textContent = `Task Credits: ${state.creditBalance}`;
       }
       if (kpiCreditsEl) {
-        kpiCreditsEl.textContent =
-          `${state.creditBalance} Credit${state.creditBalance === 1 ? '' : 's'} ($${(state.creditBalance * CREDIT_PRICE_USD).toFixed(2)})`;
+        kpiCreditsEl.textContent = state.creditBalance;
       }
       if (tasksCreditPill) {
         tasksCreditPill.textContent = `Balance: ${state.creditBalance} Credits (${unlocksLeft} unlock${unlocksLeft === 1 ? '' : 's'} left)`;
@@ -2201,7 +2200,7 @@
 
       const emailEl = document.getElementById('unlock-modal-email');
       if (emailEl) emailEl.textContent = state.profile.email;
-      document.getElementById('modal-current-credits').textContent = `${state.creditBalance} Credits ($${(state.creditBalance * CREDIT_PRICE_USD).toFixed(2)})`;
+      document.getElementById('modal-current-credits').textContent = state.creditBalance;
       selectCreditPreset(100);
       document.getElementById('unlock-modal').classList.remove('hidden');
     }

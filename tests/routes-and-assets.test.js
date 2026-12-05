@@ -48,6 +48,7 @@ test('customer-facing balances and rates use dollars outside the withdrawal flow
   };
   const taskRow = functionBody('buildCompactTaskRowHTML', '\n    function renderFeaturedTasks()');
   const balanceSync = functionBody('syncBalanceUI', '\n    function buildCompactTaskRowHTML(');
+  const unlockModal = functionBody('openUnlockModal', '\n    function closeUnlockModal()');
   const qaSummary = functionBody('updateQAPayoutSummary', '\n    async function submitQATask()');
   const ledger = functionBody('renderLedger', '\n    // --- M-Pesa B2C Withdrawal Modal');
   const referralView = functionBody('renderReferralsView', '\n    async function copyReferralLink()');
@@ -61,6 +62,11 @@ test('customer-facing balances and rates use dollars outside the withdrawal flow
   assert.doesNotMatch(taskRow, /formatKES|\bKES\b/);
   assert.match(balanceSync, /formatUSD\(state\.balanceKES\)/);
   assert.match(balanceSync, /modalAvailEl\.textContent = `\$\{formatted\} \(\$\{formatKES\(state\.balanceKES\)\}\)`/);
+  assert.match(balanceSync, /headerCreditsEl\.textContent = state\.creditBalance/);
+  assert.match(balanceSync, /dropdownCreditsEl\.textContent = `Task Credits: \$\{state\.creditBalance\}`/);
+  assert.match(balanceSync, /kpiCreditsEl\.textContent = state\.creditBalance/);
+  assert.match(unlockModal, /modal-current-credits'\)\.textContent = state\.creditBalance/);
+  assert.doesNotMatch(balanceSync + unlockModal, /creditBalance[^\n]*CREDIT_PRICE_USD/);
   assert.doesNotMatch(qaSummary + ledger + referralView + creditModal, /formatKES|\bKES\b/);
   assert.match(indexRoot, /\$1\.00 = KES 130\.00/);
   assert.match(indexRoot, /Withdrawal Amount \(KES\)/);
