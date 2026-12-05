@@ -1921,7 +1921,9 @@
         }
       }
       if (dropdownCreditsEl) {
-        dropdownCreditsEl.textContent = `Task Credits: ${state.creditBalance}`;
+        dropdownCreditsEl.textContent = `Task Credit Value: ${formatKES(
+          state.creditBalance * CREDIT_PRICE_USD * KES_PER_USD
+        )}`;
       }
       if (kpiCreditsEl) {
         kpiCreditsEl.textContent = state.creditBalance;

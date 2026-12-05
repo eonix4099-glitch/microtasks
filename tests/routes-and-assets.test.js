@@ -93,13 +93,45 @@ test('customer-facing balances and rates use dollars outside the withdrawal flow
   assert.match(balanceSync, /formatUSD\(state\.balanceKES\)/);
   assert.match(balanceSync, /modalAvailEl\.textContent = `\$\{formatted\} \(\$\{formatKES\(state\.balanceKES\)\}\)`/);
   assert.match(balanceSync, /headerCreditsEl\.textContent = state\.creditBalance/);
-  assert.match(balanceSync, /dropdownCreditsEl\.textContent = `Task Credits: \$\{state\.creditBalance\}`/);
+  assert.match(balanceSync, /dropdownCreditsEl\.textContent = `Task Credit Value: \$\{formatKES\(/);
+  assert.match(balanceSync, /state\.creditBalance \* CREDIT_PRICE_USD \* KES_PER_USD/);
   assert.match(balanceSync, /kpiCreditsEl\.textContent = state\.creditBalance/);
   assert.match(unlockModal, /modal-current-credits'\)\.textContent = state\.creditBalance/);
-  assert.doesNotMatch(balanceSync + unlockModal, /creditBalance[^\n]*CREDIT_PRICE_USD/);
   assert.doesNotMatch(qaSummary + ledger + referralView + creditModal, /formatKES|\bKES\b/);
   assert.match(indexRoot, /\$1\.00 = KES 130\.00/);
   assert.match(indexRoot, /Withdrawal Amount \(KES\)/);
+});
+
+test('wallet dropdown shows the task-credit value converted to KES', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    function syncBalanceUI(');
+  const end = indexRoot.indexOf('\n    function buildCompactTaskRowHTML(', start);
+  assert.ok(start >= 0 && end > start, 'balance synchronization function must exist');
+
+  const elements = {};
+  const context = {
+    state: { balanceKES: 0, creditBalance: 194, referrals: { earnedUSD: 0 } },
+    KES_PER_USD: 130,
+    CREDIT_PRICE_USD: 0.04,
+    CREDITS_PER_TASK_UNLOCK: 2,
+    formatUSD: () => '$0.00',
+    formatKES: (amount) => `KES ${Number(amount).toLocaleString('en-KE', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`,
+    document: {
+      getElementById: (id) => (elements[id] = elements[id] || { textContent: '' })
+    }
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.syncBalanceUI = syncBalanceUI;`,
+    context
+  );
+
+  context.syncBalanceUI();
+
+  assert.equal(elements['dropdown-credits-display'].textContent, 'Task Credit Value: KES 1,008.80');
+  assert.equal(elements['header-credits-balance'].textContent, 194);
 });
 
 test('login forms report unavailable authentication clients instead of throwing', async () => {
