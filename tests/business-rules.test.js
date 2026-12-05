@@ -3,7 +3,8 @@ const assert = require('node:assert/strict');
 const {
   calculateCreditBundlePricing,
   countWords,
-  normalizeKenyanPhone
+  normalizeKenyanPhone,
+  shuffleTaskQueueForUser
 } = require('../lib/business-rules');
 
 test('normalizes valid Kenyan phone numbers and rejects invalid input', () => {
@@ -31,4 +32,23 @@ test('calculates credit bundle pricing and applicable discounts', () => {
 test('counts whitespace-delimited justification words', () => {
   assert.equal(countWords(' one   two\nthree '), 3);
   assert.equal(countWords(' \n '), 0);
+});
+
+test('shuffles task order consistently per user without changing the shared catalog', () => {
+  const tasks = Array.from({ length: 10 }, (_, index) => ({ code: `task-${index}` }));
+  const originalCodes = tasks.map(({ code }) => code);
+
+  const firstUserQueue = shuffleTaskQueueForUser(tasks, 'user-one');
+  const secondUserQueue = shuffleTaskQueueForUser(tasks, 'user-two');
+
+  assert.deepEqual(
+    shuffleTaskQueueForUser(tasks, 'user-one').map(({ code }) => code),
+    firstUserQueue.map(({ code }) => code)
+  );
+  assert.notDeepEqual(
+    firstUserQueue.map(({ code }) => code),
+    secondUserQueue.map(({ code }) => code)
+  );
+  assert.deepEqual(tasks.map(({ code }) => code), originalCodes);
+  assert.throws(() => shuffleTaskQueueForUser(tasks, ''), /user ID is required/);
 });

@@ -15,7 +15,8 @@ const { createClient } = require('@supabase/supabase-js');
 const {
   calculateCreditBundlePricing,
   countWords,
-  normalizeKenyanPhone
+  normalizeKenyanPhone,
+  shuffleTaskQueueForUser
 } = require('./lib/business-rules');
 
 const PORT = Number(process.env.PORT || 4000);
@@ -357,7 +358,7 @@ app.patch(
 app.get(
   '/api/tasks',
   requireAuth,
-  asyncRoute(async (_req, res) => {
+  asyncRoute(async (req, res) => {
     const { data, error } = await supabase
       .from('task_catalog')
       .select('code,title,domain,payout_kes,est_minutes,prompt,writing_guidance,options,rules')
@@ -365,7 +366,7 @@ app.get(
       .order('created_at', { ascending: true })
       .order('code', { ascending: true });
     throwIfError(error, 'task catalog lookup');
-    res.json({ ok: true, tasks: data || [] });
+    res.json({ ok: true, tasks: shuffleTaskQueueForUser(data || [], req.authUser.id) });
   })
 );
 
