@@ -456,7 +456,7 @@
             <button onclick="openUnlockModal(false)" class="px-5 py-3 rounded-xl emerald-foil font-extrabold text-sm">
               + Buy Credits
             </button>
-            <button onclick="switchView('referrals')" class="hot-referral-blink px-5 py-3 rounded-xl steel-well hover:border-amber-500 font-bold text-sm text-slate-800">
+            <button onclick="switchView('referrals')" class="px-5 py-3 rounded-xl steel-well hover:border-amber-500 font-bold text-sm text-slate-800">
               🔥 Refer Friends ($50)
             </button>
           </div>
@@ -1111,6 +1111,7 @@
     const MIN_QA_WORDS = 70;
 
     let supabaseClient = null;
+    let supabaseInitializationError = '';
     let paystackMode = 'test';
     let authMode = 'signin';
     let activeAuthUserId = null;
@@ -1272,6 +1273,10 @@
       setAuthMessage('');
       const email = document.getElementById('auth-email').value.trim().toLowerCase();
       const password = document.getElementById('auth-password').value;
+      if (!supabaseClient) {
+        setAuthMessage(supabaseInitializationError || 'Authentication is still initializing. Please try again shortly.');
+        return;
+      }
       try {
         if (authMode === 'signup') {
           const fullName = document.getElementById('auth-full-name').value.trim();
@@ -1454,6 +1459,7 @@
         }
         paystackMode = config.paystackMode === 'live' ? 'live' : 'test';
         supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+        supabaseInitializationError = '';
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (session) await activateAuthenticatedSession(session);
         supabaseClient.auth.onAuthStateChange((event, nextSession) => {
@@ -1470,7 +1476,8 @@
           }, 0);
         });
       } catch (error) {
-        setAuthMessage(error.message || 'Unable to initialize Supabase.');
+        supabaseInitializationError = error.message || 'Unable to initialize Supabase.';
+        setAuthMessage(supabaseInitializationError);
       }
     }
 

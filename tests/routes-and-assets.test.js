@@ -31,13 +31,56 @@ test('task board offers 10, 20, and 30 tasks per page with next navigation', () 
   assert.match(indexRoot, /function handleTaskPageSize\(val\)[\s\S]*?state\.currentPage = 1;[\s\S]*?renderTasksBoard\(\);/);
 });
 
-test('overview referral button has a glowing treatment', () => {
+test('login forms report unavailable authentication clients instead of throwing', async () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const adminRoot = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8');
+  const cases = [
+    {
+      source: indexRoot,
+      functionName: 'submitAuth',
+      endMarker: '\n    async function signOut()',
+      clientName: 'supabaseClient',
+      initializationErrorName: 'supabaseInitializationError',
+      client: null,
+      message: 'Supabase configuration is unavailable.'
+    },
+    {
+      source: adminRoot,
+      functionName: 'signInAdmin',
+      endMarker: '\n    async function signOutAdmin()',
+      clientName: 'adminSupabase',
+      initializationErrorName: 'adminSupabaseInitializationError',
+      client: null,
+      message: 'Supabase configuration is unavailable.'
+    }
+  ];
 
-  assert.match(
-    indexRoot,
-    /<button onclick="switchView\('referrals'\)" class="hot-referral-blink[^"]*">[\s\S]*?Refer Friends \(\$50\)/
-  );
+  for (const testCase of cases) {
+    const start = testCase.source.indexOf(`    async function ${testCase.functionName}(`);
+    const end = testCase.source.indexOf(testCase.endMarker, start);
+    assert.ok(start >= 0 && end > start, `${testCase.functionName} function must exist`);
+    const messages = [];
+    const context = {
+      [testCase.clientName]: testCase.client,
+      [testCase.initializationErrorName]: testCase.message,
+      setAuthMessage: (message) => messages.push(message),
+      document: {
+        getElementById: (id) => ({
+          value: id.endsWith('email') ? ' user@example.com ' : 'password',
+          set textContent(message) {
+            messages.push(message);
+          }
+        })
+      }
+    };
+    vm.runInNewContext(
+      `${testCase.source.slice(start, end)}\nthis.login = ${testCase.functionName};`,
+      context
+    );
+
+    await assert.doesNotReject(context.login({ preventDefault() {} }));
+    assert.equal(messages[messages.length - 1], testCase.message);
+  }
 });
 
 test('unlocked Work tasks lead the queue with the active task first', () => {

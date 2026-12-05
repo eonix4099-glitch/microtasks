@@ -269,6 +269,7 @@
     };
 
     let adminSupabase = null;
+    let adminSupabaseInitializationError = '';
 
     async function readJsonResponse(response) {
       const contentType = response.headers.get('content-type') || '';
@@ -364,6 +365,11 @@
       event.preventDefault();
       const email = document.getElementById('admin-auth-email').value.trim().toLowerCase();
       const password = document.getElementById('admin-auth-password').value;
+      if (!adminSupabase) {
+        document.getElementById('admin-auth-message').textContent =
+          adminSupabaseInitializationError || 'Authentication is still initializing. Please try again shortly.';
+        return;
+      }
       try {
         const { error } = await adminSupabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -400,6 +406,7 @@
           throw new Error(config.error || 'Supabase configuration is unavailable.');
         }
         adminSupabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+        adminSupabaseInitializationError = '';
         const { data: { session } } = await adminSupabase.auth.getSession();
         if (session) {
           document.getElementById('admin-session-email').textContent = session.user.email || '';
@@ -419,7 +426,8 @@
           }, 0);
         });
       } catch (error) {
-        document.getElementById('admin-auth-message').textContent = error.message || 'Unable to initialize Supabase.';
+        adminSupabaseInitializationError = error.message || 'Unable to initialize Supabase.';
+        document.getElementById('admin-auth-message').textContent = adminSupabaseInitializationError;
       }
     }
 

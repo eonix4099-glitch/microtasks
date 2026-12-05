@@ -46,7 +46,7 @@ KaziPulse is a microtask platform built with Node.js, Express, and Supabase. It 
 | `npm run dev` | Start a local Cloudflare Worker with Wrangler |
 | `npm run deploy` | Deploy the Cloudflare Worker |
 
-The Wrangler commands require a Cloudflare Worker configuration file. `wrangler.jsonc` is currently not included.
+Wrangler is configured in `wrangler.jsonc` to serve `src/index.js` and the generated `public/` assets. Configure the Supabase and Paystack environment variables in `.env` for local development and as Worker variables/secrets in Cloudflare before deploying. Do not commit secret values.
 
 ## Supabase administration
 
