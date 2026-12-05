@@ -79,6 +79,8 @@ test('task board shows paginated Available, In Progress, and Completed tabs', ()
     assert.match(indexRoot, new RegExp(`id="task-next-${status}" onclick="changeTaskPage\\('${status === 'in-progress' ? 'inProgress' : status}', 1\\)"`));
   }
   assert.match(indexRoot, /id="task-status-tabs" role="tablist"[^>]*class="grid grid-cols-3/);
+  assert.match(indexRoot, /id="task-panel-in-progress"[^>]*class="hidden /);
+  assert.match(indexRoot, /id="task-panel-completed"[^>]*class="hidden /);
   assert.match(indexRoot, /per status/);
   assert.doesNotMatch(indexRoot, /<h3[^>]*>In Review<\/h3>/);
   assert.doesNotMatch(indexRoot, /featured-all-count|View All <span/);
@@ -99,8 +101,15 @@ test('task status tabs update visible panels and support arrow-key navigation', 
   }));
   const panels = ['available', 'inProgress', 'completed'].map((status) => ({
     dataset: { taskPanel: status },
-    hidden: status !== 'available'
+    classes: new Set(status === 'available' ? [] : ['hidden']),
+    classList: {
+      toggle(name, force) {
+        if (force) this.panel.classes.add(name);
+        else this.panel.classes.delete(name);
+      }
+    }
   }));
+  panels.forEach((panel) => { panel.classList.panel = panel; });
   const context = {
     document: {
       querySelectorAll(selector) {
@@ -113,9 +122,10 @@ test('task status tabs update visible panels and support arrow-key navigation', 
     context
   );
 
+  assert.deepEqual(panels.map((panel) => panel.classes.has('hidden')), [false, true, true]);
   context.switchTaskTab('completed');
   assert.deepEqual(tabs.map((tab) => tab.attributes['aria-selected']), ['false', 'false', 'true']);
-  assert.deepEqual(panels.map((panel) => panel.hidden), [true, true, false]);
+  assert.deepEqual(panels.map((panel) => panel.classes.has('hidden')), [true, true, false]);
 
   let prevented = false;
   context.handleTaskTabKeydown({
@@ -126,7 +136,7 @@ test('task status tabs update visible panels and support arrow-key navigation', 
   assert.equal(prevented, true);
   assert.equal(tabs[1].focused, true);
   assert.equal(tabs[1].attributes['aria-selected'], 'true');
-  assert.deepEqual(panels.map((panel) => panel.hidden), [true, false, true]);
+  assert.deepEqual(panels.map((panel) => panel.classes.has('hidden')), [true, false, true]);
 });
 
 test('tasks are grouped by unlock and completion state', () => {
@@ -151,6 +161,55 @@ test('tasks are grouped by unlock and completion state', () => {
   assert.deepEqual(Array.from(groups.available, ({ task }) => task.code), ['available']);
   assert.deepEqual(Array.from(groups.inProgress, ({ task }) => task.code), ['working']);
   assert.deepEqual(Array.from(groups.completed, ({ task }) => task.code), ['completed']);
+});
+
+test('task status panels show clear empty states', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    function renderTasksBoard()');
+  const end = indexRoot.indexOf('\n    function handleTaskSearch(', start);
+  assert.ok(start >= 0 && end > start, 'task board renderer must exist');
+
+  const elements = new Map();
+  for (const id of [
+    'task-count-available', 'task-count-in-progress', 'task-count-completed',
+    'tasks-available-list', 'tasks-in-progress-list', 'tasks-completed-list',
+    'task-page-available', 'task-page-in-progress', 'task-page-completed',
+    'task-prev-available', 'task-next-available',
+    'task-prev-in-progress', 'task-next-in-progress',
+    'task-prev-completed', 'task-next-completed'
+  ]) {
+    elements.set(id, { textContent: '', innerHTML: '', disabled: false });
+  }
+
+  const state = {
+    tasks: [],
+    taskPages: { available: 1, inProgress: 1, completed: 1 },
+    pageSize: 20
+  };
+  let filtered = [];
+  let groups = { available: [], inProgress: [], completed: [] };
+  const context = {
+    state,
+    document: { getElementById: (id) => elements.get(id) || null },
+    getFilteredTasks: () => filtered,
+    getTaskStatusGroups: () => groups,
+    getBonusUnlockCodes: () => new Set(),
+    buildCompactTaskRowHTML: () => '<article>Task</article>'
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.renderTasksBoard = renderTasksBoard;`,
+    context
+  );
+
+  context.renderTasksBoard();
+  assert.match(elements.get('tasks-available-list').innerHTML, /No tasks are available yet/);
+
+  state.tasks = [{ code: 'working', status: 'Open' }];
+  filtered = [{ task: state.tasks[0] }];
+  groups = { available: [], inProgress: filtered, completed: [] };
+  context.renderTasksBoard();
+  assert.equal(elements.get('task-count-available').textContent, 0);
+  assert.match(elements.get('tasks-available-list').innerHTML, /No available tasks match the current filters/);
 });
 
 test('dashboard omits the open task pool card', () => {
