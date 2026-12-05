@@ -338,6 +338,70 @@ test('only the next three affordable tasks receive bonus-unlock highlighting', (
   assert.deepEqual(Array.from(context.getBonusUnlockCodes()), ['bonus-1', 'bonus-2']);
 });
 
+test('opening a locked task deducts credits and opens its checklist', async () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    async function handleTaskAction(');
+  const end = indexRoot.indexOf('\n    function openUnlockModal(', start);
+  assert.ok(start >= 0 && end > start, 'task action handler must exist');
+
+  const state = {
+    tasks: [{ code: 'first-task', title: 'First Task', options: ['A', 'B'] }],
+    unlockedTaskCodes: {},
+    creditBalance: 6,
+    currentPage: 3,
+    activeTaskCode: '',
+    selectedClassification: '',
+    qaWrittenResponse: 'old response',
+    checkedRules: { old: true }
+  };
+  const elements = {};
+  const openedViews = [];
+  const requests = [];
+  const context = {
+    state,
+    isTaskUnlocked: (task) => state.unlockedTaskCodes[task.code] === true,
+    apiRequest: async (url, options) => {
+      requests.push({ url, options });
+      return { creditBalance: 4 };
+    },
+    syncBalanceUI() {},
+    renderFeaturedTasks() {},
+    showToast() {},
+    renderTasksBoard() {},
+    switchView: (view) => openedViews.push(view),
+    document: {
+      getElementById: (id) => (elements[id] = elements[id] || { textContent: '' })
+    }
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.handleTaskAction = handleTaskAction;`,
+    context
+  );
+
+  await context.handleTaskAction('first-task');
+
+  assert.equal(state.creditBalance, 4);
+  assert.equal(state.unlockedTaskCodes['first-task'], true);
+  assert.equal(state.activeTaskCode, 'first-task');
+  assert.equal(state.currentPage, 1);
+  assert.equal(requests[0].url, '/api/tasks/unlock');
+  assert.equal(JSON.parse(requests[0].options.body).taskCode, 'first-task');
+  assert.deepEqual(openedViews, ['checklist']);
+  assert.equal(elements['active-banner-title'].textContent, 'First Task');
+});
+
+test('signup bonus starter unlock is charged so bonus credits allow three tasks', () => {
+  const migration = fs.readFileSync(
+    path.join(rootDir, 'supabase', 'migrations', '20261205020900_charge_starter_task_unlock.sql'),
+    'utf8'
+  );
+
+  assert.match(migration, /drop trigger if exists profiles_grant_free_starter_task/);
+  assert.match(migration, /set credit_balance = profile\.credit_balance - 2/);
+  assert.match(migration, /set credits_spent = 2/);
+  assert.match(migration, /delete from public\.task_unlocks/);
+});
+
 test('Kenyan towns ticker lists at least 20 towns and supports reduced motion', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const towns = Array.from(indexRoot.matchAll(/data-town="([^"]+)"/g), (match) => match[1]);
