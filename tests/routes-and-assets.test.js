@@ -245,6 +245,76 @@ test('main auth initialization restores sessions through the auth-state listener
   assert.equal(activations[0][1], 1);
 });
 
+test('API errors preserve HTTP status for authentication handling', async () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    async function apiRequest(');
+  const end = indexRoot.indexOf('\n    function setAuthMessage(', start);
+  assert.ok(start >= 0 && end > start, 'apiRequest function must exist');
+
+  const context = {
+    supabaseClient: {
+      auth: {
+        getSession: async () => ({ data: { session: { access_token: 'test-token' } }, error: null })
+      }
+    },
+    supabaseInitializationError: '',
+    Headers,
+    fetch: async () => ({ ok: false, status: 500 }),
+    readJsonResponse: async () => ({ ok: false, error: 'Database session lookup failed.' })
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.request = apiRequest;`,
+    context
+  );
+
+  await assert.rejects(context.request('/api/me'), (error) => {
+    assert.equal(error.message, 'Database session lookup failed.');
+    assert.equal(error.status, 500);
+    return true;
+  });
+});
+
+test('main auth only clears a session after an unauthorized API response', async () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    async function activateAuthenticatedSession(');
+  const end = indexRoot.indexOf('\n    async function refreshAccountData()', start);
+  assert.ok(start >= 0 && end > start, 'activateAuthenticatedSession function must exist');
+
+  async function activateWithError(status) {
+    let signOutCalls = 0;
+    const error = new Error('Database session lookup failed.');
+    error.status = status;
+    const context = {
+      authStateRevision: 1,
+      activeAuthUserId: null,
+      apiRequest: async () => { throw error; },
+      setAuthMessage() {},
+      supabaseClient: {
+        auth: {
+          signOut: async () => {
+            signOutCalls += 1;
+            return { error: null };
+          }
+        }
+      },
+      document: {
+        body: { classList: { add() {} } },
+        getElementById: () => ({ classList: { add() {}, remove() {} } })
+      }
+    };
+    vm.runInNewContext(
+      `${indexRoot.slice(start, end)}\nthis.activate = activateAuthenticatedSession;`,
+      context
+    );
+
+    await context.activate({ user: { id: 'user-1' } }, 1);
+    return signOutCalls;
+  }
+
+  assert.equal(await activateWithError(500), 0);
+  assert.equal(await activateWithError(401), 1);
+});
+
 test('main auth ignores account data loaded for an outdated session', async () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    async function activateAuthenticatedSession(');

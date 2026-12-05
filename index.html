@@ -1195,7 +1195,11 @@
       if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
       const response = await fetch(url, { ...options, headers });
       const data = await readJsonResponse(response);
-      if (!response.ok || !data.ok) throw new Error(data.error || `Request failed (${response.status}).`);
+      if (!response.ok || !data.ok) {
+        const error = new Error(data.error || `Request failed (${response.status}).`);
+        error.status = response.status;
+        throw error;
+      }
       return data;
     }
 
@@ -1431,7 +1435,7 @@
         document.body.classList.add('auth-pending');
         document.getElementById('auth-gate').classList.remove('hidden');
         document.getElementById('auth-gate').classList.add('flex');
-        if (/session|token|sign in/i.test(error.message || '') && supabaseClient) {
+        if (error.status === 401 && supabaseClient) {
           try {
             const { error: signOutError } = await supabaseClient.auth.signOut();
             if (signOutError) setAuthMessage(signOutError.message || 'Unable to clear the expired session.');
