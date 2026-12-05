@@ -5,6 +5,7 @@ const serverEnvironmentVariables = [
   'SUPABASE_URL',
   'SUPABASE_ANON_KEY',
   'SUPABASE_SERVICE_ROLE_KEY',
+  'PAYSTACK_PUBLIC_KEY',
   'PAYSTACK_SECRET_KEY'
 ];
 let expressHandlerPromise;
@@ -54,7 +55,7 @@ function withSecurityHeaders(response, supabaseUrl) {
       "default-src 'self'",
       "base-uri 'self'",
       "object-src 'none'",
-      "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net",
+      "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://js.paystack.co",
       "script-src-attr 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://paystack.com https://cdn.jsdelivr.net",
       "font-src 'self' https://fonts.gstatic.com data:",

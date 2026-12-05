@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KaziPulse — Kenyan Microtask &amp; QA Workspace</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -1240,6 +1241,7 @@
     let supabaseClient = null;
     let supabaseInitializationError = '';
     let paystackMode = 'test';
+    let paystackPublicKey = '';
     let authMode = 'signin';
     let activeAuthUserId = null;
     let authStateRevision = 0;
@@ -1623,6 +1625,7 @@
           throw new Error(config.error || 'Supabase configuration is unavailable.');
         }
         paystackMode = config.paystackMode === 'live' ? 'live' : 'test';
+        paystackPublicKey = config.paystackPublicKey || '';
         const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
         if (!client || !client.auth) {
           throw new Error('Supabase authentication client failed to initialize.');
@@ -2484,14 +2487,41 @@
           method: 'POST',
           body: JSON.stringify({ credits })
         });
-        const authorizationUrl = new URL(initialized.authorizationUrl);
-        if (
-          authorizationUrl.protocol !== 'https:' ||
-          authorizationUrl.hostname !== 'checkout.paystack.com'
-        ) {
-          throw new Error('Paystack returned an invalid checkout URL.');
+        if (!paystackPublicKey || !/^pk_(?:test|live)_/.test(paystackPublicKey)) {
+          throw new Error('Paystack public key is not configured.');
         }
-        window.location.assign(authorizationUrl.href);
+        if (!window.PaystackPop || typeof window.PaystackPop.setup !== 'function') {
+          throw new Error('Paystack checkout could not be loaded.');
+        }
+
+        const handler = window.PaystackPop.setup({
+          key: paystackPublicKey,
+          email: state.profile.email,
+          amount: initialized.pricing.amountSubunits,
+          currency: 'KES',
+          ref: initialized.reference,
+          onSuccess: async (transaction) => {
+            try {
+              const paymentReference = transaction.reference
+                || transaction.trxref
+                || initialized.reference;
+              const verified = await apiRequest(`/api/paystack/verify/${encodeURIComponent(paymentReference)}`);
+              await refreshAccountData();
+              closeUnlockModal();
+              showToast(
+                'Credits Added',
+                `${Number(verified.creditsAdded || initialized.pricing.credits)} credits were added to your balance.`,
+                'success'
+              );
+            } catch (error) {
+              showToast('Payment Verification Failed', error.message, 'error');
+            }
+          },
+          onCancel: () => {
+            showToast('Payment Cancelled', 'No credits were added.', 'info');
+          }
+        });
+        handler.openIframe();
       } catch (error) {
         showToast('Paystack Error', error.message, 'error');
       }

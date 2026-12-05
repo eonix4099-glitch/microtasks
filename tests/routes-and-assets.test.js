@@ -944,6 +944,15 @@ test('Paystack appears only on the payment execution button', () => {
   assert.match(brandedButtons[0], /id="confirm-credit-deposit-btn"/);
 });
 
+test('Credit checkout uses the Paystack popup InlineJS flow', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  assert.match(indexRoot, /https:\/\/js\.paystack\.co\/v1\/inline\.js/);
+  assert.match(indexRoot, /PaystackPop\.setup/);
+  assert.match(indexRoot, /handler\.openIframe/);
+  assert.doesNotMatch(indexRoot, /window\.location\.assign\(authorizationUrl\.href\)/);
+});
+
 test('Express server serves /, /admin, /admin.html, /invite/:code, /vendor/supabase.js, and health/config APIs', async () => {
   const child = spawn(process.execPath, ['server.js'], {
     cwd: rootDir,
@@ -953,6 +962,7 @@ test('Express server serves /, /admin, /admin.html, /invite/:code, /vendor/supab
       SUPABASE_URL: process.env.SUPABASE_URL || 'https://example.supabase.co',
       SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || 'anon-test-key',
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || 'service-role-test-key',
+      PAYSTACK_PUBLIC_KEY: process.env.PAYSTACK_PUBLIC_KEY || 'pk_test_00000000000000000000000000000000',
       PAYSTACK_SECRET_KEY: process.env.PAYSTACK_SECRET_KEY || 'sk_test_00000000000000000000000000000000'
     },
     stdio: ['ignore', 'pipe', 'pipe']

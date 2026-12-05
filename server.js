@@ -29,12 +29,14 @@ const PORT = Number(process.env.PORT || 4000);
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const PAYSTACK_PUBLIC_KEY = process.env.PAYSTACK_PUBLIC_KEY;
 const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY;
 
 for (const [name, value] of Object.entries({
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
-  SUPABASE_SERVICE_ROLE_KEY
+  SUPABASE_SERVICE_ROLE_KEY,
+  PAYSTACK_PUBLIC_KEY
 })) {
   if (!value) {
     throw new Error(`Missing required environment variable: ${name}`);
@@ -42,6 +44,9 @@ for (const [name, value] of Object.entries({
 }
 
 if (!PAYSTACK_SECRET_KEY) throw new Error('Missing required environment variable: PAYSTACK_SECRET_KEY');
+if (!/^pk_(?:test|live)_/.test(PAYSTACK_PUBLIC_KEY)) {
+  throw new Error('PAYSTACK_PUBLIC_KEY must be a Paystack test or live public key.');
+}
 if (!/^sk_(?:test|live)_/.test(PAYSTACK_SECRET_KEY)) {
   throw new Error('PAYSTACK_SECRET_KEY must be a Paystack test or live secret key.');
 }
@@ -77,7 +82,7 @@ app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
-        scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.tailwindcss.com', 'https://cdn.jsdelivr.net'],
+        scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.tailwindcss.com', 'https://cdn.jsdelivr.net', 'https://js.paystack.co'],
         scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://paystack.com', 'https://cdn.jsdelivr.net'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
@@ -229,6 +234,7 @@ app.get('/api/config', (_req, res) => {
   res.json({
     supabaseUrl: normalizedSupabaseUrl,
     supabaseAnonKey: SUPABASE_ANON_KEY,
+    paystackPublicKey: PAYSTACK_PUBLIC_KEY,
     paystackMode: PAYSTACK_MODE
   });
 });
@@ -540,6 +546,7 @@ app.post(
       ok: true,
       reference,
       pricing,
+      accessCode: checkout.access_code,
       authorizationUrl: authorizationUrl.href
     });
   })

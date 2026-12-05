@@ -22,6 +22,7 @@ KaziPulse is a microtask platform built with Node.js, Express, and Supabase. It 
    SUPABASE_URL=https://your-project.supabase.co
    SUPABASE_ANON_KEY=your-supabase-anon-key
    SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+   PAYSTACK_PUBLIC_KEY=pk_test_your-paystack-public-key
    PAYSTACK_SECRET_KEY=your-paystack-secret-key
    ```
 
@@ -46,7 +47,7 @@ KaziPulse is a microtask platform built with Node.js, Express, and Supabase. It 
 | `npm run dev` | Start a local Cloudflare Worker with Wrangler |
 | `npm run deploy` | Deploy the Cloudflare Worker |
 
-Wrangler is configured in `wrangler.jsonc` to serve `src/index.js` and the generated `public/` assets. Local `.env` values are not uploaded to Cloudflare. Before deploying, configure `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `PAYSTACK_SECRET_KEY` as Worker variables or secrets. Store the service-role and Paystack keys as secrets; never commit their values.
+Wrangler is configured in `wrangler.jsonc` to serve `src/index.js` and the generated `public/` assets. Local `.env` values are not uploaded to Cloudflare. Before deploying, configure `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_PUBLIC_KEY`, and `PAYSTACK_SECRET_KEY` as Worker variables or secrets. Store the service-role and Paystack secret keys as secrets; the public key is browser-safe.
 
 Create or update the secret values interactively with:
 
@@ -54,6 +55,7 @@ Create or update the secret values interactively with:
 npx wrangler secret put SUPABASE_URL
 npx wrangler secret put SUPABASE_ANON_KEY
 npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+npx wrangler secret put PAYSTACK_PUBLIC_KEY
 npx wrangler secret put PAYSTACK_SECRET_KEY
 ```
 
