@@ -270,6 +270,7 @@
 
     let adminSupabase = null;
     let adminSupabaseInitializationError = '';
+    let adminAuthRevision = 0;
 
     async function readJsonResponse(response) {
       const contentType = response.headers.get('content-type') || '';
@@ -284,7 +285,12 @@
     }
 
     async function getHeaders() {
-      const { data: { session } } = await adminSupabase.auth.getSession();
+      if (!adminSupabase || !adminSupabase.auth) {
+        throw new Error(adminSupabaseInitializationError || 'Supabase authentication is not initialized.');
+      }
+      const { data, error } = await adminSupabase.auth.getSession();
+      if (error) throw error;
+      const session = data?.session;
       if (!session) throw new Error('Sign in to continue.');
       return {
         'Content-Type': 'application/json',
@@ -315,7 +321,8 @@
       setTimeout(() => el.remove(), 4000);
     }
 
-    async function connectAndLoadAdminData() {
+    async function connectAndLoadAdminData(revision = adminAuthRevision) {
+      if (revision !== adminAuthRevision) return false;
       try {
         const headers = await getHeaders();
         const [usersRes, payoutsRes, logsRes] = await Promise.all([
@@ -327,6 +334,7 @@
         const payoutsData = await readJsonResponse(payoutsRes);
         const logsData = await readJsonResponse(logsRes);
 
+        if (revision !== adminAuthRevision) return false;
         if (!usersRes.ok || !payoutsRes.ok || !logsRes.ok || !usersData.ok) {
           throw new Error(usersData.error || payoutsData.error || logsData.error || 'Administrator access was denied.');
         }
@@ -346,6 +354,7 @@
         document.body.classList.remove('auth-pending');
         return true;
       } catch (err) {
+        if (revision !== adminAuthRevision) return false;
         adminState.liveMode = false;
         adminState.users = [];
         adminState.processingPayouts = [];
@@ -365,7 +374,7 @@
       event.preventDefault();
       const email = document.getElementById('admin-auth-email').value.trim().toLowerCase();
       const password = document.getElementById('admin-auth-password').value;
-      if (!adminSupabase) {
+      if (!adminSupabase || !adminSupabase.auth) {
         document.getElementById('admin-auth-message').textContent =
           adminSupabaseInitializationError || 'Authentication is still initializing. Please try again shortly.';
         return;
@@ -373,21 +382,23 @@
       try {
         const { error } = await adminSupabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        await connectAndLoadAdminData();
       } catch (error) {
         document.getElementById('admin-auth-message').textContent = error.message || 'Administrator sign in failed.';
       }
     }
 
     async function signOutAdmin() {
-      if (adminSupabase) {
-        const { data: { session } } = await adminSupabase.auth.getSession();
+      if (adminSupabase && adminSupabase.auth) {
+        const { data, error } = await adminSupabase.auth.getSession();
+        if (error) throw error;
+        const session = data?.session;
         if (session) await adminSupabase.auth.signOut();
       }
       resetAdminView();
     }
 
     function resetAdminView() {
+      adminAuthRevision += 1;
       adminState.liveMode = false;
       adminState.users = [];
       adminState.processingPayouts = [];
@@ -400,25 +411,27 @@
 
     async function initializeAdminAuth() {
       try {
+        if (!window.supabase || !window.supabase.createClient) {
+          throw new Error('Supabase browser client failed to load.');
+        }
         const response = await fetch('/api/config');
         const config = await readJsonResponse(response);
         if (!response.ok || !config.supabaseUrl || !config.supabaseAnonKey) {
           throw new Error(config.error || 'Supabase configuration is unavailable.');
         }
-        adminSupabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
-        adminSupabaseInitializationError = '';
-        const { data: { session } } = await adminSupabase.auth.getSession();
-        if (session) {
-          document.getElementById('admin-session-email').textContent = session.user.email || '';
-          await connectAndLoadAdminData();
-        } else {
-          renderAll();
+        const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+        if (!client || !client.auth) {
+          throw new Error('Supabase authentication client failed to initialize.');
         }
+        adminSupabase = client;
+        adminSupabaseInitializationError = '';
         adminSupabase.auth.onAuthStateChange((_event, nextSession) => {
+          const revision = ++adminAuthRevision;
           window.setTimeout(() => {
+            if (revision !== adminAuthRevision) return;
             if (nextSession) {
               document.getElementById('admin-session-email').textContent = nextSession.user.email || '';
-              if (!adminState.liveMode) connectAndLoadAdminData();
+              if (!adminState.liveMode) connectAndLoadAdminData(revision);
             } else {
               document.getElementById('admin-session-email').textContent = 'Not signed in';
               resetAdminView();
@@ -426,6 +439,7 @@
           }, 0);
         });
       } catch (error) {
+        adminSupabase = null;
         adminSupabaseInitializationError = error.message || 'Unable to initialize Supabase.';
         document.getElementById('admin-auth-message').textContent = adminSupabaseInitializationError;
       }

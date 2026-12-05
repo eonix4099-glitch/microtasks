@@ -83,6 +83,154 @@ test('login forms report unavailable authentication clients instead of throwing'
   }
 });
 
+test('main auth initialization restores sessions through the auth-state listener', async () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    async function initializeSupabaseAuth() {');
+  const end = indexRoot.indexOf('\n    function formatKES(', start);
+  assert.ok(start >= 0 && end > start, 'initializeSupabaseAuth function must exist');
+
+  let authStateListener;
+  let getSessionCalls = 0;
+  const scheduledCallbacks = [];
+  const activations = [];
+  const client = {
+    auth: {
+      getSession() {
+        getSessionCalls += 1;
+        throw new Error('Initialization should use the auth-state listener.');
+      },
+      onAuthStateChange(listener) {
+        authStateListener = listener;
+      }
+    }
+  };
+  const context = {
+    supabaseClient: null,
+    supabaseInitializationError: '',
+    authStateRevision: 0,
+    passwordRecoveryInProgress: false,
+    paystackMode: 'test',
+    getPendingReferralCode() {},
+    readJsonResponse: async () => ({
+      supabaseUrl: 'https://example.supabase.co',
+      supabaseAnonKey: 'test-anon-key',
+      paystackMode: 'test'
+    }),
+    fetch: async () => ({ ok: true }),
+    activateAuthenticatedSession: (...args) => activations.push(args),
+    setAuthMessage() {},
+    window: {
+      supabase: { createClient: () => client },
+      setTimeout: (callback) => scheduledCallbacks.push(callback)
+    }
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.initialize = initializeSupabaseAuth;`,
+    context
+  );
+
+  await context.initialize();
+  assert.equal(getSessionCalls, 0);
+  assert.equal(typeof authStateListener, 'function');
+
+  const session = { user: { id: 'user-1' } };
+  authStateListener('INITIAL_SESSION', session);
+  assert.equal(context.authStateRevision, 1);
+  scheduledCallbacks.shift()();
+  assert.equal(activations.length, 1);
+  assert.equal(activations[0][0], session);
+  assert.equal(activations[0][1], 1);
+});
+
+test('main auth ignores account data loaded for an outdated session', async () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    async function activateAuthenticatedSession(');
+  const end = indexRoot.indexOf('\n    async function refreshAccountData()', start);
+  assert.ok(start >= 0 && end > start, 'activateAuthenticatedSession function must exist');
+
+  const pendingRequests = {};
+  const requestArguments = [];
+  const context = {
+    authStateRevision: 1,
+    activeAuthUserId: null,
+    apiRequest: (url, options, session) => {
+      requestArguments.push([url, session]);
+      return new Promise((resolve) => {
+        pendingRequests[url] = resolve;
+      });
+    }
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.activate = activateAuthenticatedSession;`,
+    context
+  );
+
+  const session = { user: { id: 'old-user' } };
+  const activation = context.activate(session, 1);
+  assert.deepEqual(requestArguments.map(([url]) => url), ['/api/me', '/api/tasks']);
+  assert.ok(requestArguments.every(([, boundSession]) => boundSession === session));
+
+  context.authStateRevision = 2;
+  pendingRequests['/api/me']({});
+  pendingRequests['/api/tasks']({});
+  await activation;
+  assert.equal(context.activeAuthUserId, null);
+});
+
+test('admin auth restores and loads sessions through the auth-state listener', async () => {
+  const adminRoot = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8');
+  const start = adminRoot.indexOf('    async function initializeAdminAuth() {');
+  const end = adminRoot.indexOf('\n    function renderUsersTable()', start);
+  assert.ok(start >= 0 && end > start, 'initializeAdminAuth function must exist');
+
+  let authStateListener;
+  let getSessionCalls = 0;
+  const scheduledCallbacks = [];
+  const loads = [];
+  const client = {
+    auth: {
+      getSession() {
+        getSessionCalls += 1;
+        throw new Error('Initialization should use the auth-state listener.');
+      },
+      onAuthStateChange(listener) {
+        authStateListener = listener;
+      }
+    }
+  };
+  const context = {
+    adminSupabase: null,
+    adminSupabaseInitializationError: '',
+    adminAuthRevision: 0,
+    adminState: { liveMode: false },
+    window: {
+      supabase: { createClient: () => client },
+      setTimeout: (callback) => scheduledCallbacks.push(callback)
+    },
+    fetch: async () => ({ ok: true }),
+    readJsonResponse: async () => ({
+      supabaseUrl: 'https://example.supabase.co',
+      supabaseAnonKey: 'test-anon-key'
+    }),
+    connectAndLoadAdminData: (revision) => loads.push(revision),
+    document: {
+      getElementById: () => ({ textContent: '' })
+    }
+  };
+  vm.runInNewContext(
+    `${adminRoot.slice(start, end)}\nthis.initialize = initializeAdminAuth;`,
+    context
+  );
+
+  await context.initialize();
+  assert.equal(getSessionCalls, 0);
+  assert.equal(typeof authStateListener, 'function');
+
+  authStateListener('INITIAL_SESSION', { user: { id: 'admin-1', email: 'admin@example.com' } });
+  scheduledCallbacks.shift()();
+  assert.deepEqual(loads, [1]);
+});
+
 test('unlocked Work tasks lead the queue with the active task first', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    function getFilteredTasks() {');

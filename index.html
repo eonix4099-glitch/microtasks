@@ -1115,7 +1115,7 @@
     let paystackMode = 'test';
     let authMode = 'signin';
     let activeAuthUserId = null;
-    let sessionActivationInProgress = false;
+    let authStateRevision = 0;
     let passwordRecoveryInProgress = false;
     const REFERRAL_STORAGE_KEY = 'kazipulse_referral_code';
 
@@ -1184,9 +1184,15 @@
       }
     }
 
-    async function apiRequest(url, options = {}) {
-      if (!supabaseClient) throw new Error('Supabase authentication is not initialized.');
-      const { data: { session } } = await supabaseClient.auth.getSession();
+    async function apiRequest(url, options = {}, session = null) {
+      if (!supabaseClient || !supabaseClient.auth) {
+        throw new Error(supabaseInitializationError || 'Supabase authentication is not initialized.');
+      }
+      if (!session) {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        session = data?.session;
+      }
       if (!session) throw new Error('Please sign in again to continue.');
       const headers = new Headers(options.headers || {});
       headers.set('Authorization', `Bearer ${session.access_token}`);
@@ -1273,7 +1279,7 @@
       setAuthMessage('');
       const email = document.getElementById('auth-email').value.trim().toLowerCase();
       const password = document.getElementById('auth-password').value;
-      if (!supabaseClient) {
+      if (!supabaseClient || !supabaseClient.auth) {
         setAuthMessage(supabaseInitializationError || 'Authentication is still initializing. Please try again shortly.');
         return;
       }
@@ -1342,11 +1348,14 @@
       document.getElementById('auth-gate').classList.remove('flex');
     }
 
-    async function activateAuthenticatedSession(session) {
-      if (!session || sessionActivationInProgress || activeAuthUserId === session.user.id) return;
-      sessionActivationInProgress = true;
+    async function activateAuthenticatedSession(session, revision) {
+      if (!session || revision !== authStateRevision || activeAuthUserId === session.user.id) return;
       try {
-        const [me, taskData] = await Promise.all([apiRequest('/api/me'), apiRequest('/api/tasks')]);
+        const [me, taskData] = await Promise.all([
+          apiRequest('/api/me', {}, session),
+          apiRequest('/api/tasks', {}, session)
+        ]);
+        if (revision !== authStateRevision) return;
         const user = me.user;
         state.profile = {
           name: user.full_name,
@@ -1421,13 +1430,19 @@
           window.history.replaceState({}, '', '/');
         }
       } catch (error) {
+        if (revision !== authStateRevision) return;
         setAuthMessage(error.message || 'Unable to load your KaziPulse account.');
         document.body.classList.add('auth-pending');
         document.getElementById('auth-gate').classList.remove('hidden');
         document.getElementById('auth-gate').classList.add('flex');
-        if (/session|token|sign in/i.test(error.message || '')) await supabaseClient.auth.signOut();
-      } finally {
-        sessionActivationInProgress = false;
+        if (/session|token|sign in/i.test(error.message || '') && supabaseClient) {
+          try {
+            const { error: signOutError } = await supabaseClient.auth.signOut();
+            if (signOutError) setAuthMessage(signOutError.message || 'Unable to clear the expired session.');
+          } catch (signOutError) {
+            setAuthMessage(signOutError.message || 'Unable to clear the expired session.');
+          }
+        }
       }
     }
 
@@ -1458,15 +1473,20 @@
           throw new Error(config.error || 'Supabase configuration is unavailable.');
         }
         paystackMode = config.paystackMode === 'live' ? 'live' : 'test';
-        supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+        const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+        if (!client || !client.auth) {
+          throw new Error('Supabase authentication client failed to initialize.');
+        }
+        supabaseClient = client;
         supabaseInitializationError = '';
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) await activateAuthenticatedSession(session);
         supabaseClient.auth.onAuthStateChange((event, nextSession) => {
           const isRecoveryEvent = passwordRecoveryInProgress || event === 'PASSWORD_RECOVERY' || event === 'USER_UPDATED';
+          const revision = ++authStateRevision;
           window.setTimeout(() => {
-            if (nextSession && !isRecoveryEvent) activateAuthenticatedSession(nextSession);
-            else if (!nextSession && activeAuthUserId) {
+            if (revision !== authStateRevision) return;
+            if (nextSession && !isRecoveryEvent) {
+              activateAuthenticatedSession(nextSession, revision);
+            } else if (!nextSession && activeAuthUserId) {
               activeAuthUserId = null;
               document.body.classList.add('auth-pending');
               document.getElementById('landing-page').classList.remove('hidden');
@@ -1476,6 +1496,7 @@
           }, 0);
         });
       } catch (error) {
+        supabaseClient = null;
         supabaseInitializationError = error.message || 'Unable to initialize Supabase.';
         setAuthMessage(supabaseInitializationError);
       }
