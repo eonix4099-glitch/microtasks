@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KaziPulse — Kenyan Microtask &amp; QA Workspace</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://js.paystack.co/v1/inline.js" defer></script>
+  <script src="https://js.paystack.co/v2/inline.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -2506,16 +2506,15 @@
         if (!paystackPublicKey || !/^pk_(?:test|live)_/.test(paystackPublicKey)) {
           throw new Error('Paystack public key is not configured.');
         }
-        if (!window.PaystackPop || typeof window.PaystackPop.setup !== 'function') {
+        if (!initialized.accessCode) {
+          throw new Error('Paystack did not return a checkout access code.');
+        }
+        if (typeof window.PaystackPop !== 'function') {
           throw new Error('Paystack checkout could not be loaded.');
         }
 
-        const handler = window.PaystackPop.setup({
-          key: paystackPublicKey,
-          email: state.profile.email,
-          amount: initialized.pricing.amountSubunits,
-          currency: 'KES',
-          ref: initialized.reference,
+        const popup = new window.PaystackPop();
+        popup.resumeTransaction(initialized.accessCode, {
           onSuccess: async (transaction) => {
             try {
               const paymentReference = transaction.reference
@@ -2535,9 +2534,11 @@
           },
           onCancel: () => {
             showToast('Payment Cancelled', 'No credits were added.', 'info');
+          },
+          onError: (error) => {
+            showToast('Paystack Error', error.message || 'Checkout could not be loaded.', 'error');
           }
         });
-        handler.openIframe();
       } catch (error) {
         showToast('Paystack Error', error.message, 'error');
       }

@@ -532,6 +532,7 @@ app.post(
       !paystackResult.status ||
       !checkout ||
       checkout.reference !== reference ||
+      !checkout.access_code ||
       !authorizationUrl ||
       authorizationUrl.protocol !== 'https:' ||
       authorizationUrl.hostname !== 'checkout.paystack.com'

@@ -958,10 +958,12 @@ test('Credit checkout uses the Paystack popup InlineJS flow', () => {
   const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
   const workerSource = fs.readFileSync(path.join(rootDir, 'src', 'index.js'), 'utf8');
 
-  assert.match(indexRoot, /<script src="https:\/\/js\.paystack\.co\/v1\/inline\.js" defer><\/script>/);
-  assert.match(indexRoot, /PaystackPop\.setup/);
-  assert.match(indexRoot, /handler\.openIframe/);
+  assert.match(indexRoot, /<script src="https:\/\/js\.paystack\.co\/v2\/inline\.js" defer><\/script>/);
+  assert.match(indexRoot, /new window\.PaystackPop\(\)/);
+  assert.match(indexRoot, /popup\.resumeTransaction\(initialized\.accessCode/);
   assert.doesNotMatch(indexRoot, /window\.location\.assign\(authorizationUrl\.href\)/);
+  assert.match(serverSource, /channels:\s*\['card',\s*'mobile_money'\]/);
+  assert.match(serverSource, /!checkout\.access_code/);
   assert.match(serverSource, /frameSrc:\s*\["'self'",\s*'https:\/\/checkout\.paystack\.com'\]/);
   assert.match(workerSource, /frame-src 'self' https:\/\/checkout\.paystack\.com/);
 });
