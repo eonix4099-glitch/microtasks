@@ -42,7 +42,7 @@ begin
   insert into public.profiles (id, email, full_name, mpesa_phone, county, domain, referral_code, referred_by)
   values (
     new.id,
-    coalesce(new.email, ''),
+    coalesce(nullif(new.email, ''), 'phone-' || new.id::text || '@phone.invalid'),
     coalesce(nullif(metadata->>'full_name', ''), 'New KaziPulse User'),
     coalesce(metadata->>'mpesa_phone', ''),
     coalesce(nullif(metadata->>'county', ''), 'Nairobi County'),
@@ -101,8 +101,18 @@ begin
      or p_payload->>'status' is distinct from 'success'
      or p_payload->>'currency' is distinct from 'KES'
      or paid_amount is null
-     or paid_amount < tx.amount_subunits then
+     or paid_amount <= 0
+     or paid_amount <> tx.amount_subunits then
     raise exception using message = 'PAYMENT_DETAILS_MISMATCH';
+  end if;
+
+  select * into profile_row
+  from public.profiles
+  where id = tx.user_id
+  for update;
+  if not found then raise exception using message = 'USER_NOT_FOUND'; end if;
+  if profile_row.credit_balance::bigint + tx.credits_purchased::bigint > 2147483647 then
+    raise exception using message = 'INVALID_BALANCE_ADJUSTMENT';
   end if;
 
   update public.paystack_transactions

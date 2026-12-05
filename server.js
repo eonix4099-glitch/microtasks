@@ -362,7 +362,8 @@ app.get(
       .from('task_catalog')
       .select('code,title,domain,payout_kes,est_minutes,prompt,writing_guidance,options,rules')
       .eq('is_active', true)
-      .order('created_at', { ascending: true });
+      .order('created_at', { ascending: true })
+      .order('code', { ascending: true });
     throwIfError(error, 'task catalog lookup');
     res.json({ ok: true, tasks: data || [] });
   })

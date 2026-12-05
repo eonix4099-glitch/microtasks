@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const { spawn } = require('node:child_process');
 
 const rootDir = path.resolve(__dirname, '..');
@@ -17,6 +18,101 @@ test('worker public assets stay synchronized with root HTML and vendor bundle', 
   assert.equal(adminPublic, adminRoot);
   assert.ok(fs.existsSync(vendorPublic), 'public/vendor/supabase.js must exist');
   assert.ok(!indexRoot.includes('microtasks.kazipulse.workers.dev'), 'index.html must not hardcode workers.dev host');
+});
+
+test('task board offers 10, 20, and 30 tasks per page with next navigation', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  for (const pageSize of [10, 20, 30]) {
+    assert.match(indexRoot, new RegExp(`<option value="${pageSize}"`));
+  }
+  assert.match(indexRoot, /id="page-next-btn" onclick="changeTaskPage\(1\)"/);
+  assert.doesNotMatch(indexRoot, /featured-all-count|View All <span/);
+  assert.match(indexRoot, /function handleTaskPageSize\(val\)[\s\S]*?state\.currentPage = 1;[\s\S]*?renderTasksBoard\(\);/);
+});
+
+test('unlocked Work tasks lead the queue with the active task first', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    function getFilteredTasks() {');
+  const end = indexRoot.indexOf('\n    function renderTasksBoard()', start);
+  assert.ok(start >= 0 && end > start, 'getFilteredTasks function must exist');
+
+  const context = {
+    state: {
+      tasks: [
+        { code: 'locked', title: 'Locked', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
+        { code: 'other-work', title: 'Other work', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
+        { code: 'active-work', title: 'Active work', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
+        { code: 'completed', title: 'Completed', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Completed' }
+      ],
+      selectedDomain: 'All',
+      searchQuery: '',
+      sortBy: 'default',
+      activeTaskCode: 'active-work',
+      unlockedTaskCodes: { 'other-work': true, 'active-work': true, completed: true }
+    }
+  };
+  context.isTaskUnlocked = (task) => context.state.unlockedTaskCodes[task.code] === true;
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.getFilteredTasks = getFilteredTasks;`,
+    context
+  );
+
+  const codes = Array.from(context.getFilteredTasks(), ({ task }) => task.code);
+  assert.deepEqual(codes, ['active-work', 'other-work', 'locked', 'completed']);
+});
+
+test('only the next three affordable tasks receive bonus-unlock highlighting', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    function getBonusUnlockCodes(');
+  const end = indexRoot.indexOf('\n    function renderTasksBoard()', start);
+  assert.ok(start >= 0 && end > start, 'bonus unlock selection functions must exist');
+
+  const context = {
+    CREDITS_PER_TASK_UNLOCK: 2,
+    state: {
+      tasks: [
+        { code: 'starter', title: 'Starter', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
+        { code: 'bonus-1', title: 'Bonus 1', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
+        { code: 'bonus-2', title: 'Bonus 2', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
+        { code: 'bonus-3', title: 'Bonus 3', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
+        { code: 'later', title: 'Later', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' }
+      ],
+      selectedDomain: 'All',
+      searchQuery: '',
+      sortBy: 'default',
+      activeTaskCode: 'starter',
+      creditBalance: 6,
+      unlockedTaskCodes: { starter: true }
+    }
+  };
+  context.isTaskUnlocked = (task) => context.state.unlockedTaskCodes[task.code] === true;
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.getBonusUnlockCodes = getBonusUnlockCodes;`,
+    context
+  );
+
+  assert.deepEqual(Array.from(context.getBonusUnlockCodes()), ['bonus-1', 'bonus-2', 'bonus-3']);
+  context.state.creditBalance = 4;
+  assert.deepEqual(Array.from(context.getBonusUnlockCodes()), ['bonus-1', 'bonus-2']);
+});
+
+test('Kenyan towns ticker lists at least 20 towns and supports reduced motion', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const towns = Array.from(indexRoot.matchAll(/data-town="([^"]+)"/g), (match) => match[1]);
+
+  assert.ok(new Set(towns).size >= 20);
+  assert.match(indexRoot, /@keyframes townTickerScroll/);
+  assert.match(indexRoot, /@media \(prefers-reduced-motion: reduce\)/);
+});
+
+test('Paystack appears only on the payment execution button', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const buttons = Array.from(indexRoot.matchAll(/<button\b[\s\S]*?<\/button>/gi), (match) => match[0]);
+  const brandedButtons = buttons.filter((button) => /paystack/i.test(button));
+
+  assert.equal(brandedButtons.length, 1);
+  assert.match(brandedButtons[0], /id="confirm-credit-deposit-btn"/);
 });
 
 test('Express server serves /, /admin, /admin.html, /invite/:code, /vendor/supabase.js, and health/config APIs', async () => {

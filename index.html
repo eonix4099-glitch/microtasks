@@ -115,6 +115,50 @@
       background: linear-gradient(90deg, #d97706 0%, #f59e0b 35%, #10b981 70%, #059669 100%);
     }
 
+    .town-ticker {
+      overflow: hidden;
+      background: linear-gradient(90deg, #0f172a, #1e293b);
+      color: #ecfdf5;
+    }
+
+    .town-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: townTickerScroll 50s linear infinite;
+    }
+
+    .town-ticker-group {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 1.75rem;
+      padding: 0.8rem 1.75rem 0.8rem 0;
+      white-space: nowrap;
+    }
+
+    @keyframes townTickerScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .town-ticker-track {
+        width: 100%;
+        animation: none;
+      }
+
+      .town-ticker-group {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        min-width: 0;
+        white-space: normal;
+      }
+
+      .town-ticker-group--duplicate {
+        display: none;
+      }
+    }
+
     @keyframes pulseBalance {
       0% { transform: scale(1); }
       50% { transform: scale(1.06); }
@@ -318,7 +362,7 @@
       <!-- Credits Balance Pill + KES Wallet Pill -->
       <div class="flex items-center gap-2">
         <!-- Task Credits Pill -->
-        <button onclick="openUnlockModal(false)" title="Buy Task Credits via Paystack (1 Credit = $0.04 | 2 Credits per task unlock)"
+        <button onclick="openUnlockModal(false)" title="Buy Task Credits (1 Credit = $0.04 | 2 Credits per task unlock)"
                 class="flex items-center gap-1.5 px-3 py-2 rounded-xl titanium-card hover:gold-border transition-all cursor-pointer">
           <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">CREDITS</span>
           <span id="header-credits-balance" class="font-mono text-xs sm:text-sm font-extrabold emerald-text">0</span>
@@ -349,7 +393,7 @@
             </div>
             <button onclick="closeBalanceMenu(); openUnlockModal(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-950 bg-amber-50/90 hover:bg-amber-100 transition-colors text-left">
               <span class="w-6 h-6 rounded-lg gold-foil flex items-center justify-center font-mono text-[11px] font-extrabold">+C</span>
-              <span>Buy Credits via Paystack</span>
+              <span>Buy Credits</span>
             </button>
             <button onclick="closeBalanceMenu(); openPayoutModal();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-900 bg-emerald-50/90 hover:bg-emerald-100 transition-colors text-left">
               <span class="w-6 h-6 rounded-lg emerald-foil flex items-center justify-center font-mono text-[11px] font-extrabold">M</span>
@@ -365,7 +409,7 @@
             </button>
             <button onclick="closeBalanceMenu(); switchView('profile');" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors text-left">
               <span class="w-6 h-6 rounded-lg chrome-badge flex items-center justify-center font-mono text-[10px] font-extrabold">+254</span>
-              <span>M-Pesa &amp; Paystack Settings</span>
+              <span>M-Pesa &amp; Payment Settings</span>
             </button>
           </div>
         </div>
@@ -410,7 +454,7 @@
               Browse Task Board →
             </button>
             <button onclick="openUnlockModal(false)" class="px-5 py-3 rounded-xl emerald-foil font-extrabold text-sm">
-              + Buy Credits via Paystack
+              + Buy Credits
             </button>
             <button onclick="switchView('referrals')" class="px-5 py-3 rounded-xl steel-well hover:border-amber-500 font-bold text-sm text-slate-800">
               🔥 Refer Friends ($50)
@@ -448,7 +492,7 @@
         <div class="space-y-1.5">
           <span class="font-mono text-xs font-extrabold emerald-text">STEP 01 • 6 BONUS CREDITS</span>
           <h4 class="font-display font-bold text-slate-900">Unlock Tasks (2 Credits Each)</h4>
-          <p class="text-xs text-slate-600">New accounts start with 6 bonus credits ($0.24). Each task unlock deducts 2 credits; replenish anytime via Paystack (min. 50 credits at $0.04/credit).</p>
+          <p class="text-xs text-slate-600">New accounts start with 6 bonus credits ($0.24). Each task unlock deducts 2 credits; replenish anytime through secure checkout (min. 50 credits at $0.04/credit).</p>
         </div>
         <div class="space-y-1.5">
           <span class="font-mono text-xs font-extrabold gold-text">STEP 02 • QA &amp; 70-WORD ANALYSIS</span>
@@ -517,9 +561,6 @@
             <h3 class="font-display text-base font-bold text-slate-900">Starter &amp; Priority Microtasks</h3>
             <p class="text-xs text-slate-500">Unlock any task for <strong>2 credits</strong> (1 credit = $0.04 / KES 5.20). You start with <strong>6 bonus credits</strong>.</p>
           </div>
-          <button onclick="switchView('tasks')" class="px-3 py-1.5 rounded-lg chrome-badge text-xs font-bold hover:border-amber-500 shrink-0">
-            View All <span id="featured-all-count">0</span> →
-          </button>
         </div>
         <div id="featured-tasks-list" class="space-y-1.5"></div>
       </div>
@@ -533,14 +574,14 @@
     </section>
 
     <!-- ======================================================= -->
-    <!-- VIEW 2: COMPACT VERTICAL TASK BOARD (20 PER PAGE)       -->
+    <!-- VIEW 2: COMPACT VERTICAL TASK BOARD                      -->
     <!-- ======================================================= -->
     <section id="view-tasks" class="hidden space-y-4">
       <div class="titanium-card gold-border rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <span class="font-mono text-[11px] font-extrabold emerald-text">CREDIT UNLOCK QUEUE • 2 CREDITS PER TASK ($0.08)</span>
           <h2 class="font-display text-xl font-bold text-slate-900">Active Microtasks &amp; Research Studies</h2>
-          <p class="text-xs text-slate-500">Each task unlocks for <strong>2 credits</strong> ($0.04/credit • $1 = KES 130). Buy credits via Paystack (min. 50 credits).</p>
+          <p class="text-xs text-slate-500">Each task unlocks for <strong>2 credits</strong> ($0.04/credit • $1 = KES 130). Top up through secure checkout (min. 50 credits).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="task-search-input" type="text" oninput="handleTaskSearch(this.value)"
@@ -563,7 +604,7 @@
             Balance: 6 Credits (3 unlocks left)
           </span>
           <button id="banner-unlock-btn" onclick="openUnlockModal(false)" class="px-3 py-1.5 rounded-xl gold-foil font-extrabold text-xs">
-            + Buy Credits (Paystack)
+            + Buy Credits
           </button>
         </div>
       </div>
@@ -573,7 +614,17 @@
 
       <!-- Pagination Controls -->
       <div class="titanium-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-        <span id="pagination-range-label" class="font-semibold text-slate-600">Loading task catalog…</span>
+        <div class="flex items-center gap-2">
+          <label for="task-page-size" class="font-semibold text-slate-600">Show</label>
+          <select id="task-page-size" onchange="handleTaskPageSize(this.value)"
+                  class="steel-well px-2 py-1.5 rounded-lg text-xs font-bold text-slate-800 focus:outline-none">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="30">30</option>
+          </select>
+          <span class="text-slate-600">per page</span>
+          <span id="pagination-range-label" class="font-semibold text-slate-600">Loading task catalog…</span>
+        </div>
         <div class="w-full sm:w-auto flex items-center justify-center gap-1 flex-nowrap">
           <button id="page-prev-btn" onclick="changeTaskPage(-1)" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg chrome-badge font-bold disabled:opacity-40">Prev</button>
           <div id="page-numbers-container" class="flex items-center justify-center gap-1 flex-nowrap"></div>
@@ -680,7 +731,7 @@
             </div>
 
             <button type="button" onclick="submitQATask()" class="w-full py-3 rounded-xl emerald-foil font-extrabold text-xs sm:text-sm">
-              Verify &amp; Credit KES Wallet →
+              Verify &amp; Submit
             </button>
           </div>
         </div>
@@ -688,16 +739,16 @@
     </section>
 
     <!-- ======================================================= -->
-    <!-- VIEW 4: M-PESA PAYOUT, PAYSTACK & FREELANCER PROFILE    -->
+    <!-- VIEW 4: M-PESA PAYOUT & FREELANCER PROFILE              -->
     <!-- ======================================================= -->
     <section id="view-profile" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Profile & Paystack Gateway Form -->
+        <!-- Profile & Payment Gateway Form -->
         <div class="lg:col-span-7 titanium-card rounded-2xl p-6 space-y-4">
           <div>
-            <span class="font-mono text-[11px] font-extrabold emerald-text">SAFARICOM DARAJA B2C &amp; PAYSTACK GATEWAY</span>
-            <h2 class="font-display text-xl font-bold text-slate-900">M-Pesa Payout, Paystack &amp; Freelancer Profile</h2>
-            <p class="text-xs text-slate-500">Configure your +254 Kenyan mobile number for Friday M-Pesa payouts and optionally connect your live Paystack Public Key for credit top-ups.</p>
+            <span class="font-mono text-[11px] font-extrabold emerald-text">SAFARICOM DARAJA B2C &amp; SECURE CHECKOUT</span>
+            <h2 class="font-display text-xl font-bold text-slate-900">M-Pesa Payout &amp; Freelancer Profile</h2>
+            <p class="text-xs text-slate-500">Configure your +254 Kenyan mobile number for Friday M-Pesa payouts and use your account email for credit top-up receipts.</p>
           </div>
 
           <form onsubmit="saveFreelancerProfile(event)" class="space-y-4">
@@ -709,7 +760,7 @@
               </div>
 
               <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">Account Email (Paystack Receipt)</label>
+                <label class="block text-xs font-bold text-slate-700">Account Email for Payment Receipts</label>
                 <input id="profile-email" type="email" value="" readonly
                        class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-500 focus:outline-none" />
               </div>
@@ -751,13 +802,13 @@
               </div>
 
               <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">Paystack</label>
+                <label class="block text-xs font-bold text-slate-700">Credit Top-Ups</label>
                 <p class="rounded-xl steel-well px-3.5 py-3 text-xs text-slate-600">Payments are initialized and verified by the KaziPulse server.</p>
               </div>
             </div>
 
             <button type="submit" class="px-5 py-2.5 rounded-xl gold-foil font-extrabold text-xs">
-              Save M-Pesa &amp; Paystack Settings
+              Save M-Pesa &amp; Profile Settings
             </button>
           </form>
         </div>
@@ -789,7 +840,7 @@
           <div class="titanium-card rounded-2xl p-4 space-y-2 text-xs text-slate-600">
             <p class="font-bold text-slate-900">Credits &amp; Payment Cycle Rules</p>
             <p id="profile-verification-status" class="leading-relaxed">
-              New accounts start with <strong>6 bonus credits</strong>. Each task unlock deducts <strong>2 credits</strong> (1 credit = $0.04 / KES 5.20 at $1 = KES 130). Buy credit bundles via <strong>Paystack</strong> (50, 100 with 10% off, or 200 with 20% off). Earnings settle on our scheduled <strong>payment cycle (Fridays at 5:00 PM EAT)</strong>.
+              New accounts start with <strong>6 bonus credits</strong>. Each task unlock deducts <strong>2 credits</strong> (1 credit = $0.04 / KES 5.20 at $1 = KES 130). Buy credit bundles through secure checkout (50, 100 with 10% off, or 200 with 20% off). Earnings settle on our scheduled <strong>payment cycle (Fridays at 5:00 PM EAT)</strong>.
             </p>
           </div>
         </div>
@@ -810,7 +861,7 @@
             Share Your KaziPulse Link &amp; Earn Up to <span class="gold-text">$50.00</span> in Referral Bonuses
           </h2>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Invite fellow Kenyan freelancers to join KaziPulse. Earn <strong class="text-slate-900">$5.00 (KES 650)</strong> for every verified friend who tops up credits—scaling up to <strong class="text-emerald-800">$50.00 (KES 6,500)</strong> across 10 active referrals!
+            Invite fellow freelancers to join KaziPulse. Earn <strong class="text-slate-900">$5.00 (KES 650)</strong> for every verified friend who tops up credits—scaling up to <strong class="text-emerald-800">$50.00 (KES 6,500)</strong> across 10 active referrals!
           </p>
         </div>
 
@@ -889,7 +940,7 @@
   </main>
 
   <!-- ======================================================= -->
-  <!-- MODAL 1: PAYSTACK TASK CREDITS REPLENISHING POPUP       -->
+  <!-- MODAL 1: PAYMENT TASK CREDITS REPLENISHING POPUP       -->
   <!-- ======================================================= -->
   <div id="unlock-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="titanium-card gold-border rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
@@ -1856,22 +1907,23 @@
       const openTasks = state.tasks.filter((t) => t.status !== 'Completed');
       const openPoolKES = openTasks.reduce((sum, t) => sum + t.payoutKES, 0);
 
-      const featuredAll = document.getElementById('featured-all-count');
       const kpiPool = document.getElementById('kpi-open-pool');
       const kpiCount = document.getElementById('kpi-open-count');
       const kpiRef = document.getElementById('kpi-referral-earned');
 
-      if (featuredAll) featuredAll.textContent = openTasks.length;
       if (kpiPool) kpiPool.textContent = formatKES(openPoolKES);
       if (kpiCount) kpiCount.textContent = `${openTasks.length} active microtasks`;
       if (kpiRef) kpiRef.textContent = `$${state.referrals.earnedUSD.toFixed(2)} / $50`;
     }
 
     // --- Render Compact Task Row HTML ---
-    function buildCompactTaskRowHTML(task) {
+    function buildCompactTaskRowHTML(task, highlightUnlock = false) {
       const unlocked = isTaskUnlocked(task);
       const isCompleted = task.status === 'Completed';
       const usdBadge = formatUSD(task.payoutKES);
+      const unlockButtonClass = highlightUnlock
+        ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900'
+        : 'bg-slate-300 hover:bg-amber-200 text-slate-800';
 
       const safeCode = escapeHtml(task.code);
       return `
@@ -1911,7 +1963,7 @@
             </div>
             ${
               !unlocked
-                ? `<button type="button" data-task-code="${safeCode}" onclick="event.stopPropagation(); handleTaskAction(this.dataset.taskCode);" class="px-2.5 py-1 rounded-lg bg-slate-300 hover:bg-amber-200 text-slate-800 font-mono text-[10px] font-extrabold">UNLOCK • ${CREDITS_PER_TASK_UNLOCK} CR</button>`
+                ? `<button type="button" data-task-code="${safeCode}" onclick="event.stopPropagation(); handleTaskAction(this.dataset.taskCode);" class="px-2.5 py-1 rounded-lg ${unlockButtonClass} font-mono text-[10px] font-extrabold">UNLOCK • ${CREDITS_PER_TASK_UNLOCK} CR</button>`
                 : isCompleted
                 ? `<span class="px-2.5 py-1 rounded-lg emerald-foil font-mono text-[10px] font-extrabold">DONE</span>`
                 : `<button type="button" data-task-code="${safeCode}" onclick="event.stopPropagation(); handleTaskAction(this.dataset.taskCode);" class="px-3 py-1 rounded-lg gold-foil font-extrabold text-[11px]">Work</button>`
@@ -1925,13 +1977,24 @@
     function renderFeaturedTasks() {
       const container = document.getElementById('featured-tasks-list');
       if (!container) return;
+      const bonusUnlockCodes = getBonusUnlockCodes();
       container.innerHTML = state.tasks
         .slice(0, 6)
-        .map((task) => buildCompactTaskRowHTML(task))
+        .map((task) => buildCompactTaskRowHTML(task, bonusUnlockCodes.has(task.code)))
         .join('');
     }
 
-    // --- Task Board Filtering, Sorting & 15-Per-Page Pagination ---
+    // --- Task Board Filtering, Sorting & Pagination ---
+    function getBonusUnlockCodes(filteredTasks = getFilteredTasks()) {
+      const availableUnlocks = Math.min(3, Math.floor(state.creditBalance / CREDITS_PER_TASK_UNLOCK));
+      return new Set(
+        filteredTasks
+          .filter(({ task }) => !isTaskUnlocked(task) && task.status !== 'Completed')
+          .slice(0, availableUnlocks)
+          .map(({ task }) => task.code)
+      );
+    }
+
     function getFilteredTasks() {
       return state.tasks
         .map((task, globalIndex) => ({ task, globalIndex }))
@@ -1946,6 +2009,14 @@
           return domainMatch && searchMatch;
         })
         .sort((a, b) => {
+          const aIsWork = isTaskUnlocked(a.task) && a.task.status !== 'Completed';
+          const bIsWork = isTaskUnlocked(b.task) && b.task.status !== 'Completed';
+          if (aIsWork !== bIsWork) return aIsWork ? -1 : 1;
+          if (aIsWork && bIsWork) {
+            const aIsActive = a.task.code === state.activeTaskCode;
+            const bIsActive = b.task.code === state.activeTaskCode;
+            if (aIsActive !== bIsActive) return aIsActive ? -1 : 1;
+          }
           if (state.sortBy === 'payout-desc') return b.task.payoutKES - a.task.payoutKES;
           if (state.sortBy === 'time-asc') return a.task.estMinutes - b.task.estMinutes;
           return a.globalIndex - b.globalIndex;
@@ -1972,13 +2043,14 @@
       const totalPages = Math.max(1, Math.ceil(totalItems / state.pageSize));
       if (state.currentPage > totalPages) state.currentPage = totalPages;
 
+      const bonusUnlockCodes = getBonusUnlockCodes(filtered);
       const startIdx = (state.currentPage - 1) * state.pageSize;
       const pageSlice = filtered.slice(startIdx, startIdx + state.pageSize);
 
       const gridEl = document.getElementById('tasks-grid');
       if (gridEl) {
         gridEl.innerHTML = pageSlice.length
-          ? pageSlice.map(({ task }) => buildCompactTaskRowHTML(task)).join('')
+          ? pageSlice.map(({ task }) => buildCompactTaskRowHTML(task, bonusUnlockCodes.has(task.code))).join('')
           : `<div class="titanium-card rounded-2xl p-6 text-center text-xs text-slate-500">No microtasks match your current filter.</div>`;
       }
 
@@ -2029,6 +2101,17 @@
       renderTasksBoard();
     }
 
+    function handleTaskPageSize(val) {
+      const pageSize = Number(val);
+      if (![10, 20, 30].includes(pageSize)) {
+        showToast('Invalid Page Size', 'Choose 10, 20, or 30 tasks per page.', 'error');
+        return;
+      }
+      state.pageSize = pageSize;
+      state.currentPage = 1;
+      renderTasksBoard();
+    }
+
     function goToTaskPage(page) {
       state.currentPage = page;
       renderTasksBoard();
@@ -2059,7 +2142,6 @@
           state.creditBalance = Number(result.creditBalance);
           state.unlockedTaskCodes[task.code] = true;
           syncBalanceUI(true);
-          renderTasksBoard();
           renderFeaturedTasks();
           showToast('Task Unlocked', `Remaining balance: ${state.creditBalance} credits.`, 'success');
         } catch (error) {
@@ -2073,6 +2155,8 @@
       }
 
       state.activeTaskCode = taskCode;
+      state.currentPage = 1;
+      renderTasksBoard();
       state.selectedClassification = task.options[0];
       state.qaWrittenResponse = '';
       state.checkedRules = {};
@@ -2649,5 +2733,64 @@
     captureReferralCode();
     window.addEventListener('DOMContentLoaded', initializeSupabaseAuth);
   </script>
+  <section class="town-ticker" aria-label="Freelancer communities across Kenya">
+    <p class="sr-only">KaziPulse towns: Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Nyeri, Meru, Kakamega, Kisii, Machakos, Malindi, Kitale, Garissa, Embu, Nanyuki, Kericho, Naivasha, Kilifi, Bungoma, Voi, Lodwar, Homa Bay, and Migori.</p>
+    <div class="town-ticker-track" aria-hidden="true">
+      <div class="town-ticker-group">
+        <span class="text-[10px] font-extrabold tracking-[0.18em] text-emerald-300">KAZIPULSE ACROSS KENYA</span>
+        <span data-town="Nairobi">Nairobi</span>
+        <span data-town="Mombasa">Mombasa</span>
+        <span data-town="Kisumu">Kisumu</span>
+        <span data-town="Nakuru">Nakuru</span>
+        <span data-town="Eldoret">Eldoret</span>
+        <span data-town="Thika">Thika</span>
+        <span data-town="Nyeri">Nyeri</span>
+        <span data-town="Meru">Meru</span>
+        <span data-town="Kakamega">Kakamega</span>
+        <span data-town="Kisii">Kisii</span>
+        <span data-town="Machakos">Machakos</span>
+        <span data-town="Malindi">Malindi</span>
+        <span data-town="Kitale">Kitale</span>
+        <span data-town="Garissa">Garissa</span>
+        <span data-town="Embu">Embu</span>
+        <span data-town="Nanyuki">Nanyuki</span>
+        <span data-town="Kericho">Kericho</span>
+        <span data-town="Naivasha">Naivasha</span>
+        <span data-town="Kilifi">Kilifi</span>
+        <span data-town="Bungoma">Bungoma</span>
+        <span data-town="Voi">Voi</span>
+        <span data-town="Lodwar">Lodwar</span>
+        <span data-town="Homa Bay">Homa Bay</span>
+        <span data-town="Migori">Migori</span>
+      </div>
+      <div class="town-ticker-group town-ticker-group--duplicate">
+        <span class="text-[10px] font-extrabold tracking-[0.18em] text-emerald-300">KAZIPULSE ACROSS KENYA</span>
+        <span>Nairobi</span>
+        <span>Mombasa</span>
+        <span>Kisumu</span>
+        <span>Nakuru</span>
+        <span>Eldoret</span>
+        <span>Thika</span>
+        <span>Nyeri</span>
+        <span>Meru</span>
+        <span>Kakamega</span>
+        <span>Kisii</span>
+        <span>Machakos</span>
+        <span>Malindi</span>
+        <span>Kitale</span>
+        <span>Garissa</span>
+        <span>Embu</span>
+        <span>Nanyuki</span>
+        <span>Kericho</span>
+        <span>Naivasha</span>
+        <span>Kilifi</span>
+        <span>Bungoma</span>
+        <span>Voi</span>
+        <span>Lodwar</span>
+        <span>Homa Bay</span>
+        <span>Migori</span>
+      </div>
+    </div>
+  </section>
 </body>
 </html>

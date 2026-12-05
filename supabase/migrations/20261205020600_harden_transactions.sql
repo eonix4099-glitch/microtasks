@@ -1,0 +1,91 @@
+create or replace function public.fulfill_paystack_deposit(p_reference text, p_payload jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  tx public.paystack_transactions%rowtype;
+  profile_row public.profiles%rowtype;
+  paid_amount bigint;
+  referral_row public.referrals%rowtype;
+begin
+  select * into tx from public.paystack_transactions
+  where reference = p_reference for update;
+  if not found then raise exception using message = 'UNKNOWN_TRANSACTION'; end if;
+
+  if tx.status = 'success' then
+    select * into profile_row from public.profiles where id = tx.user_id;
+    return jsonb_build_object('alreadyProcessed', true, 'user', to_jsonb(profile_row));
+  end if;
+  if tx.status <> 'pending' then raise exception using message = 'TRANSACTION_NOT_PENDING'; end if;
+
+  begin
+    paid_amount := (p_payload->>'amount')::bigint;
+  exception when others then
+    raise exception using message = 'INVALID_PAYMENT_AMOUNT';
+  end;
+
+  if p_payload->>'reference' is distinct from p_reference
+     or p_payload->>'status' is distinct from 'success'
+     or p_payload->>'currency' is distinct from 'KES'
+     or paid_amount is null
+     or paid_amount <= 0
+     or paid_amount <> tx.amount_subunits then
+    raise exception using message = 'PAYMENT_DETAILS_MISMATCH';
+  end if;
+
+  select * into profile_row
+  from public.profiles
+  where id = tx.user_id
+  for update;
+  if not found then raise exception using message = 'USER_NOT_FOUND'; end if;
+  if profile_row.credit_balance::bigint + tx.credits_purchased::bigint > 2147483647 then
+    raise exception using message = 'INVALID_BALANCE_ADJUSTMENT';
+  end if;
+
+  update public.paystack_transactions
+  set status = 'success',
+      channel = nullif(p_payload->>'channel', ''),
+      paid_at = coalesce((p_payload->>'paid_at')::timestamptz, now()),
+      raw_payload = jsonb_build_object(
+        'reference', p_reference,
+        'status', p_payload->>'status',
+        'currency', p_payload->>'currency',
+        'amount', paid_amount,
+        'channel', p_payload->>'channel',
+        'transactionId', p_payload->>'id',
+        'paidAt', p_payload->>'paid_at'
+      )
+  where id = tx.id;
+
+  update public.profiles set credit_balance = credit_balance + tx.credits_purchased
+  where id = tx.user_id returning * into profile_row;
+
+  select * into referral_row
+  from public.referrals
+  where referred_id = tx.user_id
+    and status = 'pending'
+  for update;
+
+  if found then
+    update public.referrals
+    set status = 'verified', verified_at = now()
+    where referrer_id = referral_row.referrer_id
+      and referred_id = referral_row.referred_id;
+
+    update public.profiles
+    set referral_earned_usd = least(referral_earned_usd + referral_row.bonus_usd, 50.00)
+    where id = referral_row.referrer_id;
+  end if;
+
+  return jsonb_build_object(
+    'alreadyProcessed', false,
+    'creditsAdded', tx.credits_purchased,
+    'user', to_jsonb(profile_row)
+  );
+end;
+$$;
+
+revoke all on function public.fulfill_paystack_deposit(text, jsonb) from public, anon, authenticated;
+grant execute on function public.fulfill_paystack_deposit(text, jsonb) to service_role;
