@@ -359,23 +359,23 @@
         </button>
       </nav>
 
-      <!-- Credits Balance Pill + KES Wallet Pill -->
+      <!-- Credits Balance Pill + Earnings Wallet Pill -->
       <div class="flex items-center gap-2">
         <!-- Task Credits Pill -->
         <button onclick="openUnlockModal(false)" title="Buy Task Credits (1 Credit = $0.04 | 2 Credits per task unlock)"
                 class="flex items-center gap-1.5 px-3 py-2 rounded-xl titanium-card hover:gold-border transition-all cursor-pointer">
           <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">CREDITS</span>
-          <span id="header-credits-balance" class="font-mono text-xs sm:text-sm font-extrabold emerald-text">0</span>
+          <span id="header-credits-balance" class="font-mono text-xs sm:text-sm font-extrabold emerald-text">0 ($0.00)</span>
           <span class="hidden sm:inline text-[10px] font-bold text-slate-500">+ Buy</span>
         </button>
 
-        <!-- KES Wallet Balance Dropdown -->
+        <!-- Earnings Wallet Balance Dropdown -->
         <div class="relative" id="balance-dropdown-wrapper">
           <button id="balance-pill-btn" onclick="toggleBalanceMenu(event)"
                   class="flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl titanium-card gold-border hover:brightness-105 transition-all cursor-pointer">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 hidden lg:inline">Earnings</span>
-            <span id="header-balance" class="font-mono text-xs sm:text-sm font-extrabold gold-text">KES 0.00</span>
+            <span id="header-balance" class="font-mono text-xs sm:text-sm font-extrabold gold-text">$0.00</span>
             <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
@@ -386,9 +386,8 @@
             <div class="px-3 py-2 border-b border-slate-200/80">
               <div class="flex items-center justify-between">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Available Wallet</p>
-                <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold bg-emerald-100 text-emerald-800">PAYMENT CYCLE</span>
               </div>
-              <p id="dropdown-balance-display" class="font-mono text-base font-extrabold gold-text">KES 0.00</p>
+              <p id="dropdown-balance-display" class="font-mono text-base font-extrabold gold-text">$0.00</p>
               <p id="dropdown-credits-display" class="font-mono text-[11px] font-bold text-emerald-700 mt-0.5">Task Credits: 0 Credits ($0.00)</p>
             </div>
             <button onclick="closeBalanceMenu(); openUnlockModal(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-950 bg-amber-50/90 hover:bg-amber-100 transition-colors text-left">
@@ -496,13 +495,13 @@
         </div>
         <div class="space-y-1.5">
           <span class="font-mono text-xs font-extrabold gold-text">STEP 02 • QA &amp; 70-WORD ANALYSIS</span>
-          <h4 class="font-display font-bold text-slate-900">Verify &amp; Earn Base KES Rate</h4>
-          <p class="text-xs text-slate-600">Tick all mandatory QA rules and submit at least 70 words of local East African context analysis to credit your KES wallet.</p>
+          <h4 class="font-display font-bold text-slate-900">Verify &amp; Earn Base USD Rate</h4>
+          <p class="text-xs text-slate-600">Tick all mandatory QA rules and submit at least 70 words of local East African context analysis to credit your earnings balance.</p>
         </div>
         <div class="space-y-1.5">
-          <span class="font-mono text-xs font-extrabold emerald-text">STEP 03 • SCHEDULED PAYMENT CYCLE</span>
+          <span class="font-mono text-xs font-extrabold emerald-text">STEP 03 • M-PESA WITHDRAWALS</span>
           <h4 class="font-display font-bold text-slate-900">Disbursed via M-Pesa +254</h4>
-          <p class="text-xs text-slate-600">Submit withdrawals anytime—requests enter processing immediately for the scheduled M-Pesa B2C payment cycle pending admin moderation.</p>
+          <p class="text-xs text-slate-600">Submit withdrawals anytime—requests enter processing immediately and are reviewed by the admin team.</p>
         </div>
       </div>
     </section>
@@ -521,7 +520,7 @@
           <h2 id="active-banner-title" class="font-display text-lg sm:text-xl font-bold text-slate-900">
             Quick Consumer Poll: Mobile Money App Preferences
           </h2>
-          <p class="text-xs text-slate-600">Complete all mandatory QA rules and a 70-word justification to credit your KES wallet upon submission.</p>
+          <p class="text-xs text-slate-600">Complete all mandatory QA rules and a 70-word justification to credit your USD earnings balance.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
           <button onclick="switchView('checklist')" class="px-4 py-2.5 rounded-xl gold-foil font-extrabold text-xs">
@@ -530,21 +529,16 @@
         </div>
       </div>
 
-      <!-- 4 KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <!-- 3 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
         <div class="titanium-card rounded-2xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Available Earnings</p>
-          <p id="kpi-balance" class="font-mono text-xl sm:text-2xl font-extrabold gold-text">KES 0.00</p>
-          <p class="text-[11px] font-semibold text-emerald-700">M-Pesa Payment Cycle (Fridays)</p>
+          <p id="kpi-balance" class="font-mono text-xl sm:text-2xl font-extrabold gold-text">$0.00</p>
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Task Credits Balance</p>
-          <p id="kpi-credits-balance" class="font-mono text-xl sm:text-2xl font-extrabold emerald-text">6 Credits</p>
+          <p id="kpi-credits-balance" class="font-mono text-xl sm:text-2xl font-extrabold emerald-text">6 Credits ($0.24)</p>
           <button onclick="openUnlockModal(false)" class="text-[11px] font-bold text-amber-800 hover:underline">2 credits/unlock • Buy More →</button>
-        </div>
-        <div class="titanium-card rounded-2xl p-4 space-y-1">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Open Task Pool</p>
-          <p id="kpi-open-count" class="font-mono text-xl sm:text-2xl font-extrabold text-slate-900">0 active tasks</p>
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Referral Rewards</p>
@@ -558,7 +552,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="font-display text-base font-bold text-slate-900">Starter &amp; Priority Microtasks</h3>
-            <p class="text-xs text-slate-500">Unlock any task for <strong>2 credits</strong> (1 credit = $0.04 / KES 5.20). You start with <strong>6 bonus credits</strong>.</p>
+            <p class="text-xs text-slate-500">Unlock any task for <strong>2 credits</strong> (1 credit = $0.04). You start with <strong>6 bonus credits</strong>.</p>
           </div>
         </div>
         <div id="featured-tasks-list" class="space-y-1.5"></div>
@@ -580,7 +574,7 @@
         <div>
           <span class="font-mono text-[11px] font-extrabold emerald-text">CREDIT UNLOCK QUEUE • 2 CREDITS PER TASK ($0.08)</span>
           <h2 class="font-display text-xl font-bold text-slate-900">Active Microtasks &amp; Research Studies</h2>
-          <p class="text-xs text-slate-500">Each task unlocks for <strong>2 credits</strong> ($0.04/credit • $1 = KES 130). Top up through secure checkout (min. 50 credits).</p>
+          <p class="text-xs text-slate-500">Each task unlocks for <strong>2 credits</strong> ($0.04/credit). Top up through secure checkout (min. 50 credits).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="task-search-input" type="text" oninput="handleTaskSearch(this.value)"
@@ -713,19 +707,19 @@
             <div class="space-y-1.5 text-xs">
               <div class="flex justify-between">
                 <span class="text-slate-500">Base Task Rate:</span>
-                <span id="qa-base-pay" class="font-mono font-bold text-slate-900">KES 59.00 ($0.45)</span>
+                <span id="qa-base-pay" class="font-mono font-bold text-slate-900">$0.45</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-500">QA Rules Compliance:</span>
-                <span id="qa-rules-status-label" class="font-mono font-bold text-amber-800">0 / 3 verified (KES 0.00)</span>
+                <span id="qa-rules-status-label" class="font-mono font-bold text-amber-800">0 / 3 verified</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-slate-500">70-Word Analysis:</span>
                 <span id="qa-word-check-label" class="font-mono font-bold text-amber-800">0 / 70 words</span>
               </div>
               <div class="pt-2 border-t border-slate-200 flex justify-between items-baseline">
-                <span class="font-bold text-slate-900">Total KES Credit:</span>
-                <span id="qa-total-pay" class="font-mono text-base font-extrabold gold-text">KES 59.00 ($0.45)</span>
+                <span class="font-bold text-slate-900">Total Earnings:</span>
+                <span id="qa-total-pay" class="font-mono text-base font-extrabold gold-text">$0.45</span>
               </div>
             </div>
 
@@ -747,7 +741,7 @@
           <div>
             <span class="font-mono text-[11px] font-extrabold emerald-text">SAFARICOM DARAJA B2C &amp; SECURE CHECKOUT</span>
             <h2 class="font-display text-xl font-bold text-slate-900">M-Pesa Payout &amp; Freelancer Profile</h2>
-            <p class="text-xs text-slate-500">Configure your +254 Kenyan mobile number for Friday M-Pesa payouts and use your account email for credit top-up receipts.</p>
+            <p class="text-xs text-slate-500">Configure your +254 Kenyan mobile number for M-Pesa withdrawals and use your account email for credit top-up receipts.</p>
           </div>
 
           <form onsubmit="saveFreelancerProfile(event)" class="space-y-4">
@@ -839,7 +833,7 @@
           <div class="titanium-card rounded-2xl p-4 space-y-2 text-xs text-slate-600">
             <p class="font-bold text-slate-900">Credits &amp; Payment Cycle Rules</p>
             <p id="profile-verification-status" class="leading-relaxed">
-              New accounts start with <strong>6 bonus credits</strong>. Each task unlock deducts <strong>2 credits</strong> (1 credit = $0.04 / KES 5.20 at $1 = KES 130). Buy credit bundles through secure checkout (50, 100 with 10% off, or 200 with 20% off). Earnings settle on our scheduled <strong>payment cycle (Fridays at 5:00 PM EAT)</strong>.
+              New accounts start with <strong>6 bonus credits</strong>. Each task unlock deducts <strong>2 credits</strong> (1 credit = $0.04). Buy credit bundles through secure checkout (50, 100 with 10% off, or 200 with 20% off). Submit M-Pesa withdrawals anytime; requests are reviewed by the admin team.
             </p>
           </div>
         </div>
@@ -854,13 +848,13 @@
       <div class="titanium-card gold-border rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="space-y-2.5 max-w-2xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full emerald-foil text-xs font-mono font-extrabold">
-            <span>PARTNER REFERRAL PROGRAM • EARN UP TO $50 (KES 6,500)</span>
+            <span>PARTNER REFERRAL PROGRAM • EARN UP TO $50</span>
           </div>
           <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
             Share Your KaziPulse Link &amp; Earn Up to <span class="gold-text">$50.00</span> in Referral Bonuses
           </h2>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Invite fellow freelancers to join KaziPulse. Earn <strong class="text-slate-900">$5.00 (KES 650)</strong> for every verified friend who tops up credits—scaling up to <strong class="text-emerald-800">$50.00 (KES 6,500)</strong> across 10 active referrals!
+            Invite fellow freelancers to join KaziPulse. Earn <strong class="text-slate-900">$5.00</strong> for every verified friend who tops up credits—up to <strong class="text-emerald-800">$50.00</strong> across 10 active referrals!
           </p>
         </div>
 
@@ -872,7 +866,6 @@
           </div>
           <div class="flex items-baseline justify-between">
             <span id="ref-earned-usd" class="font-mono text-2xl font-extrabold gold-text">$15.00</span>
-            <span id="ref-earned-kes" class="font-mono text-xs font-bold text-slate-600">(KES 1,950.00)</span>
           </div>
           <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
             <div id="ref-progress-bar" class="h-full emerald-foil transition-all duration-300" style="width: 30%"></div>
@@ -886,7 +879,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="font-display text-base font-bold text-slate-900">Your Unique Referral Link</h3>
-            <p class="text-xs text-slate-500">Copy and share on WhatsApp groups, X (Twitter), or Telegram to earn KES bonuses.</p>
+            <p class="text-xs text-slate-500">Copy and share on WhatsApp groups, X (Twitter), or Telegram to earn referral bonuses.</p>
           </div>
           <span id="ref-code-pill" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg chrome-badge self-start sm:self-auto">
             Loading referral code...
@@ -908,17 +901,17 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
           <div class="steel-well rounded-xl p-3.5 space-y-1">
             <span class="font-mono text-[11px] font-extrabold text-amber-800">TIER 1 • 1–3 INVITES</span>
-            <p class="font-display text-sm font-bold text-slate-900">$5.00 (KES 650) / Friend</p>
+            <p class="font-display text-sm font-bold text-slate-900">$5.00 / Friend</p>
             <p class="text-[11px] text-slate-600">Credited immediately once your invitee completes credit verification.</p>
           </div>
           <div class="steel-well rounded-xl p-3.5 space-y-1">
             <span class="font-mono text-[11px] font-extrabold text-emerald-700">TIER 2 • 4–7 INVITES</span>
-            <p class="font-display text-sm font-bold text-slate-900">Up to $35.00 (KES 4,550)</p>
+            <p class="font-display text-sm font-bold text-slate-900">Up to $35.00</p>
             <p class="text-[11px] text-slate-600">Unlock priority QA batches alongside $5.00 per verified referral.</p>
           </div>
           <div class="steel-well gold-border rounded-xl p-3.5 space-y-1">
             <span class="font-mono text-[11px] font-extrabold gold-text">TIER 3 • 10 INVITES MAX</span>
-            <p class="font-display text-sm font-bold text-slate-900">$50.00 (KES 6,500) Total Bonus</p>
+            <p class="font-display text-sm font-bold text-slate-900">$50.00 Total Bonus</p>
             <p class="text-[11px] text-slate-600">Hit 10 verified referrals to claim the full $50 ambassador cap.</p>
           </div>
         </div>
@@ -945,7 +938,7 @@
     <div class="titanium-card gold-border rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <span id="unlock-modal-badge" class="px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">PAYSTACK CHECKOUT • KES</span>
+          <span id="unlock-modal-badge" class="px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">PAYSTACK CHECKOUT</span>
           <h3 id="unlock-modal-title" class="font-display text-xl font-bold text-slate-900 mt-1">Buy Task Unlock Credits</h3>
         </div>
         <button onclick="closeUnlockModal()" class="w-8 h-8 rounded-full chrome-badge font-bold text-slate-600">✕</button>
@@ -960,7 +953,7 @@
       </div>
 
       <p class="text-xs text-slate-600 leading-relaxed">
-        Rate: <strong class="text-slate-900">1 Credit = $0.04</strong> (<strong class="text-slate-900">KES 5.20</strong> at $1 = KES 130) • <strong class="text-emerald-800">2 Credits</strong> per task unlock • Minimum <strong class="text-slate-900">50 Credits</strong>.
+        Rate: <strong class="text-slate-900">1 Credit = $0.04</strong> • <strong class="text-emerald-800">2 Credits</strong> per task unlock • Minimum <strong class="text-slate-900">50 Credits</strong>.
       </p>
 
       <!-- 3 Bundle Cards: 50, 100 (Most Popular • 10% Off), 200 (20% Off) -->
@@ -974,7 +967,7 @@
           </div>
           <div>
             <p class="font-display text-base font-extrabold text-slate-900">50 Credits</p>
-            <p class="font-mono text-xs font-bold text-emerald-700">$2.00 • KES 260</p>
+            <p class="font-mono text-xs font-bold text-emerald-700">$2.00</p>
           </div>
         </button>
 
@@ -987,8 +980,8 @@
           </div>
           <div>
             <p class="font-display text-base font-extrabold text-slate-900">100 Credits</p>
-            <p class="font-mono text-xs font-extrabold gold-text">$3.60 • KES 468</p>
-            <p class="font-mono text-[10px] text-slate-400 line-through">$4.00 (KES 520)</p>
+            <p class="font-mono text-xs font-extrabold gold-text">$3.60</p>
+            <p class="font-mono text-[10px] text-slate-400 line-through">$4.00</p>
           </div>
         </button>
 
@@ -1001,8 +994,8 @@
           </div>
           <div>
             <p class="font-display text-base font-extrabold text-slate-900">200 Credits</p>
-            <p class="font-mono text-xs font-extrabold text-emerald-700">$6.40 • KES 832</p>
-            <p class="font-mono text-[10px] text-slate-400 line-through">$8.00 (KES 1,040)</p>
+            <p class="font-mono text-xs font-extrabold text-emerald-700">$6.40</p>
+            <p class="font-mono text-[10px] text-slate-400 line-through">$8.00</p>
           </div>
         </button>
       </div>
@@ -1027,7 +1020,7 @@
             <span class="font-bold text-slate-800">Paystack Total:</span>
             <span id="deposit-discount-badge" class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">10% DISCOUNT APPLIED</span>
           </div>
-          <span id="deposit-total-cost" class="font-mono font-extrabold gold-text">$3.60 (KES 468.00)</span>
+          <span id="deposit-total-cost" class="font-mono font-extrabold gold-text">$3.60</span>
         </div>
       </div>
 
@@ -1036,7 +1029,7 @@
           Cancel
         </button>
         <button id="confirm-credit-deposit-btn" onclick="initiatePaystackCreditCheckout()" class="flex-1 py-2.5 px-4 rounded-xl emerald-foil font-extrabold text-xs sm:text-sm">
-          Pay with Paystack (KES 468)
+          Pay with Paystack ($3.60)
         </button>
       </div>
     </div>
@@ -1049,8 +1042,8 @@
     <div class="titanium-card gold-border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <span class="px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">M-PESA B2C PAYMENT CYCLE</span>
-          <h3 class="font-display text-xl font-bold text-slate-900 mt-1">Request M-Pesa KES Payout</h3>
+          <span class="px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">M-PESA B2C WITHDRAWAL</span>
+          <h3 class="font-display text-xl font-bold text-slate-900 mt-1">Request M-Pesa Withdrawal</h3>
         </div>
         <button onclick="closePayoutModal()" class="w-8 h-8 rounded-full chrome-badge font-bold text-slate-600">✕</button>
       </div>
@@ -1062,11 +1055,11 @@
         </div>
         <div class="flex justify-between">
           <span class="text-slate-500">Available Earnings:</span>
-          <span id="payout-modal-avail" class="font-mono font-extrabold gold-text">KES 0.00</span>
+          <span id="payout-modal-avail" class="font-mono font-extrabold gold-text">$0.00 (KES 0.00)</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-500">Payment Cycle:</span>
-          <span class="font-mono font-bold text-emerald-700">Fridays, 5:00 PM EAT</span>
+          <span class="text-slate-500">Conversion Rate:</span>
+          <span class="font-mono font-bold text-emerald-700">$1.00 = KES 130.00</span>
         </div>
       </div>
 
@@ -1100,10 +1093,9 @@
   <!-- ======================================================= -->
   <script src="/vendor/supabase.js"></script>
   <script>
-    // --- Currency & Credit Economics ($1 = KES 130 | 1 Credit = $0.04 | 2 Credits/Unlock) ---
+    // --- Currency & Credit Economics (1 Credit = $0.04 | 2 Credits/Unlock) ---
     const KES_PER_USD = 130;
     const CREDIT_PRICE_USD = 0.04;
-    const CREDIT_PRICE_KES = CREDIT_PRICE_USD * KES_PER_USD; // KES 5.20
     const MIN_CREDIT_DEPOSIT = 50;
     const INITIAL_BONUS_CREDITS = 6;
     const CREDITS_PER_TASK_UNLOCK = 2;
@@ -1889,7 +1881,7 @@
 
     // --- Sync Wallet, Credits, Counts & Referral Telemetry ---
     function syncBalanceUI(animate = false) {
-      const formatted = formatKES(state.balanceKES);
+      const formatted = formatUSD(state.balanceKES);
       const headerEl = document.getElementById('header-balance');
       const dropdownEl = document.getElementById('dropdown-balance-display');
       const kpiEl = document.getElementById('kpi-balance');
@@ -1910,11 +1902,13 @@
       }
       if (dropdownEl) dropdownEl.textContent = formatted;
       if (kpiEl) kpiEl.textContent = formatted;
-      if (modalAvailEl) modalAvailEl.textContent = formatted;
+      if (modalAvailEl) {
+        modalAvailEl.textContent = `${formatted} (${formatKES(state.balanceKES)})`;
+      }
 
       const unlocksLeft = Math.floor(state.creditBalance / CREDITS_PER_TASK_UNLOCK);
       if (headerCreditsEl) {
-        headerCreditsEl.textContent = state.creditBalance;
+        headerCreditsEl.textContent = `${state.creditBalance} ($${(state.creditBalance * CREDIT_PRICE_USD).toFixed(2)})`;
         if (animate) {
           headerCreditsEl.classList.remove('balance-pop');
           void headerCreditsEl.offsetWidth;
@@ -1925,18 +1919,15 @@
         dropdownCreditsEl.textContent = `Task Credits: ${state.creditBalance} Credits ($${(state.creditBalance * CREDIT_PRICE_USD).toFixed(2)})`;
       }
       if (kpiCreditsEl) {
-        kpiCreditsEl.textContent = `${state.creditBalance} Credit${state.creditBalance === 1 ? '' : 's'}`;
+        kpiCreditsEl.textContent =
+          `${state.creditBalance} Credit${state.creditBalance === 1 ? '' : 's'} ($${(state.creditBalance * CREDIT_PRICE_USD).toFixed(2)})`;
       }
       if (tasksCreditPill) {
         tasksCreditPill.textContent = `Balance: ${state.creditBalance} Credits (${unlocksLeft} unlock${unlocksLeft === 1 ? '' : 's'} left)`;
       }
 
-      const openTasks = state.tasks.filter((t) => t.status !== 'Completed');
-
-      const kpiCount = document.getElementById('kpi-open-count');
       const kpiRef = document.getElementById('kpi-referral-earned');
 
-      if (kpiCount) kpiCount.textContent = `${openTasks.length} active microtasks`;
       if (kpiRef) kpiRef.textContent = `$${state.referrals.earnedUSD.toFixed(2)} / $50`;
     }
 
@@ -1944,7 +1935,7 @@
     function buildCompactTaskRowHTML(task, highlightUnlock = false) {
       const unlocked = isTaskUnlocked(task);
       const isCompleted = task.status === 'Completed';
-      const usdBadge = formatUSD(task.payoutKES);
+      const taskRate = formatUSD(task.payoutKES);
       const unlockButtonClass = highlightUnlock
         ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900'
         : 'bg-slate-300 hover:bg-amber-200 text-slate-800';
@@ -1981,9 +1972,8 @@
             <span class="hidden md:inline text-[11px] font-mono text-slate-500">${Number(task.estMinutes)}m</span>
             <div class="text-right">
               <span class="font-mono text-xs font-extrabold ${!unlocked ? 'text-slate-700' : 'gold-text'}">
-                ${formatKES(task.payoutKES)}
+                ${taskRate}
               </span>
-              <span class="font-mono text-[10px] font-bold text-slate-500 ml-1">(${usdBadge})</span>
             </div>
             ${
               !unlocked
@@ -2200,7 +2190,7 @@
         const modeLabel = paystackMode === 'live' ? 'LIVE' : 'TEST MODE';
         badgeEl.textContent = depleted
           ? `REPLENISH • ${modeLabel}`
-          : `${modeLabel} PAYSTACK CHECKOUT • KES`;
+          : `${modeLabel} PAYSTACK CHECKOUT`;
         badgeEl.className = depleted
           ? 'px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold gold-foil'
           : 'px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil';
@@ -2246,7 +2236,6 @@
       const discountRate = getDiscountRateForCredits(credits);
       const baseCostUSD = credits * CREDIT_PRICE_USD;
       const costUSD = baseCostUSD * (1 - discountRate);
-      const costKES = costUSD * KES_PER_USD;
 
       [50, 100, 200].forEach((pkg) => {
         const btn = document.getElementById(`preset-btn-${pkg}`);
@@ -2269,10 +2258,10 @@
       const btnEl = document.getElementById('confirm-credit-deposit-btn');
       if (costEl) {
         costEl.textContent = discountRate > 0
-          ? `$${costUSD.toFixed(2)} (${formatKES(costKES)}) • Was $${baseCostUSD.toFixed(2)}`
-          : `$${costUSD.toFixed(2)} (${formatKES(costKES)})`;
+          ? `$${costUSD.toFixed(2)} • Was $${baseCostUSD.toFixed(2)}`
+          : `$${costUSD.toFixed(2)}`;
       }
-      if (btnEl) btnEl.textContent = `Pay with Paystack (KES ${Math.round(costKES)})`;
+      if (btnEl) btnEl.textContent = `Pay with Paystack ($${costUSD.toFixed(2)})`;
     }
 
     async function initiatePaystackCreditCheckout() {
@@ -2282,7 +2271,7 @@
       if (!credits || credits < MIN_CREDIT_DEPOSIT) {
         showToast(
           'Minimum 50 Credits Required',
-          `Please deposit at least ${MIN_CREDIT_DEPOSIT} credits ($${(MIN_CREDIT_DEPOSIT * CREDIT_PRICE_USD).toFixed(2)} / KES ${MIN_CREDIT_DEPOSIT * CREDIT_PRICE_KES}).`,
+          `Please deposit at least ${MIN_CREDIT_DEPOSIT} credits ($${(MIN_CREDIT_DEPOSIT * CREDIT_PRICE_USD).toFixed(2)}).`,
           'info'
         );
         return;
@@ -2466,17 +2455,17 @@
 
       document.getElementById('qa-progress-badge').textContent = `${checkedCount} / ${totalRules}`;
       document.getElementById('qa-progress-bar').style.width = `${totalRules > 0 ? Math.round((checkedCount / totalRules) * 100) : 0}%`;
-      document.getElementById('qa-base-pay').textContent = `${formatKES(task.payoutKES)} (${formatUSD(task.payoutKES)})`;
+      document.getElementById('qa-base-pay').textContent = formatUSD(task.payoutKES);
 
       const rulesStatusEl = document.getElementById('qa-rules-status-label');
       if (rulesStatusEl) {
-        rulesStatusEl.textContent = `${checkedCount} / ${totalRules} verified (KES 0.00)`;
+        rulesStatusEl.textContent = `${checkedCount} / ${totalRules} verified`;
         rulesStatusEl.className = allRulesChecked
           ? 'font-mono font-bold text-emerald-700'
           : 'font-mono font-bold text-amber-800';
       }
 
-      document.getElementById('qa-total-pay').textContent = `${formatKES(task.payoutKES)} (${formatUSD(task.payoutKES)})`;
+      document.getElementById('qa-total-pay').textContent = formatUSD(task.payoutKES);
     }
 
     async function submitQATask() {
@@ -2516,7 +2505,7 @@
         });
         await refreshAccountData();
         renderQAChecklist();
-        showToast('Task Verified & Credited!', `+${formatKES(result.creditedKES)} added to your KES wallet.`, 'success');
+        showToast('Task Verified & Credited!', `+${formatUSD(result.creditedKES)} added to your earnings balance.`, 'success');
         const nextUnlocked = state.tasks.find((item) => item.status !== 'Completed' && isTaskUnlocked(item));
         if (nextUnlocked) selectTaskForQA(nextUnlocked.code);
         else switchView('tasks');
@@ -2552,7 +2541,7 @@
               </div>
               <div class="text-right shrink-0">
                 <p class="font-mono text-[11px] font-extrabold ${isDebit ? 'text-rose-700' : 'text-emerald-700'} leading-tight">
-                  ${isDebit ? '-' : '+'}${formatKES(Math.abs(Number(item.amountKES)))}
+                  ${isDebit ? '-' : '+'}${formatUSD(Math.abs(Number(item.amountKES)))}
                 </p>
                 <span class="inline-block px-1.5 py-0.2 rounded font-mono text-[9px] font-bold leading-tight ${
                   isPending
@@ -2573,7 +2562,8 @@
     // --- M-Pesa B2C Withdrawal Modal (Immediate Processing • Pending Admin Moderation) ---
     function openPayoutModal() {
       document.getElementById('payout-modal-phone').textContent = formatKenyanPhoneDisplay(state.profile.phoneRaw);
-      document.getElementById('payout-modal-avail').textContent = formatKES(state.balanceKES);
+      document.getElementById('payout-modal-avail').textContent =
+        `${formatUSD(state.balanceKES)} (${formatKES(state.balanceKES)})`;
       document.getElementById('payout-modal').classList.remove('hidden');
     }
 
@@ -2659,7 +2649,6 @@
         ? `${window.location.origin}/invite/${encodeURIComponent(code)}`
         : '';
       const earnedUSD = state.referrals.earnedUSD;
-      const earnedKES = earnedUSD * KES_PER_USD;
       const pct = Math.min(100, Math.round((earnedUSD / state.referrals.maxUSD) * 100));
       const count = Math.round(earnedUSD / state.referrals.perInviteUSD);
 
@@ -2667,7 +2656,6 @@
       const linkInput = document.getElementById('referral-link-input');
       const capBadge = document.getElementById('ref-cap-badge');
       const usdEl = document.getElementById('ref-earned-usd');
-      const kesEl = document.getElementById('ref-earned-kes');
       const barEl = document.getElementById('ref-progress-bar');
       const subEl = document.getElementById('ref-progress-sub');
       const statusBadge = document.getElementById('referral-status-badge');
@@ -2677,7 +2665,6 @@
       if (linkInput) linkInput.disabled = !code;
       if (capBadge) capBadge.textContent = `$${earnedUSD.toFixed(0)} / $50 Max`;
       if (usdEl) usdEl.textContent = `$${earnedUSD.toFixed(2)}`;
-      if (kesEl) kesEl.textContent = `(${formatKES(earnedKES)})`;
       if (barEl) barEl.style.width = `${pct}%`;
       if (subEl) subEl.textContent = `${count} of 10 verified referrals completed`;
       if (statusBadge) statusBadge.textContent = `${count} verified referral${count === 1 ? '' : 's'}`;
@@ -2694,7 +2681,7 @@
                 <p class="text-[11px] text-slate-500">${escapeHtml(r.time)}</p>
               </div>
               <div class="text-right">
-                <p class="font-mono text-xs font-extrabold text-emerald-700">+$${Number(r.bonusUSD).toFixed(2)} (${formatKES(Number(r.bonusUSD) * KES_PER_USD)})</p>
+                <p class="font-mono text-xs font-extrabold text-emerald-700">+$${Number(r.bonusUSD).toFixed(2)}</p>
                 <span class="font-mono text-[10px] font-bold text-slate-500">${escapeHtml(r.status)}</span>
               </div>
             </div>

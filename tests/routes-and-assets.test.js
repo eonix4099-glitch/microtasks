@@ -31,12 +31,39 @@ test('task board offers 10, 20, and 30 tasks per page with next navigation', () 
   assert.match(indexRoot, /function handleTaskPageSize\(val\)[\s\S]*?state\.currentPage = 1;[\s\S]*?renderTasksBoard\(\);/);
 });
 
-test('open task pool shows active task count without payout total', () => {
+test('dashboard omits the open task pool card', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
-  assert.match(indexRoot, /<p[^>]*>Open Task Pool<\/p>\s*<p id="kpi-open-count"[^>]*>0 active tasks<\/p>/);
-  assert.doesNotMatch(indexRoot, /id="kpi-open-pool"/);
-  assert.doesNotMatch(indexRoot, /openPoolKES/);
+  assert.doesNotMatch(indexRoot, /Open Task Pool|kpi-open-count|kpi-open-pool|openPoolKES/);
+  assert.match(indexRoot, /<!-- 3 KPI Cards -->[\s\S]*?grid-cols-2 lg:grid-cols-3/);
+});
+
+test('customer-facing balances and rates use dollars outside the withdrawal flow', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const functionBody = (name, endMarker) => {
+    const start = indexRoot.indexOf(`    function ${name}(`);
+    const end = indexRoot.indexOf(endMarker, start);
+    assert.ok(start >= 0 && end > start, `${name} function must exist`);
+    return indexRoot.slice(start, end);
+  };
+  const taskRow = functionBody('buildCompactTaskRowHTML', '\n    function renderFeaturedTasks()');
+  const balanceSync = functionBody('syncBalanceUI', '\n    function buildCompactTaskRowHTML(');
+  const qaSummary = functionBody('updateQAPayoutSummary', '\n    async function submitQATask()');
+  const ledger = functionBody('renderLedger', '\n    // --- M-Pesa B2C Withdrawal Modal');
+  const referralView = functionBody('renderReferralsView', '\n    async function copyReferralLink()');
+  const creditModalStart = indexRoot.indexOf('<div id="unlock-modal"');
+  const withdrawalModalStart = indexRoot.indexOf('<!-- MODAL 2: SCHEDULED M-PESA B2C WITHDRAWAL');
+  const creditModal = indexRoot.slice(creditModalStart, withdrawalModalStart);
+
+  assert.match(indexRoot, /id="header-balance"[^>]*>\$0\.00/);
+  assert.match(indexRoot, /id="kpi-balance"[^>]*>\$0\.00/);
+  assert.doesNotMatch(indexRoot, /M-Pesa Payment Cycle \(Fridays\)|Friday, 5:00 PM EAT/);
+  assert.doesNotMatch(taskRow, /formatKES|\bKES\b/);
+  assert.match(balanceSync, /formatUSD\(state\.balanceKES\)/);
+  assert.match(balanceSync, /modalAvailEl\.textContent = `\$\{formatted\} \(\$\{formatKES\(state\.balanceKES\)\}\)`/);
+  assert.doesNotMatch(qaSummary + ledger + referralView + creditModal, /formatKES|\bKES\b/);
+  assert.match(indexRoot, /\$1\.00 = KES 130\.00/);
+  assert.match(indexRoot, /Withdrawal Amount \(KES\)/);
 });
 
 test('login forms report unavailable authentication clients instead of throwing', async () => {
