@@ -31,6 +31,15 @@ test('task board offers 10, 20, and 30 tasks per page with next navigation', () 
   assert.match(indexRoot, /function handleTaskPageSize\(val\)[\s\S]*?state\.currentPage = 1;[\s\S]*?renderTasksBoard\(\);/);
 });
 
+test('overview referral button has a glowing treatment', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  assert.match(
+    indexRoot,
+    /<button onclick="switchView\('referrals'\)" class="hot-referral-blink[^"]*">[\s\S]*?Refer Friends \(\$50\)/
+  );
+});
+
 test('unlocked Work tasks lead the queue with the active task first', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    function getFilteredTasks() {');
