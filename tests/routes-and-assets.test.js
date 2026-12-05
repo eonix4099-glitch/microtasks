@@ -66,15 +66,44 @@ test('worker rewrites the admin route to its static page', () => {
   assert.equal(context.resolveAssetPathname('/other'), '/other');
 });
 
-test('task board offers 10, 20, and 30 tasks per page with next navigation', () => {
+test('task board shows paginated Available, In Progress, and Completed columns', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
   for (const pageSize of [10, 20, 30]) {
     assert.match(indexRoot, new RegExp(`<option value="${pageSize}"`));
   }
-  assert.match(indexRoot, /id="page-next-btn" onclick="changeTaskPage\(1\)"/);
+  for (const status of ['available', 'in-progress', 'completed']) {
+    assert.match(indexRoot, new RegExp(`id="tasks-${status}-list"`));
+    assert.match(indexRoot, new RegExp(`id="task-next-${status}" onclick="changeTaskPage\\('${status === 'in-progress' ? 'inProgress' : status}', 1\\)"`));
+  }
+  assert.match(indexRoot, /per status/);
+  assert.doesNotMatch(indexRoot, /<h3[^>]*>In Review<\/h3>/);
   assert.doesNotMatch(indexRoot, /featured-all-count|View All <span/);
-  assert.match(indexRoot, /function handleTaskPageSize\(val\)[\s\S]*?state\.currentPage = 1;[\s\S]*?renderTasksBoard\(\);/);
+  assert.match(indexRoot, /function handleTaskPageSize\(val\)[\s\S]*?resetTaskBoardPages\(\);[\s\S]*?renderTasksBoard\(\);/);
+});
+
+test('tasks are grouped by unlock and completion state', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    function getTaskStatusGroups(taskEntries)');
+  const end = indexRoot.indexOf('\n    function resetTaskBoardPages()', start);
+  assert.ok(start >= 0 && end > start, 'task status grouping helper must exist');
+
+  const context = {
+    isTaskUnlocked: (task) => task.code === 'working' || task.code === 'completed'
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.getTaskStatusGroups = getTaskStatusGroups;`,
+    context
+  );
+  const groups = context.getTaskStatusGroups([
+    { task: { code: 'available', status: 'Open' } },
+    { task: { code: 'working', status: 'Open' } },
+    { task: { code: 'completed', status: 'Completed' } }
+  ]);
+
+  assert.deepEqual(Array.from(groups.available, ({ task }) => task.code), ['available']);
+  assert.deepEqual(Array.from(groups.inProgress, ({ task }) => task.code), ['working']);
+  assert.deepEqual(Array.from(groups.completed, ({ task }) => task.code), ['completed']);
 });
 
 test('dashboard omits the open task pool card', () => {
@@ -543,7 +572,7 @@ test('opening a locked task deducts credits and opens its checklist', async () =
     tasks: [{ code: 'first-task', title: 'First Task', options: ['A', 'B'] }],
     unlockedTaskCodes: {},
     creditBalance: 6,
-    currentPage: 3,
+    taskPages: { available: 3, inProgress: 2, completed: 1 },
     activeTaskCode: '',
     selectedClassification: '',
     qaWrittenResponse: 'old response',
@@ -555,6 +584,7 @@ test('opening a locked task deducts credits and opens its checklist', async () =
   const context = {
     state,
     isTaskUnlocked: (task) => state.unlockedTaskCodes[task.code] === true,
+    resetTaskBoardPages: () => { state.taskPages = { available: 1, inProgress: 1, completed: 1 }; },
     apiRequest: async (url, options) => {
       requests.push({ url, options });
       return { creditBalance: 4 };
@@ -578,11 +608,56 @@ test('opening a locked task deducts credits and opens its checklist', async () =
   assert.equal(state.creditBalance, 4);
   assert.equal(state.unlockedTaskCodes['first-task'], true);
   assert.equal(state.activeTaskCode, 'first-task');
-  assert.equal(state.currentPage, 1);
+  assert.equal(state.taskPages.available, 1);
+  assert.equal(state.taskPages.inProgress, 1);
+  assert.equal(state.taskPages.completed, 1);
   assert.equal(requests[0].url, '/api/tasks/unlock');
   assert.equal(JSON.parse(requests[0].options.body).taskCode, 'first-task');
   assert.deepEqual(openedViews, ['checklist']);
   assert.equal(elements['active-banner-title'].textContent, 'First Task');
+});
+
+test('insufficient credits keep a locked task available', async () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    async function handleTaskAction(');
+  const end = indexRoot.indexOf('\n    function openUnlockModal(', start);
+  const state = {
+    tasks: [{ code: 'first-task', title: 'First Task', options: ['A', 'B'] }],
+    unlockedTaskCodes: {},
+    creditBalance: 0,
+    activeTaskCode: '',
+    taskPages: { available: 1, inProgress: 1, completed: 1 }
+  };
+  const openedViews = [];
+  let unlockPromptOpened = false;
+  const context = {
+    state,
+    isTaskUnlocked: () => false,
+    resetTaskBoardPages: () => { state.taskPages = { available: 1, inProgress: 1, completed: 1 }; },
+    apiRequest: async () => {
+      throw new Error('INSUFFICIENT_CREDITS');
+    },
+    openUnlockModal: (depleted) => { unlockPromptOpened = depleted; },
+    showToast() {},
+    syncBalanceUI() {},
+    renderFeaturedTasks() {},
+    renderTasksBoard() {},
+    switchView: (view) => openedViews.push(view),
+    document: {
+      getElementById: () => ({ textContent: '' })
+    }
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.handleTaskAction = handleTaskAction;`,
+    context
+  );
+
+  await context.handleTaskAction('first-task');
+
+  assert.equal(unlockPromptOpened, true);
+  assert.equal(state.unlockedTaskCodes['first-task'], undefined);
+  assert.equal(state.activeTaskCode, '');
+  assert.deepEqual(openedViews, []);
 });
 
 test('signup bonus starter unlock is charged so bonus credits allow three tasks', () => {

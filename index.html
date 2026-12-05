@@ -661,8 +661,56 @@
         </div>
       </div>
 
-      <!-- Compact Task Rows Container -->
-      <div id="tasks-grid" class="space-y-1.5"></div>
+      <!-- Tasks grouped by lifecycle status -->
+      <div id="tasks-grid" class="grid grid-cols-1 items-start gap-3.5 xl:grid-cols-3">
+        <section class="titanium-card flex min-w-0 flex-col gap-3 rounded-2xl p-3 sm:p-4" aria-labelledby="available-tasks-heading">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 id="available-tasks-heading" class="font-display text-sm font-bold text-slate-900">Available</h3>
+              <p class="mt-0.5 text-[11px] text-slate-500">Tasks ready to unlock.</p>
+            </div>
+            <span id="task-count-available" class="rounded-full chrome-badge px-2.5 py-1 font-mono text-[10px] font-extrabold">0</span>
+          </div>
+          <div id="tasks-available-list" class="max-h-[65vh] min-h-28 space-y-1.5 overflow-y-auto pr-1"></div>
+          <div class="flex items-center justify-between gap-2 border-t border-slate-200/80 pt-2">
+            <button id="task-prev-available" onclick="changeTaskPage('available', -1)" aria-label="Previous available tasks" class="rounded-lg chrome-badge px-2.5 py-1.5 text-[11px] font-bold disabled:opacity-40">Prev</button>
+            <span id="task-page-available" class="font-mono text-[10px] font-semibold text-slate-500">Page 1 of 1</span>
+            <button id="task-next-available" onclick="changeTaskPage('available', 1)" aria-label="Next available tasks" class="rounded-lg chrome-badge px-2.5 py-1.5 text-[11px] font-bold disabled:opacity-40">Next</button>
+          </div>
+        </section>
+
+        <section class="titanium-card flex min-w-0 flex-col gap-3 rounded-2xl p-3 sm:p-4" aria-labelledby="in-progress-tasks-heading">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 id="in-progress-tasks-heading" class="font-display text-sm font-bold text-slate-900">In Progress</h3>
+              <p class="mt-0.5 text-[11px] text-slate-500">Unlocked tasks ready for work.</p>
+            </div>
+            <span id="task-count-in-progress" class="rounded-full emerald-foil px-2.5 py-1 font-mono text-[10px] font-extrabold">0</span>
+          </div>
+          <div id="tasks-in-progress-list" class="max-h-[65vh] min-h-28 space-y-1.5 overflow-y-auto pr-1"></div>
+          <div class="flex items-center justify-between gap-2 border-t border-slate-200/80 pt-2">
+            <button id="task-prev-in-progress" onclick="changeTaskPage('inProgress', -1)" aria-label="Previous in-progress tasks" class="rounded-lg chrome-badge px-2.5 py-1.5 text-[11px] font-bold disabled:opacity-40">Prev</button>
+            <span id="task-page-in-progress" class="font-mono text-[10px] font-semibold text-slate-500">Page 1 of 1</span>
+            <button id="task-next-in-progress" onclick="changeTaskPage('inProgress', 1)" aria-label="Next in-progress tasks" class="rounded-lg chrome-badge px-2.5 py-1.5 text-[11px] font-bold disabled:opacity-40">Next</button>
+          </div>
+        </section>
+
+        <section class="titanium-card flex min-w-0 flex-col gap-3 rounded-2xl p-3 sm:p-4" aria-labelledby="completed-tasks-heading">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 id="completed-tasks-heading" class="font-display text-sm font-bold text-slate-900">Completed</h3>
+              <p class="mt-0.5 text-[11px] text-slate-500">Successfully submitted tasks.</p>
+            </div>
+            <span id="task-count-completed" class="rounded-full emerald-foil px-2.5 py-1 font-mono text-[10px] font-extrabold">0</span>
+          </div>
+          <div id="tasks-completed-list" class="max-h-[65vh] min-h-28 space-y-1.5 overflow-y-auto pr-1"></div>
+          <div class="flex items-center justify-between gap-2 border-t border-slate-200/80 pt-2">
+            <button id="task-prev-completed" onclick="changeTaskPage('completed', -1)" aria-label="Previous completed tasks" class="rounded-lg chrome-badge px-2.5 py-1.5 text-[11px] font-bold disabled:opacity-40">Prev</button>
+            <span id="task-page-completed" class="font-mono text-[10px] font-semibold text-slate-500">Page 1 of 1</span>
+            <button id="task-next-completed" onclick="changeTaskPage('completed', 1)" aria-label="Next completed tasks" class="rounded-lg chrome-badge px-2.5 py-1.5 text-[11px] font-bold disabled:opacity-40">Next</button>
+          </div>
+        </section>
+      </div>
 
       <!-- Pagination Controls -->
       <div class="titanium-card rounded-2xl px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
@@ -674,14 +722,9 @@
             <option value="20" selected>20</option>
             <option value="30">30</option>
           </select>
-          <span class="text-slate-600">per page</span>
-          <span id="pagination-range-label" class="font-semibold text-slate-600">Loading task catalog…</span>
+          <span class="text-slate-600">per status</span>
         </div>
-        <div class="w-full sm:w-auto flex items-center justify-center gap-1 flex-nowrap">
-          <button id="page-prev-btn" onclick="changeTaskPage(-1)" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg chrome-badge font-bold disabled:opacity-40">Prev</button>
-          <div id="page-numbers-container" class="flex items-center justify-center gap-1 flex-nowrap"></div>
-          <button id="page-next-btn" onclick="changeTaskPage(1)" class="shrink-0 whitespace-nowrap px-2 py-1.5 rounded-lg chrome-badge font-bold disabled:opacity-40">Next</button>
-        </div>
+        <p class="text-slate-500">Navigate each status column independently.</p>
       </div>
     </section>
 
@@ -1841,7 +1884,7 @@
       selectedDomain: 'All',
       searchQuery: '',
       sortBy: 'default',
-      currentPage: 1,
+      taskPages: { available: 1, inProgress: 1, completed: 1 },
       pageSize: 20,
       profile: {
         name: '',
@@ -1938,7 +1981,7 @@
 
     function filterTasksByDomain(domain) {
       state.selectedDomain = domain;
-      state.currentPage = 1;
+      resetTaskBoardPages();
       switchView('tasks');
     }
 
@@ -2006,8 +2049,8 @@
 
       const safeCode = escapeHtml(task.code);
       return `
-        <div data-task-code="${safeCode}" onclick="handleTaskAction(this.dataset.taskCode)"
-             class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+        <div data-task-code="${safeCode}" ${isCompleted ? '' : 'onclick="handleTaskAction(this.dataset.taskCode)"'}
+             class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl border transition-all ${isCompleted ? 'cursor-default' : 'cursor-pointer'} ${
                !unlocked
                  ? 'bg-slate-200/75 border-slate-300/80 opacity-85 hover:opacity-100'
                  : isCompleted
@@ -2101,6 +2144,21 @@
         });
     }
 
+    function getTaskStatusGroups(taskEntries) {
+      const groups = { available: [], inProgress: [], completed: [] };
+      taskEntries.forEach((entry) => {
+        const { task } = entry;
+        if (task.status === 'Completed') groups.completed.push(entry);
+        else if (isTaskUnlocked(task)) groups.inProgress.push(entry);
+        else groups.available.push(entry);
+      });
+      return groups;
+    }
+
+    function resetTaskBoardPages() {
+      state.taskPages = { available: 1, inProgress: 1, completed: 1 };
+    }
+
     function renderTasksBoard() {
       const taskDomains = Array.from(new Set(state.tasks.map((t) => t.domain).filter(Boolean)));
       const domains = ['All', ...(taskDomains.length ? taskDomains : ['Surveys & Research', 'NLP & Swahili QA', 'Document OCR', 'Geo & Maps', 'Audio & Speech'])];
@@ -2117,92 +2175,79 @@
       }
 
       const filtered = getFilteredTasks();
-      const totalItems = filtered.length;
-      const totalPages = Math.max(1, Math.ceil(totalItems / state.pageSize));
-      if (state.currentPage > totalPages) state.currentPage = totalPages;
-
+      const taskGroups = getTaskStatusGroups(filtered);
       const bonusUnlockCodes = getBonusUnlockCodes(filtered);
-      const startIdx = (state.currentPage - 1) * state.pageSize;
-      const pageSlice = filtered.slice(startIdx, startIdx + state.pageSize);
+      const taskColumns = [
+        { key: 'available', id: 'available', label: 'available' },
+        { key: 'inProgress', id: 'in-progress', label: 'in-progress' },
+        { key: 'completed', id: 'completed', label: 'completed' }
+      ];
 
-      const gridEl = document.getElementById('tasks-grid');
-      if (gridEl) {
-        gridEl.innerHTML = pageSlice.length
-          ? pageSlice.map(({ task }) => buildCompactTaskRowHTML(task, bonusUnlockCodes.has(task.code))).join('')
-          : `<div class="titanium-card rounded-2xl p-6 text-center text-xs text-slate-500">No microtasks match your current filter.</div>`;
-      }
+      taskColumns.forEach(({ key, id, label }) => {
+        const entries = taskGroups[key];
+        const totalPages = Math.max(1, Math.ceil(entries.length / state.pageSize));
+        const currentPage = Math.min(Math.max(1, state.taskPages[key] || 1), totalPages);
+        state.taskPages[key] = currentPage;
+        const startIdx = (currentPage - 1) * state.pageSize;
+        const pageEntries = entries.slice(startIdx, startIdx + state.pageSize);
 
-      const rangeEl = document.getElementById('pagination-range-label');
-      if (rangeEl) {
-        const from = totalItems === 0 ? 0 : startIdx + 1;
-        const to = Math.min(startIdx + state.pageSize, totalItems);
-        rangeEl.textContent = `Showing ${from}–${to} tasks`;
-      }
+        const countEl = document.getElementById(`task-count-${id}`);
+        if (countEl) countEl.textContent = entries.length;
 
-      const prevBtn = document.getElementById('page-prev-btn');
-      const nextBtn = document.getElementById('page-next-btn');
-      if (prevBtn) prevBtn.disabled = state.currentPage <= 1;
-      if (nextBtn) nextBtn.disabled = state.currentPage >= totalPages;
-
-      const pagesContainer = document.getElementById('page-numbers-container');
-      if (pagesContainer) {
-        const buttons = [];
-        const visiblePages = [...new Set([1, state.currentPage, totalPages])].sort((a, b) => a - b);
-        let previousPage = 0;
-        for (const page of visiblePages) {
-          if (previousPage && page - previousPage > 1) {
-            buttons.push('<span class="px-0.5 text-slate-400" aria-hidden="true">…</span>');
-          }
-          const isCurrent = page === state.currentPage;
-          buttons.push(
-            `<button onclick="goToTaskPage(${page})" aria-label="Go to page ${page}" ${
-              isCurrent ? 'aria-current="page"' : ''
-            } class="w-6 h-7 shrink-0 rounded-lg font-mono text-xs font-extrabold ${
-              isCurrent ? 'gold-foil text-slate-900' : 'chrome-badge hover:border-amber-400'
-            }">${page}</button>`
-          );
-          previousPage = page;
+        const listEl = document.getElementById(`tasks-${id}-list`);
+        if (listEl) {
+          listEl.innerHTML = pageEntries.length
+            ? pageEntries.map(({ task }) => buildCompactTaskRowHTML(task, bonusUnlockCodes.has(task.code))).join('')
+            : `<div class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500">${
+                filtered.length ? 'No more tasks in this status.' : 'No tasks match the current filters.'
+              }</div>`;
         }
-        pagesContainer.innerHTML = buttons.join('');
-      }
+
+        const pageLabel = document.getElementById(`task-page-${id}`);
+        if (pageLabel) pageLabel.textContent = `Page ${currentPage} of ${totalPages}`;
+
+        const previousButton = document.getElementById(`task-prev-${id}`);
+        const nextButton = document.getElementById(`task-next-${id}`);
+        if (previousButton) previousButton.disabled = currentPage <= 1;
+        if (nextButton) nextButton.disabled = currentPage >= totalPages;
+      });
     }
 
     function handleTaskSearch(val) {
       state.searchQuery = val;
-      state.currentPage = 1;
+      resetTaskBoardPages();
       renderTasksBoard();
     }
 
     function handleTaskSort(val) {
       state.sortBy = val;
-      state.currentPage = 1;
+      resetTaskBoardPages();
       renderTasksBoard();
     }
 
     function handleTaskPageSize(val) {
       const pageSize = Number(val);
       if (![10, 20, 30].includes(pageSize)) {
-        showToast('Invalid Page Size', 'Choose 10, 20, or 30 tasks per page.', 'error');
+        showToast('Invalid Page Size', 'Choose 10, 20, or 30 tasks per status.', 'error');
         return;
       }
       state.pageSize = pageSize;
-      state.currentPage = 1;
+      resetTaskBoardPages();
       renderTasksBoard();
     }
 
-    function goToTaskPage(page) {
-      state.currentPage = page;
-      renderTasksBoard();
-    }
+    function changeTaskPage(status, delta) {
+      const taskGroups = getTaskStatusGroups(getFilteredTasks());
+      if (!Object.prototype.hasOwnProperty.call(taskGroups, status)) return;
 
-    function changeTaskPage(delta) {
-      const filtered = getFilteredTasks();
-      const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
-      if (delta > 0 && state.currentPage >= totalPages) {
-        showToast('No More Tasks', 'There are no additional tasks available right now.', 'info');
+      const totalPages = Math.max(1, Math.ceil(taskGroups[status].length / state.pageSize));
+      const currentPage = Math.min(Math.max(1, state.taskPages[status] || 1), totalPages);
+      if (delta > 0 && currentPage >= totalPages) {
+        showToast('No More Tasks', `There are no more ${status} tasks to show.`, 'info');
         return;
       }
-      state.currentPage = Math.min(totalPages, Math.max(1, state.currentPage + delta));
+
+      state.taskPages[status] = Math.min(totalPages, Math.max(1, currentPage + delta));
       renderTasksBoard();
     }
 
@@ -2225,6 +2270,7 @@
         } catch (error) {
           if (/INSUFFICIENT_CREDITS|need 2 credits/i.test(error.message)) {
             openUnlockModal(true);
+            return;
           } else {
             showToast('Unable to Unlock Task', error.message, 'error');
             return;
@@ -2233,7 +2279,7 @@
       }
 
       state.activeTaskCode = taskCode;
-      state.currentPage = 1;
+      resetTaskBoardPages();
       renderTasksBoard();
       state.selectedClassification = task.options[0];
       state.qaWrittenResponse = '';
