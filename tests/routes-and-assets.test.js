@@ -20,6 +20,25 @@ test('worker public assets stay synchronized with root HTML and vendor bundle', 
   assert.ok(!indexRoot.includes('microtasks.kazipulse.workers.dev'), 'index.html must not hardcode workers.dev host');
 });
 
+test('worker rewrites the admin route to its static page', () => {
+  const workerSource = fs.readFileSync(path.join(rootDir, 'src', 'index.js'), 'utf8');
+  const start = workerSource.indexOf('function resolveAssetPathname(');
+  const end = workerSource.indexOf('\n}', start) + 2;
+  assert.ok(start >= 0 && end > start, 'worker asset path resolver must exist');
+
+  const context = {};
+  vm.runInNewContext(
+    `${workerSource.slice(start, end)}\nthis.resolveAssetPathname = resolveAssetPathname;`,
+    context
+  );
+
+  assert.equal(context.resolveAssetPathname('/admin'), '/admin.html');
+  assert.equal(context.resolveAssetPathname('/admin/'), '/admin.html');
+  assert.equal(context.resolveAssetPathname('/admin.html'), '/admin.html');
+  assert.equal(context.resolveAssetPathname('/invite/KP-TEST123'), '/');
+  assert.equal(context.resolveAssetPathname('/other'), '/other');
+});
+
 test('task board offers 10, 20, and 30 tasks per page with next navigation', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
@@ -36,6 +55,17 @@ test('dashboard omits the open task pool card', () => {
 
   assert.doesNotMatch(indexRoot, /Open Task Pool|kpi-open-count|kpi-open-pool|openPoolKES/);
   assert.match(indexRoot, /<!-- 3 KPI Cards -->[\s\S]*?grid-cols-2 lg:grid-cols-3/);
+});
+
+test('starter tasks offer a direct route to the task board', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const featuredTasksStart = indexRoot.indexOf('<h3 class="font-display text-base font-bold text-slate-900">Starter &amp; Priority Microtasks</h3>');
+  const featuredTasksEnd = indexRoot.indexOf('<!-- Referral call-to-action -->', featuredTasksStart);
+  assert.ok(featuredTasksStart >= 0 && featuredTasksEnd > featuredTasksStart, 'featured task card must exist');
+
+  const featuredTasksCard = indexRoot.slice(featuredTasksStart, featuredTasksEnd);
+  assert.match(featuredTasksCard, /id="featured-tasks-list"/);
+  assert.match(featuredTasksCard, /onclick="switchView\('tasks'\)"[^>]*>[\s\S]*?Proceed to Task Board/);
 });
 
 test('customer-facing balances and rates use dollars outside the withdrawal flow', () => {

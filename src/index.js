@@ -71,6 +71,12 @@ function withSecurityHeaders(response, supabaseUrl) {
   });
 }
 
+function resolveAssetPathname(pathname) {
+  if (pathname === '/admin' || pathname === '/admin/') return '/admin.html';
+  if (pathname === '/invite' || pathname.startsWith('/invite/')) return '/';
+  return pathname;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -97,9 +103,10 @@ export default {
       }
     }
 
-    const assetRequest = url.pathname === '/invite' || url.pathname.startsWith('/invite/')
-      ? new Request(new URL('/', request.url), request)
-      : request;
+    const assetPathname = resolveAssetPathname(url.pathname);
+    const assetRequest = assetPathname === url.pathname
+      ? request
+      : new Request(new URL(assetPathname, request.url), request);
     const response = await env.ASSETS.fetch(assetRequest);
     return withSecurityHeaders(response, env.SUPABASE_URL);
   }
