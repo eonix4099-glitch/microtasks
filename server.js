@@ -315,6 +315,7 @@ app.get(
       user: { ...profile, email: req.authUser.email },
       unlockedTaskCodes: (unlocks.data || []).map((row) => row.task_code),
       completedTaskCodes: (submissions.data || []).map((row) => row.task_code),
+      totalEarnedKES: (submissions.data || []).reduce((total, row) => total + Number(row.payout_kes || 0), 0),
       payoutRequests: payouts.data || [],
       alerts: alerts.data || [],
       referralHistory,

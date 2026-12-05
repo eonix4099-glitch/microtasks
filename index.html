@@ -449,7 +449,7 @@
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Available Wallet</p>
               </div>
               <p id="dropdown-balance-display" class="font-mono text-base font-extrabold gold-text">$0.00</p>
-              <p id="dropdown-credits-display" class="font-mono text-[11px] font-bold text-emerald-700 mt-0.5">Task Credits: 0</p>
+              <p id="dropdown-total-earned-display" class="font-mono text-[11px] font-bold text-emerald-700 mt-0.5">Total Earned: KES 0.00</p>
             </div>
             <button onclick="closeBalanceMenu(); openUnlockModal(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-950 bg-amber-50/90 hover:bg-amber-100 transition-colors text-left">
               <span class="w-6 h-6 rounded-lg gold-foil flex items-center justify-center font-mono text-[11px] font-extrabold">+C</span>
@@ -1484,6 +1484,7 @@
           referralCode: user.referral_code
         };
         state.balanceKES = Number(user.wallet_kes || 0);
+        state.totalEarnedKES = Number(me.totalEarnedKES || 0);
         state.creditBalance = Number(user.credit_balance || 0);
         state.referrals.earnedUSD = Number(user.referral_earned_usd || 0);
         state.referrals.history = (me.referralHistory || []).map((row) => ({
@@ -1567,6 +1568,7 @@
     async function refreshAccountData() {
       const me = await apiRequest('/api/me');
       state.balanceKES = Number(me.user.wallet_kes || 0);
+      state.totalEarnedKES = Number(me.totalEarnedKES || 0);
       state.creditBalance = Number(me.user.credit_balance || 0);
       state.referrals.earnedUSD = Number(me.user.referral_earned_usd || 0);
       state.unlockedTaskCodes = Object.fromEntries(me.unlockedTaskCodes.map((code) => [code, true]));
@@ -1895,6 +1897,7 @@
     const state = {
       currentView: 'overview',
       balanceKES: 0,
+      totalEarnedKES: 0,
       creditBalance: 0,
       unlockedTaskCodes: {},
       tasks: [],
@@ -2015,7 +2018,7 @@
       const modalAvailEl = document.getElementById('payout-modal-avail');
 
       const headerCreditsEl = document.getElementById('header-credits-balance');
-      const dropdownCreditsEl = document.getElementById('dropdown-credits-display');
+      const dropdownTotalEarnedEl = document.getElementById('dropdown-total-earned-display');
       const kpiCreditsEl = document.getElementById('kpi-credits-balance');
       const tasksCreditPill = document.getElementById('tasks-board-credit-pill');
 
@@ -2042,10 +2045,8 @@
           headerCreditsEl.classList.add('balance-pop');
         }
       }
-      if (dropdownCreditsEl) {
-        dropdownCreditsEl.textContent = `Task Credit Value: ${formatKES(
-          state.creditBalance * CREDIT_PRICE_USD * KES_PER_USD
-        )}`;
+      if (dropdownTotalEarnedEl) {
+        dropdownTotalEarnedEl.textContent = `Total Earned: ${formatKES(state.totalEarnedKES)}`;
       }
       if (kpiCreditsEl) {
         kpiCreditsEl.textContent = state.creditBalance;
