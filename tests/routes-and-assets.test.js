@@ -343,7 +343,7 @@ test('customer-facing balances and rates use dollars outside the withdrawal flow
   const balanceSync = functionBody('syncBalanceUI', '\n    function buildCompactTaskRowHTML(');
   const unlockModal = functionBody('openUnlockModal', '\n    function closeUnlockModal()');
   const qaSummary = functionBody('updateQAPayoutSummary', '\n    async function submitQATask()');
-  const ledger = functionBody('renderLedger', '\n    // --- M-Pesa B2C Withdrawal Modal');
+  const ledger = functionBody('renderLedger', '\n    function renderPayoutHistory()');
   const referralView = functionBody('renderReferralsView', '\n    async function copyReferralLink()');
   const creditModalStart = indexRoot.indexOf('<div id="unlock-modal"');
   const withdrawalModalStart = indexRoot.indexOf('<!-- MODAL 2: SCHEDULED M-PESA B2C WITHDRAWAL');
@@ -395,6 +395,42 @@ test('wallet dropdown shows total task earnings separately from task credits', (
 
   assert.equal(elements['dropdown-total-earned-display'].textContent, 'Total Earned: KES 2,463.65');
   assert.equal(elements['header-credits-balance'].textContent, 194);
+});
+
+test('overview renders recent payout requests with amount and status', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    function renderPayoutHistory()');
+  const end = indexRoot.indexOf('\n    // --- M-Pesa B2C Withdrawal Modal', start);
+  assert.ok(start >= 0 && end > start, 'payout history renderer must exist');
+
+  const list = { innerHTML: '' };
+  const context = {
+    state: {
+      payoutRequests: [{
+        status: 'Processing',
+        mpesa_phone: '+254712345678',
+        amount_kes: 500,
+        requested_at: '2026-12-01T10:00:00.000Z'
+      }]
+    },
+    document: { getElementById: () => list },
+    escapeHtml: (value) => String(value).replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]),
+    formatKenyanPhoneDisplay: (phone) => phone,
+    formatKES: (amount) => `KES ${amount.toFixed(2)}`
+  };
+  vm.runInNewContext(`${indexRoot.slice(start, end)}\nthis.renderPayoutHistory = renderPayoutHistory;`, context);
+  context.renderPayoutHistory();
+
+  assert.match(list.innerHTML, /M-Pesa withdrawal/);
+  assert.match(list.innerHTML, /\+254712345678/);
+  assert.match(list.innerHTML, /KES 500\.00/);
+  assert.match(list.innerHTML, /Processing/);
 });
 
 test('login forms report unavailable authentication clients instead of throwing', async () => {
