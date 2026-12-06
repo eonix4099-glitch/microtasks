@@ -941,6 +941,8 @@ test('Credit checkout offers four payment options that open Paystack', () => {
 
   assert.ok(paymentOptions);
   assert.match(indexRoot, /max-w-2xl w-full max-h-\[90vh\]/);
+  assert.equal((paymentOptions[0].match(/class="[^"]*payment-method-option/g) || []).length, 4);
+  assert.match(indexRoot, /\.payment-method-option\s*\{[^}]*color:\s*#fff;/);
   for (const [id, label] of [
     ['mpesa', 'M-Pesa'],
     ['till', 'Till'],

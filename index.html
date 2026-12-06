@@ -106,6 +106,27 @@
       transform: translateY(-1px);
     }
 
+    .payment-method-option {
+      background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+      color: #fff;
+      border: 1px solid #064e3b;
+      box-shadow:
+        0 5px 14px -4px rgba(6, 95, 70, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .payment-method-option:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 7px 18px -4px rgba(6, 95, 70, 0.48);
+      transform: translateY(-1px);
+    }
+
+    .payment-method-option:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 3px;
+    }
+
     .emerald-text {
       background: linear-gradient(135deg, #047857 0%, #10b981 55%, #065f46 100%);
       -webkit-background-clip: text;
@@ -1245,16 +1266,16 @@
           <p class="text-xs text-slate-600">Each option opens the secure Paystack checkout.</p>
         </div>
         <div id="paystack-payment-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button type="button" id="paystack-option-mpesa" onclick="initiatePaystackCreditCheckout()" class="min-h-14 rounded-xl emerald-foil px-3 py-3 text-sm font-extrabold">
+          <button type="button" id="paystack-option-mpesa" onclick="initiatePaystackCreditCheckout()" class="payment-method-option min-h-16 rounded-2xl px-3 py-3 font-display text-lg font-bold tracking-wide">
             M-Pesa
           </button>
-          <button type="button" id="paystack-option-till" onclick="initiatePaystackCreditCheckout()" class="min-h-14 rounded-xl emerald-foil px-3 py-3 text-sm font-extrabold">
+          <button type="button" id="paystack-option-till" onclick="initiatePaystackCreditCheckout()" class="payment-method-option min-h-16 rounded-2xl px-3 py-3 font-display text-lg font-bold tracking-wide">
             Till
           </button>
-          <button type="button" id="paystack-option-paybill" onclick="initiatePaystackCreditCheckout()" class="min-h-14 rounded-xl emerald-foil px-3 py-3 text-sm font-extrabold">
+          <button type="button" id="paystack-option-paybill" onclick="initiatePaystackCreditCheckout()" class="payment-method-option min-h-16 rounded-2xl px-3 py-3 font-display text-lg font-bold tracking-wide">
             Paybill
           </button>
-          <button type="button" id="paystack-option-card" onclick="initiatePaystackCreditCheckout()" class="min-h-14 rounded-xl emerald-foil px-3 py-3 text-sm font-extrabold">
+          <button type="button" id="paystack-option-card" onclick="initiatePaystackCreditCheckout()" class="payment-method-option min-h-16 rounded-2xl px-3 py-3 font-display text-lg font-bold tracking-wide">
             Card
           </button>
         </div>
