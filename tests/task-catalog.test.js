@@ -10,6 +10,7 @@ test('organized task catalogs contain valid and unique task records', () => {
   assert.equal(files.length, 2);
 
   const codes = new Set();
+  const payoutRates = new Set();
   let taskCount = 0;
 
   for (const file of files) {
@@ -26,10 +27,12 @@ test('organized task catalogs contain valid and unique task records', () => {
       assert.ok(task.writingGuidance);
       assert.ok(Array.isArray(task.options));
       assert.ok(Array.isArray(task.rules));
-      assert.ok(task.payoutKES > 0 && task.payoutKES <= 500);
+      assert.ok(task.payoutKES >= 65 && task.payoutKES <= 650);
+      payoutRates.add(task.payoutKES);
       assert.ok(task.estMinutes > 0);
     }
   }
 
   assert.equal(taskCount, 600);
+  assert.deepEqual([...payoutRates].sort((a, b) => a - b), [93, 110, 126]);
 });

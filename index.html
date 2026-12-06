@@ -628,7 +628,7 @@
         <div onclick="filterTasksByDomain('Surveys & Research')" class="titanium-card hover:gold-border rounded-2xl p-5 cursor-pointer transition-all space-y-2">
           <span class="px-2.5 py-1 rounded-lg emerald-foil font-mono text-[11px] font-extrabold">SURVEYS &amp; POLLS</span>
           <h3 class="font-display text-lg font-bold text-slate-900">Opinion &amp; Product Studies</h3>
-          <p class="text-xs text-slate-600">Short opinion polls, demographic questionnaires, and consumer product feedback ($0.10–$3.00).</p>
+          <p class="text-xs text-slate-600">Short opinion polls, demographic questionnaires, and consumer product feedback ($0.50–$5.00 depending on task complexity).</p>
         </div>
         <div onclick="filterTasksByDomain('NLP & Swahili QA')" class="titanium-card hover:gold-border rounded-2xl p-5 cursor-pointer transition-all space-y-2">
           <span class="px-2.5 py-1 rounded-lg chrome-badge font-mono text-[11px] font-bold">NLP &amp; SWAHILI</span>
@@ -1319,10 +1319,10 @@
 
       <div class="space-y-1.5">
         <label for="withdraw-amount-input" class="block text-xs font-bold text-slate-700">Withdrawal Amount (KES)</label>
-        <input id="withdraw-amount-input" type="number" min="100" step="50" value=""
+        <input id="withdraw-amount-input" type="number" min="2600" step="50" value=""
                class="w-full steel-well px-3.5 py-2.5 rounded-xl font-mono text-sm font-extrabold text-slate-900 focus:outline-none" />
         <p class="text-[11px] text-amber-800 font-medium">
-          All payout requests enter <strong>Processing</strong> status immediately and are settled externally on our scheduled payment cycle.
+          Minimum withdrawal is <strong>$20.00 (KES 2,600)</strong>. Requests enter <strong>Processing</strong> and are settled externally on our scheduled payment cycle.
         </p>
       </div>
 
@@ -1361,11 +1361,23 @@
   <script>
     // --- Currency & Credit Economics (1 Credit = $0.04 | 2 Credits/Unlock) ---
     const KES_PER_USD = 130;
+    const MIN_TASK_PAYOUT_USD = 0.50;
+    const MAX_TASK_PAYOUT_USD = 5.00;
+    const MIN_WITHDRAWAL_USD = 20;
+    const MIN_WITHDRAWAL_KES = MIN_WITHDRAWAL_USD * KES_PER_USD;
     const CREDIT_PRICE_USD = 0.04;
     const MIN_CREDIT_DEPOSIT = 50;
     const INITIAL_BONUS_CREDITS = 6;
     const CREDITS_PER_TASK_UNLOCK = 2;
     const MIN_QA_WORDS = 70;
+
+    function scaleTaskPayoutUSD(legacyPayoutUSD) {
+      // Rebase existing complexity tiers from $0.10-$3.00 onto the $0.50-$5.00 range.
+      const sourceRange = 3.00 - 0.10;
+      const targetRange = MAX_TASK_PAYOUT_USD - MIN_TASK_PAYOUT_USD;
+      const scaled = MIN_TASK_PAYOUT_USD + ((legacyPayoutUSD - 0.10) / sourceRange) * targetRange;
+      return Number(Math.min(MAX_TASK_PAYOUT_USD, Math.max(MIN_TASK_PAYOUT_USD, scaled)).toFixed(2));
+    }
 
     let supabaseClient = null;
     let supabaseInitializationError = '';
@@ -1837,8 +1849,8 @@
         code: '5f8d0d55b54764421b7156c4',
         title: 'Quick Consumer Poll: Mobile Money App Preferences',
         domain: 'Surveys & Research',
-        payoutUSD: 0.45,
-        payoutKES: Math.round(0.45 * KES_PER_USD), // KES 59
+        payoutUSD: scaleTaskPayoutUSD(0.45),
+        payoutKES: Math.round(scaleTaskPayoutUSD(0.45) * KES_PER_USD),
         estMinutes: 3,
         status: 'In Progress',
         prompt: 'Short Consumer Study (3 mins): Which feature matters most when sending daily M-Pesa or mobile wallet transfers in Kenya?',
@@ -1854,8 +1866,8 @@
         code: '5f8d0d55b54764421b7156c5',
         title: 'Swahili-English Code-Switch Intent Tagging',
         domain: 'NLP & Swahili QA',
-        payoutUSD: 0.50,
-        payoutKES: Math.round(0.50 * KES_PER_USD), // KES 65
+        payoutUSD: scaleTaskPayoutUSD(0.50),
+        payoutKES: Math.round(scaleTaskPayoutUSD(0.50) * KES_PER_USD),
         estMinutes: 3,
         status: 'Open',
         prompt: 'Utterance: "Niaje bro, nitumie hiyo float kwa M-Pesa kabla sijaingia matatu ya Rongai." — Identify the primary user intent.',
@@ -1871,8 +1883,8 @@
         code: '5f8d0d55b54764421b7156c6',
         title: 'Lipa Na M-Pesa Till Slip Total Verification',
         domain: 'Document OCR',
-        payoutUSD: 0.40,
-        payoutKES: Math.round(0.40 * KES_PER_USD), // KES 52
+        payoutUSD: scaleTaskPayoutUSD(0.40),
+        payoutKES: Math.round(scaleTaskPayoutUSD(0.40) * KES_PER_USD),
         estMinutes: 3,
         status: 'Open',
         prompt: 'Receipt Snippet: "TILL 849201 • NAIVAS WESTLANDS • SUBTOTAL: 1,420.00 • VAT 16%: 227.20 • TOTAL PAID: KES 1,647.20" — Verify OCR arithmetic.',
@@ -2049,7 +2061,8 @@
         const template = QUESTION_BANK[(globalIdx - STARTER_TASKS.length) % QUESTION_BANK.length];
         const batchCycle = Math.floor((globalIdx - STARTER_TASKS.length) / QUESTION_BANK.length) + 1;
         const variance = ((globalIdx % 5) - 2) * 0.05;
-        const clampedUSD = Math.min(3.00, Math.max(0.10, Number((template.payoutUSD + variance).toFixed(2))));
+        const sourcePayoutUSD = Math.min(3.00, Math.max(0.10, Number((template.payoutUSD + variance).toFixed(2))));
+        const clampedUSD = scaleTaskPayoutUSD(sourcePayoutUSD);
         const payoutKES = Math.max(13, Math.round(clampedUSD * KES_PER_USD));
 
         batch.push({
@@ -3048,8 +3061,8 @@
     async function confirmMpesaWithdrawal() {
       const input = document.getElementById('withdraw-amount-input');
       const amount = Number(input.value);
-      if (!amount || amount < 100) {
-        showToast('Minimum KES 100', 'Please enter a withdrawal amount of at least KES 100.00.', 'info');
+      if (!amount || amount < MIN_WITHDRAWAL_KES) {
+        showToast('Minimum $20 Withdrawal', 'Enter at least KES 2,600 ($20.00) to request a payout.', 'info');
         return;
       }
       if (amount > state.balanceKES) {

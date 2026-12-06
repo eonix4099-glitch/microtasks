@@ -76,7 +76,9 @@ const app = express();
 app.set('trust proxy', 1);
 const CREDITS_PER_TASK_UNLOCK = 2;
 const MIN_QA_WORDS = 70;
-const MIN_WITHDRAWAL_KES = 100;
+const KES_PER_USD = 130;
+const MIN_WITHDRAWAL_USD = 20;
+const MIN_WITHDRAWAL_KES = MIN_WITHDRAWAL_USD * KES_PER_USD;
 
 app.use(
   helmet({
@@ -191,7 +193,7 @@ function apiFailure(res, error, defaultStatus = 400) {
     ACCOUNT_INACTIVE: [403, 'This account is not active.'],
     PERMISSION_REVOKED: [403, 'This account is not allowed to perform this action.'],
     BALANCE_SUSPENDED: [423, 'Your wallet balance cannot process payouts.'],
-    MINIMUM_PAYOUT: [400, `Minimum withdrawal amount is KES ${MIN_WITHDRAWAL_KES}.`],
+    MINIMUM_PAYOUT: [400, `Minimum withdrawal amount is KES ${MIN_WITHDRAWAL_KES} ($20.00).`],
     INSUFFICIENT_BALANCE: [400, 'Requested amount exceeds the available wallet balance.'],
     INVALID_PHONE: [400, 'Enter a valid Kenyan mobile number.'],
     UNKNOWN_TRANSACTION: [404, 'Unknown payment reference.'],
@@ -656,7 +658,7 @@ app.post(
       : normalizeKenyanPhone(profile.mpesa_phone);
     if (!phone) return res.status(400).json({ ok: false, error: 'Enter a valid Kenyan mobile number.' });
     if (!Number.isFinite(amount) || amount < MIN_WITHDRAWAL_KES) {
-      return res.status(400).json({ ok: false, error: `Minimum withdrawal amount is KES ${MIN_WITHDRAWAL_KES}.` });
+      return res.status(400).json({ ok: false, error: `Minimum withdrawal amount is KES ${MIN_WITHDRAWAL_KES} ($20.00).` });
     }
     const { data, error } = await supabase.rpc('request_payout', {
       p_user_id: req.authUser.id,

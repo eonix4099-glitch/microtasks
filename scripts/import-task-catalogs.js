@@ -29,7 +29,7 @@ function validateCatalog(fileName, catalog) {
         throw new Error(`${fileName}: task ${index + 1} is missing ${field}`);
       }
     }
-    if (!Number.isFinite(Number(task.payoutKES)) || Number(task.payoutKES) <= 0 || Number(task.payoutKES) > 500) {
+    if (!Number.isFinite(Number(task.payoutKES)) || Number(task.payoutKES) < 65 || Number(task.payoutKES) > 650) {
       throw new Error(`${fileName}: task ${task.code} has an invalid payoutKES`);
     }
     if (!Number.isInteger(Number(task.estMinutes)) || Number(task.estMinutes) <= 0) {

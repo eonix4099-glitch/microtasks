@@ -368,6 +368,34 @@ test('customer-facing balances and rates use dollars outside the withdrawal flow
   assert.match(indexRoot, /Withdrawal Amount \(KES\)/);
 });
 
+test('task payout scaling uses a $0.50 to $5.00 complexity range and $20 withdrawal minimum', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
+  const migration = fs.readFileSync(
+    path.join(rootDir, 'supabase', 'migrations', '20261206000100_revise_task_pricing_and_withdrawal_min.sql'),
+    'utf8'
+  );
+  const start = indexRoot.indexOf('    const KES_PER_USD = 130;');
+  const end = indexRoot.indexOf('\n    let supabaseClient = null;', start);
+  assert.ok(start >= 0 && end > start, 'pricing constants and helper must exist');
+
+  const context = {};
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.scaleTaskPayoutUSD = scaleTaskPayoutUSD;`,
+    context
+  );
+
+  assert.equal(context.scaleTaskPayoutUSD(0.1), 0.5);
+  assert.equal(context.scaleTaskPayoutUSD(3), 5);
+  assert.match(indexRoot, /MIN_WITHDRAWAL_USD = 20/);
+  assert.match(indexRoot, /withdraw-amount-input" type="number" min="2600"/);
+  assert.match(indexRoot, /amount < MIN_WITHDRAWAL_KES/);
+  assert.match(serverSource, /const MIN_WITHDRAWAL_USD = 20/);
+  assert.match(serverSource, /const MIN_WITHDRAWAL_KES = MIN_WITHDRAWAL_USD \* KES_PER_USD/);
+  assert.match(serverSource, /amount < MIN_WITHDRAWAL_KES/);
+  assert.match(migration, /p_amount_kes < 2600/);
+});
+
 test('wallet dropdown shows total task earnings separately from task slots', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    function syncBalanceUI(');
