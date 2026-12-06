@@ -951,6 +951,8 @@ app.get('/invite', (_req, res) => res.sendFile(path.join(__dirname, 'index.html'
 app.get('/invite/:referralCode', (_req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.get('/admin', (_req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('/admin.html', (_req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
+app.get('/withdrawal-history', (_req, res) => res.sendFile(path.join(__dirname, 'withdrawal-history.html')));
+app.get('/withdrawal-history.html', (_req, res) => res.sendFile(path.join(__dirname, 'withdrawal-history.html')));
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ ok: false, error: 'API endpoint not found.' });

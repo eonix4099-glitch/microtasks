@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Withdrawal History — KaziPulse</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.14), transparent 38%),
+        linear-gradient(145deg, #f3f5f9 0%, #e4e8f0 52%, #dce2ec 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .titanium-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 245, 249, 0.92) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .status-processing {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #fcd34d;
+    }
+
+    .status-failed {
+      background: #ffe4e6;
+      color: #9f1239;
+      border: 1px solid #fda4af;
+    }
+
+    .status-complete {
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+  </style>
+</head>
+<body>
+  <header class="border-b border-slate-200/80 bg-white/70 backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+      <a href="/" class="font-display text-lg font-bold text-slate-900">KaziPulse</a>
+      <a href="/" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+        Back to workspace
+      </a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+    <div>
+      <span class="font-mono text-[11px] font-extrabold tracking-wide text-emerald-700">EARNINGS</span>
+      <h1 class="font-display mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">Withdrawal History</h1>
+      <p class="mt-1 text-sm text-slate-600">Recent M-Pesa payout requests, amounts, and statuses.</p>
+    </div>
+
+    <section class="titanium-card rounded-2xl p-4 sm:p-6">
+      <div id="history-message" class="py-2 text-sm text-slate-600" role="status" aria-live="polite">Loading your withdrawal history…</div>
+      <a id="sign-in-link" href="/" class="hidden mt-2 inline-flex rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">
+        Return to KaziPulse to sign in
+      </a>
+      <div id="withdrawal-history-list" class="divide-y divide-slate-200/80"></div>
+    </section>
+  </main>
+
+  <script src="/vendor/supabase.js"></script>
+  <script>
+    const historyMessage = document.getElementById('history-message');
+    const historyList = document.getElementById('withdrawal-history-list');
+    const signInLink = document.getElementById('sign-in-link');
+
+    function setHistoryMessage(message, showSignIn) {
+      historyMessage.textContent = message;
+      signInLink.classList.toggle('hidden', !showSignIn);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+    }
+
+    function formatKES(amount) {
+      return `KES ${Number(amount).toLocaleString('en-KE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}`;
+    }
+
+    function formatKenyanPhoneDisplay(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      let local = digits;
+      if (local.startsWith('254')) local = local.slice(3);
+      if (local.startsWith('0')) local = local.slice(1);
+      local = local.slice(0, 9);
+      if (local.length === 9) {
+        return `+254 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
+      }
+      return raw ? `+254 ${raw}` : 'Phone number unavailable';
+    }
+
+    async function readJsonResponse(response) {
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.toLowerCase().includes('application/json')) {
+        throw new Error(`Server returned a non-JSON response (HTTP ${response.status}).`);
+      }
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        const error = new Error(data.error || `Request failed (HTTP ${response.status}).`);
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
+
+    async function fetchAccount(session) {
+      const response = await fetch('/api/me', {
+        headers: { Authorization: `Bearer ${session.access_token}` }
+      });
+      return readJsonResponse(response);
+    }
+
+    function renderWithdrawalHistory(requests) {
+      if (!requests.length) {
+        setHistoryMessage('You have not requested a withdrawal yet.', false);
+        return;
+      }
+
+      historyMessage.textContent = '';
+      historyList.innerHTML = requests.map((request) => {
+        const status = String(request.status || 'Unknown');
+        const isPending = /processing|pending/i.test(status);
+        const isFailed = /failed|rejected|cancelled/i.test(status);
+        const statusClass = isPending
+          ? 'status-processing'
+          : isFailed
+            ? 'status-failed'
+            : 'status-complete';
+        const requestedAt = new Date(request.requested_at);
+        const dateLabel = Number.isNaN(requestedAt.getTime())
+          ? 'Date unavailable'
+          : requestedAt.toLocaleString();
+        return `
+          <article class="flex items-start justify-between gap-3 py-4">
+            <div class="min-w-0">
+              <h2 class="text-sm font-bold text-slate-900">M-Pesa withdrawal</h2>
+              <p class="mt-0.5 text-sm text-slate-600">${escapeHtml(formatKenyanPhoneDisplay(request.mpesa_phone))}</p>
+              <p class="mt-1 text-xs text-slate-500">${escapeHtml(dateLabel)}</p>
+            </div>
+            <div class="shrink-0 space-y-1 text-right">
+              <p class="font-mono text-sm font-extrabold text-slate-900">${escapeHtml(formatKES(Number(request.amount_kes)))}</p>
+              <span class="inline-flex rounded-lg px-2 py-1 text-[11px] font-bold ${statusClass}">${escapeHtml(status)}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function loadWithdrawalHistory() {
+      try {
+        if (!window.supabase || !window.supabase.createClient) {
+          throw new Error('The sign-in service could not be loaded. Please try again later.');
+        }
+        const configResponse = await fetch('/api/config');
+        const config = await configResponse.json();
+        if (!configResponse.ok || !config.supabaseUrl || !config.supabaseAnonKey) {
+          throw new Error(config.error || 'Account configuration is unavailable.');
+        }
+
+        const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        if (!data.session) {
+          setHistoryMessage('Sign in to your KaziPulse account to view withdrawal history.', true);
+          return;
+        }
+
+        let account;
+        try {
+          account = await fetchAccount(data.session);
+        } catch (requestError) {
+          if (requestError.status !== 401) throw requestError;
+          const { data: refreshedData, error: refreshError } = await client.auth.refreshSession();
+          if (refreshError) throw refreshError;
+          if (!refreshedData.session) {
+            setHistoryMessage('Your session has expired. Sign in again to view withdrawal history.', true);
+            return;
+          }
+          account = await fetchAccount(refreshedData.session);
+        }
+
+        if (!Array.isArray(account.payoutRequests)) {
+          throw new Error('Withdrawal history is unavailable. Please try again later.');
+        }
+        renderWithdrawalHistory(account.payoutRequests);
+      } catch (error) {
+        setHistoryMessage(`Unable to load withdrawal history: ${error.message}`, false);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadWithdrawalHistory);
+  </script>
+</body>
+</html>

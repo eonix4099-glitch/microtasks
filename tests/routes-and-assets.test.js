@@ -7,15 +7,18 @@ const { spawn } = require('node:child_process');
 
 const rootDir = path.resolve(__dirname, '..');
 
-test('worker public assets stay synchronized with root HTML and vendor bundle', () => {
+test('worker public assets stay synchronized with root pages and vendor bundle', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const indexPublic = fs.readFileSync(path.join(rootDir, 'public', 'index.html'), 'utf8');
   const adminRoot = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8');
   const adminPublic = fs.readFileSync(path.join(rootDir, 'public', 'admin.html'), 'utf8');
+  const historyRoot = fs.readFileSync(path.join(rootDir, 'withdrawal-history.html'), 'utf8');
+  const historyPublic = fs.readFileSync(path.join(rootDir, 'public', 'withdrawal-history.html'), 'utf8');
   const vendorPublic = path.join(rootDir, 'public', 'vendor', 'supabase.js');
 
   assert.equal(indexPublic, indexRoot);
   assert.equal(adminPublic, adminRoot);
+  assert.equal(historyPublic, historyRoot);
   assert.ok(fs.existsSync(vendorPublic), 'public/vendor/supabase.js must exist');
   assert.ok(!indexRoot.includes('microtasks.kazipulse.workers.dev'), 'index.html must not hardcode workers.dev host');
 });
@@ -343,7 +346,7 @@ test('customer-facing balances and rates use dollars outside the withdrawal flow
   const balanceSync = functionBody('syncBalanceUI', '\n    function buildCompactTaskRowHTML(');
   const unlockModal = functionBody('openUnlockModal', '\n    function closeUnlockModal()');
   const qaSummary = functionBody('updateQAPayoutSummary', '\n    async function submitQATask()');
-  const ledger = functionBody('renderLedger', '\n    function renderPayoutHistory()');
+  const ledger = functionBody('renderLedger', '\n    // --- M-Pesa B2C Withdrawal Modal');
   const referralView = functionBody('renderReferralsView', '\n    async function copyReferralLink()');
   const creditModalStart = indexRoot.indexOf('<div id="unlock-modal"');
   const withdrawalModalStart = indexRoot.indexOf('<!-- MODAL 2: SCHEDULED M-PESA B2C WITHDRAWAL');
@@ -397,23 +400,27 @@ test('wallet dropdown shows total task earnings separately from task credits', (
   assert.equal(elements['header-credits-balance'].textContent, 194);
 });
 
-test('overview renders recent payout requests with amount and status', () => {
+test('wallet menu opens the standalone withdrawal history page', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
-  const start = indexRoot.indexOf('    function renderPayoutHistory()');
-  const end = indexRoot.indexOf('\n    // --- M-Pesa B2C Withdrawal Modal', start);
-  assert.ok(start >= 0 && end > start, 'payout history renderer must exist');
+  const historyPage = fs.readFileSync(path.join(rootDir, 'withdrawal-history.html'), 'utf8');
+  const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
 
-  const list = { innerHTML: '' };
+  assert.match(indexRoot, /<a href="\/withdrawal-history\.html" target="_blank" rel="noopener noreferrer"[^>]*>[\s\S]*?Withdrawal History[\s\S]*?<\/a>/);
+  assert.doesNotMatch(indexRoot, /id="payout-history-section"|id="payout-history-list"/);
+  assert.match(historyPage, /client\.auth\.getSession\(\)/);
+  assert.match(historyPage, /Authorization: `Bearer \$\{session\.access_token\}`/);
+  assert.match(serverSource, /app\.get\('\/withdrawal-history\.html'/);
+
+  const start = historyPage.indexOf('    function renderWithdrawalHistory(requests)');
+  const end = historyPage.indexOf('\n    async function loadWithdrawalHistory()', start);
+  assert.ok(start >= 0 && end > start, 'standalone page history renderer must exist');
+
+  const historyMessage = { textContent: '' };
+  const historyList = { innerHTML: '' };
   const context = {
-    state: {
-      payoutRequests: [{
-        status: 'Processing',
-        mpesa_phone: '+254712345678',
-        amount_kes: 500,
-        requested_at: '2026-12-01T10:00:00.000Z'
-      }]
-    },
-    document: { getElementById: () => list },
+    historyMessage,
+    historyList,
+    setHistoryMessage: (message) => { historyMessage.textContent = message; },
     escapeHtml: (value) => String(value).replace(/[&<>"']/g, (char) => ({
       '&': '&amp;',
       '<': '&lt;',
@@ -422,15 +429,22 @@ test('overview renders recent payout requests with amount and status', () => {
       "'": '&#39;'
     })[char]),
     formatKenyanPhoneDisplay: (phone) => phone,
-    formatKES: (amount) => `KES ${amount.toFixed(2)}`
+    formatKES: (amount) => `KES ${amount.toFixed(2)}`,
+    Date,
+    Number
   };
-  vm.runInNewContext(`${indexRoot.slice(start, end)}\nthis.renderPayoutHistory = renderPayoutHistory;`, context);
-  context.renderPayoutHistory();
+  vm.runInNewContext(`${historyPage.slice(start, end)}\nthis.renderWithdrawalHistory = renderWithdrawalHistory;`, context);
+  context.renderWithdrawalHistory([{
+    status: 'Processing',
+    mpesa_phone: '+254712345678',
+    amount_kes: 500,
+    requested_at: '2026-12-01T10:00:00.000Z'
+  }]);
 
-  assert.match(list.innerHTML, /M-Pesa withdrawal/);
-  assert.match(list.innerHTML, /\+254712345678/);
-  assert.match(list.innerHTML, /KES 500\.00/);
-  assert.match(list.innerHTML, /Processing/);
+  assert.match(historyList.innerHTML, /M-Pesa withdrawal/);
+  assert.match(historyList.innerHTML, /\+254712345678/);
+  assert.match(historyList.innerHTML, /KES 500\.00/);
+  assert.match(historyList.innerHTML, /Processing/);
 });
 
 test('login forms report unavailable authentication clients instead of throwing', async () => {
@@ -1071,7 +1085,7 @@ test('Express server serves /, /admin, /admin.html, /invite/:code, /vendor/supab
     assert.ok(serverModulePort > 0, `Expected positive listening port, got ${serverModulePort}`);
     const baseUrl = `http://127.0.0.1:${serverModulePort}`;
 
-    for (const route of ['/', '/admin', '/admin.html', '/invite', '/invite/KP-TEST123']) {
+    for (const route of ['/', '/admin', '/admin.html', '/withdrawal-history', '/withdrawal-history.html', '/invite', '/invite/KP-TEST123']) {
       const res = await fetch(`${baseUrl}${route}`);
       assert.equal(res.status, 200, `Expected 200 for ${route}`);
       assert.match(res.headers.get('content-type') || '', /text\/html/);

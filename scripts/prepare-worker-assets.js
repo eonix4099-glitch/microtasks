@@ -17,4 +17,5 @@ const supabaseBundle = path.join(
 fs.mkdirSync(vendorDir, { recursive: true });
 fs.copyFileSync(path.join(root, 'index.html'), path.join(publicDir, 'index.html'));
 fs.copyFileSync(path.join(root, 'admin.html'), path.join(publicDir, 'admin.html'));
+fs.copyFileSync(path.join(root, 'withdrawal-history.html'), path.join(publicDir, 'withdrawal-history.html'));
 fs.copyFileSync(supabaseBundle, path.join(vendorDir, 'supabase.js'));
