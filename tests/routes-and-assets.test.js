@@ -1022,7 +1022,9 @@ test('Credit checkout has one PAY button and clearly shows accepted methods', ()
   assert.match(indexRoot, /max-w-2xl w-full max-h-\[90vh\]/);
   assert.equal((paymentOptions[0].match(/class="[^"]*payment-method-option/g) || []).length, 1);
   assert.match(paymentOptions[0], /id="paystack-pay-button" onclick="initiatePaystackCreditCheckout\(\)"[^>]*>\s*PAY\s*<\/button>/);
-  assert.match(paymentOptions[0], /M-Pesa[\s\S]*?\|\s*<\/span>\s*Card/);
+  assert.match(paymentOptions[0], /text-lg font-extrabold text-emerald-700[\s\S]*?<svg aria-hidden="true" class="h-5 w-5"/);
+  assert.match(paymentOptions[0], /M-Pesa[\s\S]*?<span aria-hidden="true" class="text-slate-500">\|<\/span>/);
+  assert.match(paymentOptions[0], /<svg aria-hidden="true" class="h-4 w-4 text-slate-700"[\s\S]*?Card/);
   assert.match(indexRoot, /\.payment-method-option\s*\{[^}]*color:\s*#fff;/);
 });
 

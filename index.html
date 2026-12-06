@@ -1269,8 +1269,22 @@
           <button type="button" id="paystack-pay-button" onclick="initiatePaystackCreditCheckout()" class="payment-method-option min-h-16 w-full rounded-2xl px-3 py-3 font-display text-xl font-extrabold tracking-wide">
             PAY
           </button>
-          <p class="rounded-xl chrome-badge px-3 py-2 text-center text-sm font-bold text-slate-800">
-            M-Pesa <span class="px-1 text-slate-500">|</span> Card
+          <p class="flex items-center justify-center gap-3 rounded-xl chrome-badge px-3 py-2 text-center text-sm font-bold text-slate-800">
+            <span class="inline-flex items-center gap-1.5 text-lg font-extrabold text-emerald-700">
+              <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="6.5" y="2.5" width="11" height="19" rx="2" />
+                <path stroke-linecap="round" d="M10 5.5h4m-3 13h2" />
+              </svg>
+              M-Pesa
+            </span>
+            <span aria-hidden="true" class="text-slate-500">|</span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg aria-hidden="true" class="h-4 w-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="2.5" y="5" width="19" height="14" rx="2" />
+                <path stroke-linecap="round" d="M3 9h18" />
+              </svg>
+              Card
+            </span>
           </p>
         </div>
       </div>
