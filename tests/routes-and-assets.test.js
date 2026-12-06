@@ -968,6 +968,12 @@ test('Credit checkout uses the Paystack popup InlineJS flow', () => {
   assert.match(workerSource, /frame-src 'self' https:\/\/checkout\.paystack\.com/);
 });
 
+test('Task board tour tip aligns with its button', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  assert.match(indexRoot, /element: '#tour-task-board-cta',\s*popover:\s*\{[\s\S]*?side: 'top',\s*align: 'start'/);
+});
+
 test('Payment verification refreshes an expired session and keeps a pending reference for sign-in recovery', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
