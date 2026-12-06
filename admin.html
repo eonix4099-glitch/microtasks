@@ -150,7 +150,7 @@
             </div>
             <div class="text-right font-mono text-xs">
               <p id="sel-user-kes" class="font-extrabold text-amber-800">KES 0.00</p>
-              <p id="sel-user-credits" class="font-bold text-emerald-700">0 Credits</p>
+              <p id="sel-user-credits" class="font-bold text-emerald-700">0 Task Slots</p>
             </div>
           </div>
 
@@ -502,7 +502,7 @@
               </div>
               <div class="text-right font-mono text-xs shrink-0">
                 <p class="font-extrabold text-slate-900">KES ${Number(u.wallet_kes).toFixed(2)}</p>
-                <p class="text-[10px] text-emerald-700">${Number(u.credit_balance)} cr • ${Number(u.warning_count)} warn</p>
+                <p class="text-[10px] text-emerald-700">${Math.floor(Number(u.credit_balance) / 2)} Task Slots • ${Number(u.warning_count)} warnings</p>
               </div>
             </div>
           `;
@@ -522,7 +522,7 @@
         document.getElementById('sel-user-name').textContent = 'No users found';
         document.getElementById('sel-user-meta').textContent = '';
         document.getElementById('sel-user-kes').textContent = 'KES 0.00';
-        document.getElementById('sel-user-credits').textContent = '0 Credits';
+        document.getElementById('sel-user-credits').textContent = '0 Task Slots';
         document.getElementById('permissions-checkboxes').innerHTML = '';
         return;
       }
@@ -540,7 +540,7 @@
       document.getElementById('sel-user-name').textContent = user.full_name;
       document.getElementById('sel-user-meta').textContent = `${user.email} • ${user.mpesa_phone}`;
       document.getElementById('sel-user-kes').textContent = `KES ${Number(user.wallet_kes).toFixed(2)}`;
-      document.getElementById('sel-user-credits').textContent = `${user.credit_balance} Credits`;
+      document.getElementById('sel-user-credits').textContent = `${Math.floor(Number(user.credit_balance) / 2)} Task Slots`;
       const roleSelect = document.getElementById('sel-user-role');
       roleSelect.innerHTML = adminState.availableRoles
         .map((role) => `<option value="${escapeHtml(role)}">${escapeHtml(role)}</option>`)

@@ -264,7 +264,7 @@ test('QA submission rejects locked or completed tasks before sending a request',
   await context.submitQATask();
 
   assert.equal(requestCount, 0);
-  assert.deepEqual(notifications.map(([title]) => title), ['Task Not Unlocked', 'Task Already Completed']);
+  assert.deepEqual(notifications.map(([title]) => title), ['Task Not Started', 'Task Already Completed']);
 });
 
 test('task status panels show clear empty states', () => {
@@ -358,17 +358,17 @@ test('customer-facing balances and rates use dollars outside the withdrawal flow
   assert.doesNotMatch(taskRow, /formatKES|\bKES\b/);
   assert.match(balanceSync, /formatUSD\(state\.balanceKES\)/);
   assert.match(balanceSync, /modalAvailEl\.textContent = `\$\{formatted\} \(\$\{formatKES\(state\.balanceKES\)\}\)`/);
-  assert.match(balanceSync, /headerCreditsEl\.textContent = state\.creditBalance/);
+  assert.match(balanceSync, /headerCreditsEl\.textContent = taskSlotsLeft/);
   assert.match(balanceSync, /dropdownTotalEarnedEl\.textContent = `Total Earned: \$\{formatKES\(state\.totalEarnedKES\)\}`/);
   assert.doesNotMatch(balanceSync, /Task Credit Value/);
-  assert.match(balanceSync, /kpiCreditsEl\.textContent = state\.creditBalance/);
-  assert.match(unlockModal, /modal-current-credits'\)\.textContent = state\.creditBalance/);
+  assert.match(balanceSync, /kpiCreditsEl\.textContent = taskSlotsLeft/);
+  assert.match(unlockModal, /modal-current-credits'\)\.textContent =\s*Math\.floor\(state\.creditBalance \/ CREDITS_PER_TASK_UNLOCK\)/);
   assert.doesNotMatch(qaSummary + ledger + referralView + creditModal, /formatKES|\bKES\b/);
   assert.match(indexRoot, /\$1\.00 = KES 130\.00/);
   assert.match(indexRoot, /Withdrawal Amount \(KES\)/);
 });
 
-test('wallet dropdown shows total task earnings separately from task credits', () => {
+test('wallet dropdown shows total task earnings separately from task slots', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    function syncBalanceUI(');
   const end = indexRoot.indexOf('\n    function buildCompactTaskRowHTML(', start);
@@ -397,7 +397,7 @@ test('wallet dropdown shows total task earnings separately from task credits', (
   context.syncBalanceUI();
 
   assert.equal(elements['dropdown-total-earned-display'].textContent, 'Total Earned: KES 2,463.65');
-  assert.equal(elements['header-credits-balance'].textContent, 194);
+  assert.equal(elements['header-credits-balance'].textContent, 97);
 });
 
 test('wallet menu opens the standalone withdrawal history page', () => {
@@ -866,7 +866,7 @@ test('only the next three affordable tasks receive bonus-unlock highlighting', (
   assert.deepEqual(Array.from(context.getBonusUnlockCodes()), ['bonus-1', 'bonus-2']);
 });
 
-test('opening a locked task deducts credits and opens its checklist', async () => {
+test('starting a task uses the existing access route and opens its checklist', async () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    async function handleTaskAction(');
   const end = indexRoot.indexOf('\n    function openUnlockModal(', start);
@@ -887,6 +887,7 @@ test('opening a locked task deducts credits and opens its checklist', async () =
   const requests = [];
   const context = {
     state,
+    CREDITS_PER_TASK_UNLOCK: 2,
     isTaskUnlocked: (task) => state.unlockedTaskCodes[task.code] === true,
     resetTaskBoardPages: () => { state.taskPages = { available: 1, inProgress: 1, completed: 1 }; },
     apiRequest: async (url, options) => {
@@ -1005,6 +1006,47 @@ test('Credit checkout offers four payment options that open Paystack', () => {
   }
 });
 
+test('Task Slot checkout converts slots to the existing credits API payload', async () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    async function initiatePaystackCreditCheckout()');
+  const end = indexRoot.indexOf('\n    // --- QA Checklist Workbench', start);
+  assert.ok(start >= 0 && end > start, 'checkout handler must exist');
+
+  const requests = [];
+  const context = {
+    CREDITS_PER_TASK_UNLOCK: 2,
+    MIN_CREDIT_DEPOSIT: 50,
+    CREDIT_PRICE_USD: 0.04,
+    paymentCheckoutInProgress: false,
+    paystackPublicKey: 'pk_test_example',
+    document: {
+      getElementById: (id) => id === 'deposit-credits-input' ? { value: '25' } : null
+    },
+    setPaymentLoading() {},
+    showToast() {},
+    apiRequest: async (url, options) => {
+      requests.push({ url, options });
+      return { accessCode: 'access-code', reference: 'payment-reference', pricing: { credits: 50 } };
+    },
+    sessionStorage: { setItem() {} },
+    window: {
+      PaystackPop: class {
+        resumeTransaction() {}
+      }
+    }
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.initiatePaystackCreditCheckout = initiatePaystackCreditCheckout;`,
+    context
+  );
+
+  await context.initiatePaystackCreditCheckout();
+
+  assert.match(indexRoot, /Task Slots \(Min\. 25\)/);
+  assert.equal(requests[0].url, '/api/paystack/initialize');
+  assert.deepEqual(JSON.parse(requests[0].options.body), { credits: 50 });
+});
+
 test('Credit checkout uses the Paystack popup InlineJS flow', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
@@ -1018,7 +1060,7 @@ test('Credit checkout uses the Paystack popup InlineJS flow', () => {
   assert.match(indexRoot, /\.payment-modal-backdrop\.is-open \.payment-modal-panel/);
   assert.match(indexRoot, /\.payment-spinner::before[\s\S]*?animation: none/);
   assert.match(indexRoot, /if \(paymentCheckoutInProgress\) return;/);
-  assert.match(indexRoot, /setPaymentLoading\(true, 'Confirming your payment and updating your credits/);
+  assert.match(indexRoot, /setPaymentLoading\(true, 'Confirming your payment and adding your Task Slots/);
   assert.match(indexRoot, /let paymentCallbackHandled = false/);
   assert.doesNotMatch(indexRoot, /window\.location\.assign\(authorizationUrl\.href\)/);
   assert.match(serverSource, /channels:\s*\['card',\s*'mobile_money'\]/);

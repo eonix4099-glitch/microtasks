@@ -516,18 +516,18 @@
         </button>
       </nav>
 
-      <!-- Credits Balance Pill + Earnings Wallet Pill -->
+      <!-- Task Slots Balance Pill + Earnings Wallet Pill -->
       <div class="flex items-center gap-2">
         <button type="button" onclick="startGuidedTour()" aria-label="Take a Tour" title="Take a Tour" class="shrink-0 rounded-lg px-2 py-2 text-[10px] font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
           <span class="sm:hidden">Tour</span>
           <span class="hidden sm:inline">Take a Tour</span>
         </button>
-        <!-- Task Credits Pill -->
-        <button onclick="openUnlockModal(false)" title="Buy Task Credits (1 Credit = $0.04 | 2 Credits per task unlock)"
+        <!-- Task Slots Pill -->
+        <button onclick="openUnlockModal(false)" title="Top Up Task Slots (1 slot starts 1 task)"
                 class="flex items-center gap-1.5 px-3 py-2 rounded-xl titanium-card hover:gold-border transition-all cursor-pointer">
-          <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">CREDITS</span>
+          <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">TASK SLOTS</span>
           <span id="header-credits-balance" class="font-mono text-xs sm:text-sm font-extrabold emerald-text">0</span>
-          <span class="hidden sm:inline text-[10px] font-bold text-slate-500">+ Buy</span>
+          <span class="hidden sm:inline text-[10px] font-bold text-slate-500">+ Top Up</span>
         </button>
 
         <!-- Earnings Wallet Balance Dropdown -->
@@ -553,7 +553,7 @@
             </div>
             <button onclick="closeBalanceMenu(); openUnlockModal(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-950 bg-amber-50/90 hover:bg-amber-100 transition-colors text-left">
               <span class="w-6 h-6 rounded-lg gold-foil flex items-center justify-center font-mono text-[11px] font-extrabold">+C</span>
-              <span>Buy Credits</span>
+              <span>Top Up Task Slots</span>
             </button>
             <button onclick="closeBalanceMenu(); openPayoutModal();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-900 bg-emerald-50/90 hover:bg-emerald-100 transition-colors text-left">
               <span class="w-6 h-6 rounded-lg emerald-foil flex items-center justify-center font-mono text-[11px] font-extrabold">M</span>
@@ -607,14 +607,14 @@
             Earn Completing <span class="gold-text">AI Training Microtasks.</span>
           </h1>
           <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
-            Verify Swahili &amp; East Africa AI data annotation prompts and validate local map pins—unlocking tasks with Task Credits (2 credits per unlock, 6 bonus credits for 3 task unlocks on signup) and cashing out via M-Pesa B2C on every scheduled payment cycle.
+            Review Swahili and East African AI prompts, check local map pins, and start tasks with your Task Slots. New accounts get 3 bonus slots, and you can top up anytime. Cash out through M-Pesa.
           </p>
           <div class="flex flex-wrap items-center gap-3 pt-2">
             <button onclick="switchView('tasks')" class="px-6 py-3 rounded-xl gold-foil font-extrabold text-sm">
               Browse Task Board →
             </button>
             <button onclick="openUnlockModal(false)" class="px-5 py-3 rounded-xl emerald-foil font-extrabold text-sm">
-              + Buy Credits
+              Top Up Task Slots
             </button>
             <button onclick="switchView('referrals')" class="px-5 py-3 rounded-xl steel-well hover:border-amber-500 font-bold text-sm text-slate-800">
               🔥 Refer Friends ($50)
@@ -650,14 +650,14 @@
       <!-- 3-Step Workflow Strip -->
       <div class="titanium-card rounded-2xl p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="space-y-1.5">
-          <span class="font-mono text-xs font-extrabold emerald-text">STEP 01 • 6 BONUS CREDITS</span>
-          <h4 class="font-display font-bold text-slate-900">Unlock Tasks (2 Credits Each)</h4>
-          <p class="text-xs text-slate-600">New accounts start with 6 bonus credits ($0.24), enough for 3 task unlocks. Each task unlock deducts 2 credits; replenish anytime through secure checkout (min. 50 credits at $0.04/credit).</p>
+          <span class="font-mono text-xs font-extrabold emerald-text">STEP 01 • 3 BONUS TASK SLOTS</span>
+          <h4 class="font-display font-bold text-slate-900">Start a Task</h4>
+          <p class="text-xs text-slate-600">New accounts get 3 bonus Task Slots. Use one slot to start each task, then top up at any time to keep going.</p>
         </div>
         <div class="space-y-1.5">
           <span class="font-mono text-xs font-extrabold gold-text">STEP 02 • QA &amp; 70-WORD ANALYSIS</span>
           <h4 class="font-display font-bold text-slate-900">Verify &amp; Earn Base USD Rate</h4>
-          <p class="text-xs text-slate-600">Tick all mandatory QA rules and submit at least 70 words of local East African context analysis to credit your earnings balance.</p>
+          <p class="text-xs text-slate-600">Complete the QA checks and submit at least 70 words of local context to add your earnings.</p>
         </div>
         <div class="space-y-1.5">
           <span class="font-mono text-xs font-extrabold emerald-text">STEP 03 • M-PESA WITHDRAWALS</span>
@@ -681,7 +681,7 @@
           <h2 id="active-banner-title" class="font-display text-lg sm:text-xl font-bold text-slate-900">
             Quick Consumer Poll: Mobile Money App Preferences
           </h2>
-          <p class="text-xs text-slate-600">Complete all mandatory QA rules and a 70-word justification to credit your USD earnings balance.</p>
+          <p class="text-xs text-slate-600">Complete the QA checks and a 70-word explanation to add your earnings.</p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
           <button onclick="switchView('checklist')" class="px-4 py-2.5 rounded-xl gold-foil font-extrabold text-xs">
@@ -697,9 +697,9 @@
           <p id="kpi-balance" class="font-mono text-xl sm:text-2xl font-extrabold gold-text">$0.00</p>
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Task Credits Balance</p>
-          <p id="kpi-credits-balance" class="font-mono text-xl sm:text-2xl font-extrabold emerald-text">6</p>
-          <button onclick="openUnlockModal(false)" class="text-[11px] font-bold text-amber-800 hover:underline">2 credits/unlock • Buy More →</button>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Task Slots</p>
+          <p id="kpi-credits-balance" class="font-mono text-xl sm:text-2xl font-extrabold emerald-text">3</p>
+          <button onclick="openUnlockModal(false)" class="text-[11px] font-bold text-amber-800 hover:underline">Top Up Task Slots →</button>
         </div>
         <div class="titanium-card rounded-2xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Referral Rewards</p>
@@ -713,7 +713,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="font-display text-base font-bold text-slate-900">Starter &amp; Priority Microtasks</h3>
-            <p class="text-xs text-slate-500">Unlock any task for <strong>2 credits</strong> (1 credit = $0.04). You start with <strong>6 bonus credits for 3 task unlocks</strong>.</p>
+            <p class="text-xs text-slate-500">Start any task with one Task Slot. You get <strong>3 bonus slots</strong> to begin.</p>
           </div>
         </div>
         <div id="featured-tasks-list" class="space-y-1.5"></div>
@@ -738,9 +738,9 @@
     <section id="view-tasks" class="hidden space-y-4">
       <div class="titanium-card gold-border rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <span class="font-mono text-[11px] font-extrabold emerald-text">CREDIT UNLOCK QUEUE • 2 CREDITS PER TASK ($0.08)</span>
+          <span class="font-mono text-[11px] font-extrabold emerald-text">YOUR TASK SLOTS</span>
           <h2 class="font-display text-xl font-bold text-slate-900">Active Microtasks &amp; Research Studies</h2>
-          <p class="text-xs text-slate-500">Each task unlocks for <strong>2 credits</strong> ($0.04/credit). Top up through secure checkout (min. 50 credits).</p>
+          <p class="text-xs text-slate-500">Use one Task Slot to start a task. Top up securely whenever you need more.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <input id="task-search-input" type="text" oninput="handleTaskSearch(this.value)"
@@ -755,15 +755,15 @@
         </div>
       </div>
 
-      <!-- Domain Filter Pills + Credit Balance Strip -->
+      <!-- Domain Filter Pills + Task Slots Balance Strip -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
         <div id="domain-filter-pills" class="flex items-center gap-1.5 flex-wrap"></div>
         <div id="unlock-status-banner" class="flex items-center gap-2">
           <span id="tasks-board-credit-pill" class="px-3 py-1.5 rounded-xl chrome-badge font-mono text-xs font-extrabold text-slate-800">
-            Balance: 6 Credits (3 unlocks left)
+            3 Task Slots ready
           </span>
           <button id="banner-unlock-btn" onclick="openUnlockModal(false)" class="px-3 py-1.5 rounded-xl gold-foil font-extrabold text-xs">
-            + Buy Credits
+            Top Up
           </button>
         </div>
       </div>
@@ -800,7 +800,7 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <h3 id="available-tasks-heading" class="font-display text-sm font-bold text-slate-900">Available</h3>
-              <p class="mt-0.5 text-[11px] text-slate-500">Tasks ready to unlock.</p>
+              <p class="mt-0.5 text-[11px] text-slate-500">Pick a task to start.</p>
             </div>
           </div>
           <div id="tasks-available-list" class="max-h-[65vh] min-h-28 space-y-1.5 overflow-y-auto pr-1"></div>
@@ -817,7 +817,7 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <h3 id="in-progress-tasks-heading" class="font-display text-sm font-bold text-slate-900">In Progress</h3>
-              <p class="mt-0.5 text-[11px] text-slate-500">Unlocked tasks ready for work.</p>
+              <p class="mt-0.5 text-[11px] text-slate-500">Tasks ready for you to continue.</p>
             </div>
           </div>
           <div id="tasks-in-progress-list" class="max-h-[65vh] min-h-28 space-y-1.5 overflow-y-auto pr-1"></div>
@@ -914,7 +914,7 @@
               <div id="qa-word-progress-bar" class="h-full gold-foil transition-all duration-200" style="width: 0%"></div>
             </div>
             <p id="qa-word-status-hint" class="text-[11px] font-semibold text-amber-800">
-              70 more words required to unlock submission
+              Add at least 70 words to submit
             </p>
           </div>
         </div>
@@ -977,7 +977,7 @@
           <div>
             <span class="font-mono text-[11px] font-extrabold emerald-text">SAFARICOM DARAJA B2C &amp; SECURE CHECKOUT</span>
             <h2 class="font-display text-xl font-bold text-slate-900">M-Pesa Payout &amp; Freelancer Profile</h2>
-            <p class="text-xs text-slate-500">Configure your +254 Kenyan mobile number for M-Pesa withdrawals and use your account email for credit top-up receipts.</p>
+            <p class="text-xs text-slate-500">Add your +254 Kenyan mobile number for M-Pesa withdrawals. Top-up receipts go to your account email.</p>
           </div>
 
           <form onsubmit="saveFreelancerProfile(event)" class="space-y-4">
@@ -1031,8 +1031,8 @@
               </div>
 
               <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">Credit Top-Ups</label>
-                <p class="rounded-xl steel-well px-3.5 py-3 text-xs text-slate-600">Payments are initialized and verified by the KaziPulse server.</p>
+                <label class="block text-xs font-bold text-slate-700">Task Slot Top-Ups</label>
+                <p class="rounded-xl steel-well px-3.5 py-3 text-xs text-slate-600">Your receipt will be sent to your account email after checkout.</p>
               </div>
             </div>
 
@@ -1067,9 +1067,9 @@
           </div>
 
           <div class="titanium-card rounded-2xl p-4 space-y-2 text-xs text-slate-600">
-            <p class="font-bold text-slate-900">Credits &amp; Payment Cycle Rules</p>
+            <p class="font-bold text-slate-900">Task Slots &amp; Payments</p>
             <p id="profile-verification-status" class="leading-relaxed">
-              New accounts start with <strong>6 bonus credits for 3 task unlocks</strong>. Each task unlock deducts <strong>2 credits</strong> (1 credit = $0.04). Buy credit bundles through secure checkout (50, 100 with 10% off, or 200 with 20% off). Submit M-Pesa withdrawals anytime; requests are reviewed by the admin team.
+              Start with <strong>3 bonus Task Slots</strong>, with one slot for each task. Top up securely whenever you need more. Submit M-Pesa withdrawals anytime.
             </p>
           </div>
         </div>
@@ -1090,7 +1090,7 @@
             Share Your KaziPulse Link &amp; Earn Up to <span class="gold-text">$50.00</span> in Referral Bonuses
           </h2>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Invite fellow freelancers to join KaziPulse. Earn <strong class="text-slate-900">$5.00</strong> for every verified friend who tops up credits—up to <strong class="text-emerald-800">$50.00</strong> across 10 active referrals!
+            Invite fellow freelancers to join KaziPulse. Earn <strong class="text-slate-900">$5.00</strong> when a friend adds Task Slots—up to <strong class="text-emerald-800">$50.00</strong> across 10 active referrals!
           </p>
         </div>
 
@@ -1138,12 +1138,12 @@
           <div class="steel-well rounded-xl p-3.5 space-y-1">
             <span class="font-mono text-[11px] font-extrabold text-amber-800">TIER 1 • 1–3 INVITES</span>
             <p class="font-display text-sm font-bold text-slate-900">$5.00 / Friend</p>
-            <p class="text-[11px] text-slate-600">Credited immediately once your invitee completes credit verification.</p>
+            <p class="text-[11px] text-slate-600">Your reward is added as soon as your invitee's top-up is confirmed.</p>
           </div>
           <div class="steel-well rounded-xl p-3.5 space-y-1">
             <span class="font-mono text-[11px] font-extrabold text-emerald-700">TIER 2 • 4–7 INVITES</span>
             <p class="font-display text-sm font-bold text-slate-900">Up to $35.00</p>
-            <p class="text-[11px] text-slate-600">Unlock priority QA batches alongside $5.00 per verified referral.</p>
+            <p class="text-[11px] text-slate-600">Get priority QA batches alongside $5.00 per verified referral.</p>
           </div>
           <div class="steel-well gold-border rounded-xl p-3.5 space-y-1">
             <span class="font-mono text-[11px] font-extrabold gold-text">TIER 3 • 10+ INVITES</span>
@@ -1168,46 +1168,46 @@
   </main>
 
   <!-- ======================================================= -->
-  <!-- MODAL 1: PAYMENT TASK CREDITS REPLENISHING POPUP       -->
+  <!-- MODAL 1: TASK SLOT TOP-UP POPUP                       -->
   <!-- ======================================================= -->
   <div id="unlock-modal" class="payment-modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="payment-modal-panel titanium-card gold-border rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
           <span id="unlock-modal-badge" class="px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">PAYSTACK CHECKOUT</span>
-          <h3 id="unlock-modal-title" class="font-display text-xl font-bold text-slate-900 mt-1">Buy Task Unlock Credits</h3>
+          <h3 id="unlock-modal-title" class="font-display text-xl font-bold text-slate-900 mt-1">Top Up Task Slots</h3>
         </div>
         <button onclick="closeUnlockModal()" class="w-8 h-8 rounded-full chrome-badge font-bold text-slate-600">✕</button>
       </div>
 
-      <!-- Depleted Credits Alert Banner -->
+      <!-- Low Task Slots Alert Banner -->
       <div id="credits-depleted-alert" class="hidden rounded-2xl p-3 bg-amber-50 border border-amber-400/80 flex items-start gap-2.5">
-        <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold gold-foil shrink-0 mt-0.5">LOW CREDITS</span>
+        <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold gold-foil shrink-0 mt-0.5">LOW TASK SLOTS</span>
         <p class="text-xs text-amber-950 font-semibold leading-snug">
-          Your task credits have depleted (fewer than 2 credits remaining). Select a credit bundle below to continue unlocking microtasks.
+          You're out of Task Slots. Top up to keep starting tasks.
         </p>
       </div>
 
       <p class="text-xs text-slate-600 leading-relaxed">
-        Rate: <strong class="text-slate-900">1 Credit = $0.04</strong> • <strong class="text-emerald-800">2 Credits</strong> per task unlock • Minimum <strong class="text-slate-900">50 Credits</strong>.
+        One Task Slot starts one task. Choose a top-up below; you can add more anytime.
       </p>
 
-      <!-- 3 Bundle Cards: 50, 100 (Most Popular • 10% Off), 200 (20% Off) -->
+      <!-- 3 Task Slot bundles -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <!-- 50 Credits -->
+        <!-- 25 Task Slots -->
         <button type="button" id="preset-btn-50" onclick="selectCreditPreset(50)"
                 class="steel-well rounded-2xl p-3 text-left transition-all hover:border-amber-500 flex flex-col justify-between space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="font-mono text-[10px] font-extrabold text-slate-500">STARTER</span>
-            <span class="font-mono text-[10px] font-bold text-slate-500">25 unlocks</span>
+            <span class="font-mono text-[10px] font-bold text-slate-500">25 tasks</span>
           </div>
           <div>
-            <p class="font-display text-base font-extrabold text-slate-900">50 Credits</p>
+            <p class="font-display text-base font-extrabold text-slate-900">25 Task Slots</p>
             <p class="font-mono text-xs font-bold text-emerald-700">$2.00</p>
           </div>
         </button>
 
-        <!-- 100 Credits (Most Popular - 10% Discount) -->
+        <!-- 50 Task Slots (Most Popular - 10% Discount) -->
         <button type="button" id="preset-btn-100" onclick="selectCreditPreset(100)"
                 class="titanium-card gold-border rounded-2xl p-3 text-left transition-all flex flex-col justify-between space-y-1.5 relative">
           <div class="flex items-center justify-between gap-1">
@@ -1215,13 +1215,13 @@
             <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">-10% OFF</span>
           </div>
           <div>
-            <p class="font-display text-base font-extrabold text-slate-900">100 Credits</p>
+            <p class="font-display text-base font-extrabold text-slate-900">50 Task Slots</p>
             <p class="font-mono text-xs font-extrabold gold-text">$3.60</p>
             <p class="font-mono text-[10px] text-slate-400 line-through">$4.00</p>
           </div>
         </button>
 
-        <!-- 200 Credits (20% Discount) -->
+        <!-- 100 Task Slots (20% Discount) -->
         <button type="button" id="preset-btn-200" onclick="selectCreditPreset(200)"
                 class="steel-well rounded-2xl p-3 text-left transition-all hover:border-amber-500 flex flex-col justify-between space-y-1.5">
           <div class="flex items-center justify-between gap-1">
@@ -1229,23 +1229,23 @@
             <span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold emerald-foil">-20% OFF</span>
           </div>
           <div>
-            <p class="font-display text-base font-extrabold text-slate-900">200 Credits</p>
+            <p class="font-display text-base font-extrabold text-slate-900">100 Task Slots</p>
             <p class="font-mono text-xs font-extrabold text-emerald-700">$6.40</p>
             <p class="font-mono text-[10px] text-slate-400 line-through">$8.00</p>
           </div>
         </button>
       </div>
 
-      <!-- Custom Credit Quantity & Checkout Summary -->
+      <!-- Custom Task Slot Quantity & Checkout Summary -->
       <div class="steel-well rounded-2xl p-3.5 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
-          <label for="deposit-credits-input" class="font-bold text-slate-700">Credit Quantity (Min. 50):</label>
-          <input id="deposit-credits-input" type="number" min="50" step="10" value="100" oninput="updateCreditDepositCalc()"
+          <label for="deposit-credits-input" class="font-bold text-slate-700">Task Slots (Min. 25):</label>
+          <input id="deposit-credits-input" type="number" min="25" step="5" value="50" oninput="updateCreditDepositCalc()"
                  class="w-28 bg-white border border-slate-300 px-2.5 py-1.5 rounded-xl font-mono text-xs font-extrabold text-right text-slate-900 focus:outline-none" />
         </div>
         <div class="flex justify-between">
-          <span class="text-slate-500">Current Credit Balance:</span>
-          <span id="modal-current-credits" class="font-mono font-bold text-slate-900">6</span>
+          <span class="text-slate-500">Your Task Slots:</span>
+          <span id="modal-current-credits" class="font-mono font-bold text-slate-900">3</span>
         </div>
         <div class="flex justify-between">
           <span class="text-slate-500">Paystack Receipt Email:</span>
@@ -1714,11 +1714,12 @@
             const result = await apiRequest(`/api/paystack/verify/${encodeURIComponent(reference)}`);
             await refreshAccountData();
             sessionStorage.removeItem('kp_pending_paystack_reference');
-            showToast('Paystack Payment Verified', `${result.creditsAdded || 0} credits added.`, 'success');
+            const taskSlotsAdded = Math.floor((result.creditsAdded || 0) / CREDITS_PER_TASK_UNLOCK);
+            showToast('Top-Up Confirmed', `${taskSlotsAdded} Task Slot${taskSlotsAdded === 1 ? '' : 's'} added.`, 'success');
           } catch (error) {
             showToast(
               'Payment Verification Pending',
-              `${error.message} If payment completed, credits will be applied after Paystack confirms it.`,
+              `${error.message} If your payment went through, your Task Slots will appear once Paystack confirms it.`,
               'info'
             );
           }
@@ -2219,9 +2220,9 @@
         modalAvailEl.textContent = `${formatted} (${formatKES(state.balanceKES)})`;
       }
 
-      const unlocksLeft = Math.floor(state.creditBalance / CREDITS_PER_TASK_UNLOCK);
+      const taskSlotsLeft = Math.floor(state.creditBalance / CREDITS_PER_TASK_UNLOCK);
       if (headerCreditsEl) {
-        headerCreditsEl.textContent = state.creditBalance;
+        headerCreditsEl.textContent = taskSlotsLeft;
         if (animate) {
           headerCreditsEl.classList.remove('balance-pop');
           void headerCreditsEl.offsetWidth;
@@ -2232,10 +2233,12 @@
         dropdownTotalEarnedEl.textContent = `Total Earned: ${formatKES(state.totalEarnedKES)}`;
       }
       if (kpiCreditsEl) {
-        kpiCreditsEl.textContent = state.creditBalance;
+        kpiCreditsEl.textContent = taskSlotsLeft;
       }
       if (tasksCreditPill) {
-        tasksCreditPill.textContent = `Balance: ${state.creditBalance} Credits (${unlocksLeft} unlock${unlocksLeft === 1 ? '' : 's'} left)`;
+        tasksCreditPill.textContent = taskSlotsLeft === 1
+          ? '1 Task Slot ready'
+          : `${taskSlotsLeft} Task Slots ready`;
       }
 
       const kpiRef = document.getElementById('kpi-referral-earned');
@@ -2289,7 +2292,7 @@
             </div>
             ${
               !unlocked
-                ? `<button type="button" data-task-code="${safeCode}" onclick="event.stopPropagation(); handleTaskAction(this.dataset.taskCode);" class="px-2.5 py-1 rounded-lg ${unlockButtonClass} font-mono text-[10px] font-extrabold">UNLOCK • ${CREDITS_PER_TASK_UNLOCK} CR</button>`
+                ? `<button type="button" data-task-code="${safeCode}" onclick="event.stopPropagation(); handleTaskAction(this.dataset.taskCode);" class="px-2.5 py-1 rounded-lg ${unlockButtonClass} font-mono text-[10px] font-extrabold">START • 1 SLOT</button>`
                 : isCompleted
                 ? `<span class="px-2.5 py-1 rounded-lg emerald-foil font-mono text-[10px] font-extrabold">DONE</span>`
                 : `<button type="button" data-task-code="${safeCode}" onclick="event.stopPropagation(); handleTaskAction(this.dataset.taskCode);" class="px-3 py-1 rounded-lg gold-foil font-extrabold text-[11px]">Work</button>`
@@ -2507,13 +2510,14 @@
           state.unlockedTaskCodes[task.code] = true;
           syncBalanceUI(true);
           renderFeaturedTasks();
-          showToast('Task Unlocked', `Remaining balance: ${state.creditBalance} credits.`, 'success');
+          const taskSlotsLeft = Math.floor(state.creditBalance / CREDITS_PER_TASK_UNLOCK);
+          showToast('Task Ready', `${taskSlotsLeft} Task Slot${taskSlotsLeft === 1 ? '' : 's'} left.`, 'success');
         } catch (error) {
           if (/INSUFFICIENT_CREDITS|need 2 credits/i.test(error.message)) {
             openUnlockModal(true);
             return;
           } else {
-            showToast('Unable to Unlock Task', error.message, 'error');
+            showToast('Unable to Start Task', error.message, 'error');
             return;
           }
         }
@@ -2547,12 +2551,13 @@
           : 'px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil';
       }
       if (titleEl) {
-        titleEl.textContent = depleted ? 'Credits Depleted — Buy More Credits' : 'Buy Task Unlock Credits';
+        titleEl.textContent = depleted ? 'Out of Task Slots? Top Up' : 'Top Up Task Slots';
       }
 
       const emailEl = document.getElementById('unlock-modal-email');
       if (emailEl) emailEl.textContent = state.profile.email;
-      document.getElementById('modal-current-credits').textContent = state.creditBalance;
+      document.getElementById('modal-current-credits').textContent =
+        Math.floor(state.creditBalance / CREDITS_PER_TASK_UNLOCK);
       selectCreditPreset(100);
       const modal = document.getElementById('unlock-modal');
       modal.classList.remove('hidden');
@@ -2584,7 +2589,7 @@
     function selectCreditPreset(credits) {
       const input = document.getElementById('deposit-credits-input');
       if (input) {
-        input.value = credits;
+        input.value = credits / CREDITS_PER_TASK_UNLOCK;
       }
       [50, 100, 200].forEach((pkg) => {
         const btn = document.getElementById(`preset-btn-${pkg}`);
@@ -2597,7 +2602,8 @@
 
     function updateCreditDepositCalc() {
       const input = document.getElementById('deposit-credits-input');
-      const credits = Math.max(0, Math.floor(Number(input ? input.value : MIN_CREDIT_DEPOSIT) || 0));
+      const taskSlots = Math.max(0, Math.floor(Number(input ? input.value : MIN_CREDIT_DEPOSIT / CREDITS_PER_TASK_UNLOCK) || 0));
+      const credits = taskSlots * CREDITS_PER_TASK_UNLOCK;
       const discountRate = getDiscountRateForCredits(credits);
       const baseCostUSD = credits * CREDIT_PRICE_USD;
       const costUSD = baseCostUSD * (1 - discountRate);
@@ -2630,12 +2636,13 @@
     async function initiatePaystackCreditCheckout() {
       if (paymentCheckoutInProgress) return;
       const input = document.getElementById('deposit-credits-input');
-      const credits = Math.floor(Number(input ? input.value : 0));
+      const taskSlots = Math.floor(Number(input ? input.value : 0));
+      const credits = taskSlots * CREDITS_PER_TASK_UNLOCK;
 
-      if (!credits || credits < MIN_CREDIT_DEPOSIT) {
+      if (!taskSlots || credits < MIN_CREDIT_DEPOSIT) {
         showToast(
-          'Minimum 50 Credits Required',
-          `Please deposit at least ${MIN_CREDIT_DEPOSIT} credits ($${(MIN_CREDIT_DEPOSIT * CREDIT_PRICE_USD).toFixed(2)}).`,
+          'Add at Least 25 Task Slots',
+          `Top up at least ${MIN_CREDIT_DEPOSIT / CREDITS_PER_TASK_UNLOCK} Task Slots ($${(MIN_CREDIT_DEPOSIT * CREDIT_PRICE_USD).toFixed(2)}).`,
           'info'
         );
         return;
@@ -2669,7 +2676,7 @@
           onSuccess: async (transaction) => {
             if (paymentCallbackHandled) return;
             paymentCallbackHandled = true;
-            setPaymentLoading(true, 'Confirming your payment and updating your credits…');
+            setPaymentLoading(true, 'Confirming your payment and adding your Task Slots…');
             try {
               const paymentReference = (transaction && transaction.reference)
                 || (transaction && transaction.trxref)
@@ -2680,9 +2687,12 @@
               paymentCheckoutInProgress = false;
               setPaymentLoading(false);
               closeUnlockModal();
+              const taskSlotsAdded = Math.floor(
+                Number(verified.creditsAdded || initialized.pricing.credits) / CREDITS_PER_TASK_UNLOCK
+              );
               showToast(
-                'Credits Added',
-                `${Number(verified.creditsAdded || initialized.pricing.credits)} credits were added to your balance.`,
+                'Task Slots Added',
+                `${taskSlotsAdded} Task Slot${taskSlotsAdded === 1 ? '' : 's'} added to your balance.`,
                 'success'
               );
             } catch (error) {
@@ -2691,7 +2701,7 @@
               if (error.status === 401) {
                 showToast(
                   'Sign In to Verify Payment',
-                  'Your session expired during checkout. Sign in again to verify this payment and update your credits.',
+                  'Your session expired during checkout. Sign in again to verify your payment and see your Task Slots.',
                   'info'
                 );
               } else {
@@ -2708,7 +2718,7 @@
             paymentCallbackHandled = true;
             paymentCheckoutInProgress = false;
             setPaymentLoading(false);
-            showToast('Payment Cancelled', 'No credits were added.', 'info');
+            showToast('Payment Cancelled', 'No Task Slots were added.', 'info');
           },
           onError: (error) => {
             if (paymentCallbackHandled) return;
@@ -2777,7 +2787,7 @@
       if (hint) {
         hint.textContent = metMin
           ? 'Minimum 70-word justification complete — ready for QA submission'
-          : `${remaining} more word${remaining === 1 ? '' : 's'} required to unlock submission`;
+          : `Add ${remaining} more word${remaining === 1 ? '' : 's'} to submit`;
         hint.className = metMin
           ? 'font-semibold text-emerald-700'
           : 'font-semibold text-amber-800';
@@ -2931,7 +2941,7 @@
         state.tasks.find((t) => t.code === state.activeTaskCode) ||
         state.tasks.find((t) => t.status !== 'Completed');
       if (!task) {
-        showToast('No Task Selected', 'Select an unlocked task before submitting.', 'info');
+        showToast('No Task Selected', 'Choose a task to work on before submitting.', 'info');
         return;
       }
       if (task.status === 'Completed') {
@@ -2939,7 +2949,7 @@
         return;
       }
       if (!isTaskUnlocked(task)) {
-        showToast('Task Not Unlocked', 'Unlock this task from the task board before submitting it.', 'info');
+        showToast('Task Not Started', 'Start this task from the task board before submitting it.', 'info');
         return;
       }
       const words = countWords(state.qaWrittenResponse);
@@ -2973,7 +2983,7 @@
         });
         await refreshAccountData();
         renderQAChecklist();
-        showToast('Task Verified & Credited!', `+${formatUSD(result.creditedKES)} added to your earnings balance.`, 'success');
+        showToast('Task Complete!', `+${formatUSD(result.creditedKES)} added to your earnings.`, 'success');
         const nextUnlocked = state.tasks.find((item) => item.status !== 'Completed' && isTaskUnlocked(item));
         if (nextUnlocked) selectTaskForQA(nextUnlocked.code);
         else switchView('tasks');
@@ -3331,7 +3341,7 @@
               element: '#tour-workspace-header',
               popover: {
                 title: 'Your workspace',
-                description: 'Use the navigation to move around, and check your credits and earnings here.',
+                description: 'Use the navigation to find your way around, and check your Task Slots and earnings here.',
                 side: 'bottom',
                 align: 'start'
               }
