@@ -1262,22 +1262,16 @@
 
       <div class="space-y-2 pt-1">
         <div>
-          <h4 class="text-sm font-bold text-slate-900">Choose a payment option</h4>
-          <p class="text-xs text-slate-600">Each option opens the secure Paystack checkout.</p>
+          <h4 class="text-sm font-bold text-slate-900">Ready to top up?</h4>
+          <p class="text-xs text-slate-600">Continue to secure checkout with Paystack.</p>
         </div>
-        <div id="paystack-payment-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button type="button" id="paystack-option-mpesa" onclick="initiatePaystackCreditCheckout()" class="payment-method-option min-h-16 rounded-2xl px-3 py-3 font-display text-lg font-bold tracking-wide">
-            M-Pesa
+        <div id="paystack-payment-options" class="space-y-2.5">
+          <button type="button" id="paystack-pay-button" onclick="initiatePaystackCreditCheckout()" class="payment-method-option min-h-16 w-full rounded-2xl px-3 py-3 font-display text-xl font-extrabold tracking-wide">
+            PAY
           </button>
-          <button type="button" id="paystack-option-till" onclick="initiatePaystackCreditCheckout()" class="payment-method-option min-h-16 rounded-2xl px-3 py-3 font-display text-lg font-bold tracking-wide">
-            Till
-          </button>
-          <button type="button" id="paystack-option-paybill" onclick="initiatePaystackCreditCheckout()" class="payment-method-option min-h-16 rounded-2xl px-3 py-3 font-display text-lg font-bold tracking-wide">
-            Paybill
-          </button>
-          <button type="button" id="paystack-option-card" onclick="initiatePaystackCreditCheckout()" class="payment-method-option min-h-16 rounded-2xl px-3 py-3 font-display text-lg font-bold tracking-wide">
-            Card
-          </button>
+          <p class="rounded-xl chrome-badge px-3 py-2 text-center text-sm font-bold text-slate-800">
+            M-Pesa <span class="px-1 text-slate-500">|</span> Card
+          </p>
         </div>
       </div>
 

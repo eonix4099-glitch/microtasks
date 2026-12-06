@@ -1014,24 +1014,16 @@ test('Kenyan towns ticker lists at least 20 towns and supports reduced motion', 
   assert.match(indexRoot, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
-test('Credit checkout offers four payment options that open Paystack', () => {
+test('Credit checkout has one PAY button and clearly shows accepted methods', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const paymentOptions = indexRoot.match(/<div id="paystack-payment-options"[\s\S]*?<\/div>/);
 
   assert.ok(paymentOptions);
   assert.match(indexRoot, /max-w-2xl w-full max-h-\[90vh\]/);
-  assert.equal((paymentOptions[0].match(/class="[^"]*payment-method-option/g) || []).length, 4);
+  assert.equal((paymentOptions[0].match(/class="[^"]*payment-method-option/g) || []).length, 1);
+  assert.match(paymentOptions[0], /id="paystack-pay-button" onclick="initiatePaystackCreditCheckout\(\)"[^>]*>\s*PAY\s*<\/button>/);
+  assert.match(paymentOptions[0], /M-Pesa[\s\S]*?\|\s*<\/span>\s*Card/);
   assert.match(indexRoot, /\.payment-method-option\s*\{[^}]*color:\s*#fff;/);
-  for (const [id, label] of [
-    ['mpesa', 'M-Pesa'],
-    ['till', 'Till'],
-    ['paybill', 'Paybill'],
-    ['card', 'Card']
-  ]) {
-    assert.match(paymentOptions[0], new RegExp(
-      `<button type="button" id="paystack-option-${id}" onclick="initiatePaystackCreditCheckout\\(\\)"[^>]*>\\s*${label}\\s*</button>`
-    ));
-  }
 });
 
 test('Task Slot checkout converts slots to the existing credits API payload', async () => {
