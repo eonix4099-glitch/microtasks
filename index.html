@@ -1715,13 +1715,9 @@
             await refreshAccountData();
             sessionStorage.removeItem('kp_pending_paystack_reference');
             const taskSlotsAdded = Math.floor((result.creditsAdded || 0) / CREDITS_PER_TASK_UNLOCK);
-            showToast('Top-Up Confirmed', `${taskSlotsAdded} Task Slot${taskSlotsAdded === 1 ? '' : 's'} added.`, 'success');
+            showToast('Payment Successful', `${taskSlotsAdded} Task Slot${taskSlotsAdded === 1 ? '' : 's'} added.`, 'success');
           } catch (error) {
-            showToast(
-              'Payment Verification Pending',
-              `${error.message} If your payment went through, your Task Slots will appear once Paystack confirms it.`,
-              'info'
-            );
+            handlePaymentVerificationError(error);
           }
           window.history.replaceState({}, '', '/');
         } else if (window.location.pathname.startsWith('/invite/')) {
@@ -2580,6 +2576,18 @@
       if (overlay) overlay.classList.toggle('hidden', !visible);
     }
 
+    function handlePaymentVerificationError(error) {
+      const message = String(error && error.message || '');
+      const statusMatch = message.match(/status:\s*([a-z_-]+)/i);
+      const paymentStatus = statusMatch ? statusMatch[1].toLowerCase() : '';
+      if (paymentStatus === 'abandoned' || paymentStatus === 'cancelled' || paymentStatus === 'failed') {
+        sessionStorage.removeItem('kp_pending_paystack_reference');
+      }
+      if (paymentStatus === 'failed') {
+        showToast('Payment Failed', 'Paystack could not complete your payment. No Task Slots were added.', 'error');
+      }
+    }
+
     function getDiscountRateForCredits(credits) {
       if (credits >= 200) return 0.20;
       if (credits >= 100) return 0.10;
@@ -2691,26 +2699,14 @@
                 Number(verified.creditsAdded || initialized.pricing.credits) / CREDITS_PER_TASK_UNLOCK
               );
               showToast(
-                'Task Slots Added',
+                'Payment Successful',
                 `${taskSlotsAdded} Task Slot${taskSlotsAdded === 1 ? '' : 's'} added to your balance.`,
                 'success'
               );
             } catch (error) {
               paymentCheckoutInProgress = false;
               setPaymentLoading(false);
-              if (error.status === 401) {
-                showToast(
-                  'Sign In to Verify Payment',
-                  'Your session expired during checkout. Sign in again to verify your payment and see your Task Slots.',
-                  'info'
-                );
-              } else {
-                showToast(
-                  'Payment Verification Pending',
-                  `${error.message || 'We could not confirm the payment yet.'} Your payment reference is saved; refresh or sign in again to retry verification.`,
-                  'info'
-                );
-              }
+              handlePaymentVerificationError(error);
             }
           },
           onCancel: () => {
@@ -2718,20 +2714,20 @@
             paymentCallbackHandled = true;
             paymentCheckoutInProgress = false;
             setPaymentLoading(false);
-            showToast('Payment Cancelled', 'No Task Slots were added.', 'info');
+            sessionStorage.removeItem('kp_pending_paystack_reference');
           },
           onError: (error) => {
             if (paymentCallbackHandled) return;
             paymentCallbackHandled = true;
             paymentCheckoutInProgress = false;
             setPaymentLoading(false);
-            showToast('Paystack Error', error.message || 'Checkout could not be loaded.', 'error');
+            showToast('Payment Failed', error.message || 'Paystack could not complete your payment.', 'error');
           }
         });
       } catch (error) {
         paymentCheckoutInProgress = false;
         setPaymentLoading(false);
-        showToast('Paystack Error', error.message || 'Checkout could not be started.', 'error');
+        showToast('Payment Failed', error.message || 'Paystack could not start your payment.', 'error');
       }
     }
 

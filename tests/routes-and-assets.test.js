@@ -1069,6 +1069,42 @@ test('Credit checkout uses the Paystack popup InlineJS flow', () => {
   assert.match(workerSource, /frame-src 'self' https:\/\/checkout\.paystack\.com/);
 });
 
+test('payment verification only alerts for failed payments and clears abandoned attempts', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    function handlePaymentVerificationError(');
+  const end = indexRoot.indexOf('\n    function getDiscountRateForCredits(', start);
+  assert.ok(start >= 0 && end > start, 'payment verification error handler must exist');
+
+  const notifications = [];
+  const removedKeys = [];
+  const context = {
+    sessionStorage: { removeItem: (key) => removedKeys.push(key) },
+    showToast: (...args) => notifications.push(args)
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.handlePaymentVerificationError = handlePaymentVerificationError;`,
+    context
+  );
+
+  context.handlePaymentVerificationError({
+    status: 409,
+    message: 'Payment is not complete (status: abandoned).'
+  });
+  assert.deepEqual(notifications, []);
+  assert.deepEqual(removedKeys, ['kp_pending_paystack_reference']);
+
+  context.handlePaymentVerificationError({
+    status: 409,
+    message: 'Payment is not complete (status: failed).'
+  });
+  assert.deepEqual(notifications, [[
+    'Payment Failed',
+    'Paystack could not complete your payment. No Task Slots were added.',
+    'error'
+  ]]);
+  assert.deepEqual(removedKeys, ['kp_pending_paystack_reference', 'kp_pending_paystack_reference']);
+});
+
 test('Task board tour tip aligns with its button', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
@@ -1082,8 +1118,8 @@ test('Payment verification refreshes an expired session and keeps a pending refe
   assert.match(indexRoot, /refreshedSession\.user\.id === session\.user\.id/);
   assert.match(indexRoot, /sessionStorage\.setItem\('kp_pending_paystack_reference', initialized\.reference\)/);
   assert.match(indexRoot, /sessionStorage\.getItem\('kp_pending_paystack_reference'\)/);
-  assert.match(indexRoot, /Sign In to Verify Payment/);
-  assert.match(indexRoot, /Your payment reference is saved; refresh or sign in again to retry verification/);
+  assert.match(indexRoot, /handlePaymentVerificationError\(error\)/);
+  assert.doesNotMatch(indexRoot, /Payment Verification Pending|Sign In to Verify Payment/);
 });
 
 test('Express server serves /, /admin, /admin.html, /invite/:code, /vendor/supabase.js, and health/config APIs', async () => {
