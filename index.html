@@ -1344,7 +1344,20 @@
       const headers = new Headers(options.headers || {});
       headers.set('Authorization', `Bearer ${session.access_token}`);
       if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-      const response = await fetch(url, { ...options, headers });
+      let response = await fetch(url, { ...options, headers });
+      if (response.status === 401) {
+        const { data: refreshedData, error: refreshError } = await supabaseClient.auth.refreshSession();
+        const refreshedSession = refreshedData && refreshedData.session;
+        if (
+          !refreshError &&
+          refreshedSession &&
+          (!session.user || refreshedSession.user.id === session.user.id)
+        ) {
+          session = refreshedSession;
+          headers.set('Authorization', `Bearer ${session.access_token}`);
+          response = await fetch(url, { ...options, headers });
+        }
+      }
       const data = await readJsonResponse(response);
       if (!response.ok || !data.ok) {
         const error = new Error(data.error || `Request failed (${response.status}).`);
@@ -1581,11 +1594,14 @@
         renderQAChecklist();
         renderReferralsView();
         const callbackParams = new URLSearchParams(window.location.search);
-        const reference = callbackParams.get('reference') || callbackParams.get('trxref');
+        const reference = callbackParams.get('reference')
+          || callbackParams.get('trxref')
+          || sessionStorage.getItem('kp_pending_paystack_reference');
         if (reference) {
           try {
             const result = await apiRequest(`/api/paystack/verify/${encodeURIComponent(reference)}`);
             await refreshAccountData();
+            sessionStorage.removeItem('kp_pending_paystack_reference');
             showToast('Paystack Payment Verified', `${result.creditsAdded || 0} credits added.`, 'success');
           } catch (error) {
             showToast(
@@ -2513,6 +2529,7 @@
           throw new Error('Paystack checkout could not be loaded.');
         }
 
+        sessionStorage.setItem('kp_pending_paystack_reference', initialized.reference);
         const popup = new window.PaystackPop();
         popup.resumeTransaction(initialized.accessCode, {
           onSuccess: async (transaction) => {
@@ -2522,6 +2539,7 @@
                 || initialized.reference;
               const verified = await apiRequest(`/api/paystack/verify/${encodeURIComponent(paymentReference)}`);
               await refreshAccountData();
+              sessionStorage.removeItem('kp_pending_paystack_reference');
               closeUnlockModal();
               showToast(
                 'Credits Added',
@@ -2529,7 +2547,15 @@
                 'success'
               );
             } catch (error) {
-              showToast('Payment Verification Failed', error.message, 'error');
+              if (error.status === 401) {
+                showToast(
+                  'Sign In to Verify Payment',
+                  'Your session expired during checkout. Sign in again to verify this payment and update your credits.',
+                  'info'
+                );
+              } else {
+                showToast('Payment Verification Failed', error.message, 'error');
+              }
             }
           },
           onCancel: () => {

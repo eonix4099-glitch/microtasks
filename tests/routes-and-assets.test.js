@@ -968,6 +968,16 @@ test('Credit checkout uses the Paystack popup InlineJS flow', () => {
   assert.match(workerSource, /frame-src 'self' https:\/\/checkout\.paystack\.com/);
 });
 
+test('Payment verification refreshes an expired session and keeps a pending reference for sign-in recovery', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  assert.match(indexRoot, /response\.status === 401[\s\S]*?auth\.refreshSession\(\)/);
+  assert.match(indexRoot, /refreshedSession\.user\.id === session\.user\.id/);
+  assert.match(indexRoot, /sessionStorage\.setItem\('kp_pending_paystack_reference', initialized\.reference\)/);
+  assert.match(indexRoot, /sessionStorage\.getItem\('kp_pending_paystack_reference'\)/);
+  assert.match(indexRoot, /Sign In to Verify Payment/);
+});
+
 test('Express server serves /, /admin, /admin.html, /invite/:code, /vendor/supabase.js, and health/config APIs', async () => {
   const child = spawn(process.execPath, ['server.js'], {
     cwd: rootDir,
