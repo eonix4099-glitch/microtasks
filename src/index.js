@@ -74,7 +74,6 @@ function withSecurityHeaders(response, supabaseUrl) {
 }
 
 function resolveAssetPathname(pathname) {
-  if (pathname === '/admin' || pathname === '/admin/') return '/admin.html';
   if (pathname === '/invite' || pathname.startsWith('/invite/')) return '/';
   return pathname;
 }

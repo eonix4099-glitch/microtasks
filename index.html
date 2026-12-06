@@ -159,6 +159,84 @@
       .town-ticker-group--duplicate {
         display: none;
       }
+
+      .payment-modal-backdrop,
+      .payment-modal-panel {
+        transition: none;
+      }
+
+      .payment-spinner::before,
+      .payment-spinner::after,
+      .payment-spinner-core {
+        animation: none;
+      }
+    }
+
+    .payment-modal-backdrop {
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+
+    .payment-modal-backdrop.is-open {
+      opacity: 1;
+    }
+
+    .payment-modal-panel {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      transition: opacity 220ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .payment-modal-backdrop.is-open .payment-modal-panel {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .payment-spinner {
+      position: relative;
+      width: 5.75rem;
+      height: 5.75rem;
+      filter: drop-shadow(0 8px 18px rgba(16, 185, 129, 0.28));
+    }
+
+    .payment-spinner::before,
+    .payment-spinner::after {
+      position: absolute;
+      inset: 0;
+      border: 5px solid transparent;
+      border-radius: 50%;
+      content: '';
+    }
+
+    .payment-spinner::before {
+      border-top-color: #f59e0b;
+      border-right-color: #10b981;
+      animation: paymentSpinnerSpin 1s linear infinite;
+    }
+
+    .payment-spinner::after {
+      inset: 9px;
+      border-width: 3px;
+      border-bottom-color: #34d399;
+      border-left-color: rgba(245, 158, 11, 0.55);
+      animation: paymentSpinnerSpin 1.5s linear infinite reverse;
+    }
+
+    .payment-spinner-core {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef3c7, #f59e0b 55%, #059669);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.55);
+      animation: paymentSpinnerPulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes paymentSpinnerSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes paymentSpinnerPulse {
+      50% { transform: scale(0.78); opacity: 0.72; }
     }
 
     @keyframes pulseBalance {
@@ -1071,8 +1149,8 @@
   <!-- ======================================================= -->
   <!-- MODAL 1: PAYMENT TASK CREDITS REPLENISHING POPUP       -->
   <!-- ======================================================= -->
-  <div id="unlock-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="titanium-card gold-border rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl">
+  <div id="unlock-modal" class="payment-modal-backdrop hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="payment-modal-panel titanium-card gold-border rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
           <span id="unlock-modal-badge" class="px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">PAYSTACK CHECKOUT</span>
@@ -1238,6 +1316,18 @@
     </div>
   </div>
 
+  <div id="payment-loading-overlay" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/65 backdrop-blur-md p-5" role="status" aria-live="polite" aria-busy="true">
+    <div class="titanium-card gold-border rounded-3xl w-full max-w-sm p-8 flex flex-col items-center text-center gap-5 shadow-2xl">
+      <div class="payment-spinner" aria-hidden="true">
+        <span class="payment-spinner-core"></span>
+      </div>
+      <div class="space-y-1.5">
+        <p class="font-display text-lg font-extrabold text-slate-900">Secure payment</p>
+        <p id="payment-loading-message" class="text-sm text-slate-600">Preparing your checkout…</p>
+      </div>
+    </div>
+  </div>
+
   <!-- ======================================================= -->
   <!-- TOAST NOTIFICATION CONTAINER                            -->
   <!-- ======================================================= -->
@@ -1264,6 +1354,7 @@
     let activeAuthUserId = null;
     let authStateRevision = 0;
     let passwordRecoveryInProgress = false;
+    let paymentCheckoutInProgress = false;
     const REFERRAL_STORAGE_KEY = 'kazipulse_referral_code';
 
     function normalizeReferralCode(raw) {
@@ -2442,11 +2533,25 @@
       if (emailEl) emailEl.textContent = state.profile.email;
       document.getElementById('modal-current-credits').textContent = state.creditBalance;
       selectCreditPreset(100);
-      document.getElementById('unlock-modal').classList.remove('hidden');
+      const modal = document.getElementById('unlock-modal');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => modal.classList.add('is-open'));
     }
 
     function closeUnlockModal() {
-      document.getElementById('unlock-modal').classList.add('hidden');
+      if (paymentCheckoutInProgress) return;
+      const modal = document.getElementById('unlock-modal');
+      modal.classList.remove('is-open');
+      setTimeout(() => {
+        if (!modal.classList.contains('is-open')) modal.classList.add('hidden');
+      }, 220);
+    }
+
+    function setPaymentLoading(visible, message) {
+      const overlay = document.getElementById('payment-loading-overlay');
+      const messageEl = document.getElementById('payment-loading-message');
+      if (messageEl && message) messageEl.textContent = message;
+      if (overlay) overlay.classList.toggle('hidden', !visible);
     }
 
     function getDiscountRateForCredits(credits) {
@@ -2502,6 +2607,7 @@
     }
 
     async function initiatePaystackCreditCheckout() {
+      if (paymentCheckoutInProgress) return;
       const input = document.getElementById('deposit-credits-input');
       const credits = Math.floor(Number(input ? input.value : 0));
 
@@ -2514,6 +2620,8 @@
         return;
       }
 
+      paymentCheckoutInProgress = true;
+      setPaymentLoading(true, 'Preparing your secure checkout…');
       try {
         const initialized = await apiRequest('/api/paystack/initialize', {
           method: 'POST',
@@ -2522,8 +2630,11 @@
         if (!paystackPublicKey || !/^pk_(?:test|live)_/.test(paystackPublicKey)) {
           throw new Error('Paystack public key is not configured.');
         }
-        if (!initialized.accessCode) {
+        if (!initialized || !initialized.accessCode) {
           throw new Error('Paystack did not return a checkout access code.');
+        }
+        if (!initialized.reference) {
+          throw new Error('Paystack did not return a payment reference.');
         }
         if (typeof window.PaystackPop !== 'function') {
           throw new Error('Paystack checkout could not be loaded.');
@@ -2531,15 +2642,22 @@
 
         sessionStorage.setItem('kp_pending_paystack_reference', initialized.reference);
         const popup = new window.PaystackPop();
+        let paymentCallbackHandled = false;
+        setPaymentLoading(false);
         popup.resumeTransaction(initialized.accessCode, {
           onSuccess: async (transaction) => {
+            if (paymentCallbackHandled) return;
+            paymentCallbackHandled = true;
+            setPaymentLoading(true, 'Confirming your payment and updating your credits…');
             try {
-              const paymentReference = transaction.reference
-                || transaction.trxref
+              const paymentReference = (transaction && transaction.reference)
+                || (transaction && transaction.trxref)
                 || initialized.reference;
               const verified = await apiRequest(`/api/paystack/verify/${encodeURIComponent(paymentReference)}`);
               await refreshAccountData();
               sessionStorage.removeItem('kp_pending_paystack_reference');
+              paymentCheckoutInProgress = false;
+              setPaymentLoading(false);
               closeUnlockModal();
               showToast(
                 'Credits Added',
@@ -2547,6 +2665,8 @@
                 'success'
               );
             } catch (error) {
+              paymentCheckoutInProgress = false;
+              setPaymentLoading(false);
               if (error.status === 401) {
                 showToast(
                   'Sign In to Verify Payment',
@@ -2554,19 +2674,33 @@
                   'info'
                 );
               } else {
-                showToast('Payment Verification Failed', error.message, 'error');
+                showToast(
+                  'Payment Verification Pending',
+                  `${error.message || 'We could not confirm the payment yet.'} Your payment reference is saved; refresh or sign in again to retry verification.`,
+                  'info'
+                );
               }
             }
           },
           onCancel: () => {
+            if (paymentCallbackHandled) return;
+            paymentCallbackHandled = true;
+            paymentCheckoutInProgress = false;
+            setPaymentLoading(false);
             showToast('Payment Cancelled', 'No credits were added.', 'info');
           },
           onError: (error) => {
+            if (paymentCallbackHandled) return;
+            paymentCallbackHandled = true;
+            paymentCheckoutInProgress = false;
+            setPaymentLoading(false);
             showToast('Paystack Error', error.message || 'Checkout could not be loaded.', 'error');
           }
         });
       } catch (error) {
-        showToast('Paystack Error', error.message, 'error');
+        paymentCheckoutInProgress = false;
+        setPaymentLoading(false);
+        showToast('Paystack Error', error.message || 'Checkout could not be started.', 'error');
       }
     }
 

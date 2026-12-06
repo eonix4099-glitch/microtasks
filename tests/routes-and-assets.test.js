@@ -47,7 +47,7 @@ test('landing and workspace expose a replayable first-visit tour', () => {
   assert.match(workerSource, /https:\/\/cdn\.jsdelivr\.net/);
 });
 
-test('worker rewrites the admin route to its static page', () => {
+test('worker leaves admin route canonicalization to static asset handling', () => {
   const workerSource = fs.readFileSync(path.join(rootDir, 'src', 'index.js'), 'utf8');
   const start = workerSource.indexOf('function resolveAssetPathname(');
   const end = workerSource.indexOf('\n}', start) + 2;
@@ -59,8 +59,8 @@ test('worker rewrites the admin route to its static page', () => {
     context
   );
 
-  assert.equal(context.resolveAssetPathname('/admin'), '/admin.html');
-  assert.equal(context.resolveAssetPathname('/admin/'), '/admin.html');
+  assert.equal(context.resolveAssetPathname('/admin'), '/admin');
+  assert.equal(context.resolveAssetPathname('/admin/'), '/admin/');
   assert.equal(context.resolveAssetPathname('/admin.html'), '/admin.html');
   assert.equal(context.resolveAssetPathname('/invite/KP-TEST123'), '/');
   assert.equal(context.resolveAssetPathname('/other'), '/other');
@@ -961,6 +961,13 @@ test('Credit checkout uses the Paystack popup InlineJS flow', () => {
   assert.match(indexRoot, /<script src="https:\/\/js\.paystack\.co\/v2\/inline\.js" defer><\/script>/);
   assert.match(indexRoot, /new window\.PaystackPop\(\)/);
   assert.match(indexRoot, /popup\.resumeTransaction\(initialized\.accessCode/);
+  assert.match(indexRoot, /id="payment-loading-overlay"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.match(indexRoot, /class="payment-spinner"/);
+  assert.match(indexRoot, /\.payment-modal-backdrop\.is-open \.payment-modal-panel/);
+  assert.match(indexRoot, /\.payment-spinner::before[\s\S]*?animation: none/);
+  assert.match(indexRoot, /if \(paymentCheckoutInProgress\) return;/);
+  assert.match(indexRoot, /setPaymentLoading\(true, 'Confirming your payment and updating your credits/);
+  assert.match(indexRoot, /let paymentCallbackHandled = false/);
   assert.doesNotMatch(indexRoot, /window\.location\.assign\(authorizationUrl\.href\)/);
   assert.match(serverSource, /channels:\s*\['card',\s*'mobile_money'\]/);
   assert.match(serverSource, /!checkout\.access_code/);
@@ -982,6 +989,7 @@ test('Payment verification refreshes an expired session and keeps a pending refe
   assert.match(indexRoot, /sessionStorage\.setItem\('kp_pending_paystack_reference', initialized\.reference\)/);
   assert.match(indexRoot, /sessionStorage\.getItem\('kp_pending_paystack_reference'\)/);
   assert.match(indexRoot, /Sign In to Verify Payment/);
+  assert.match(indexRoot, /Your payment reference is saved; refresh or sign in again to retry verification/);
 });
 
 test('Express server serves /, /admin, /admin.html, /invite/:code, /vendor/supabase.js, and health/config APIs', async () => {
