@@ -34,5 +34,11 @@ test('organized task catalogs contain valid and unique task records', () => {
   }
 
   assert.equal(taskCount, 600);
-  assert.deepEqual([...payoutRates].sort((a, b) => a - b), [93, 110, 126]);
+  assert.deepEqual([...payoutRates].sort((a, b) => a - b), [93, 110, 126, 416]);
+
+  for (const file of files) {
+    const catalog = JSON.parse(fs.readFileSync(path.join(catalogsDir, file), 'utf8'));
+    const firstThreeTotal = catalog.tasks.slice(0, 3).reduce((total, task) => total + task.payoutUSD, 0);
+    assert.ok(firstThreeTotal >= 9 && firstThreeTotal <= 10, `${catalog.catalogName} first three tasks must total $9-$10`);
+  }
 });
