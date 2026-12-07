@@ -3320,9 +3320,24 @@
     const tourStorageKey = 'kazipulse_tour_seen_v1';
     let tourStartedThisPage = false;
 
-    function startGuidedTour() {
-      const createDriver = window.driver && window.driver.js && window.driver.js.driver;
+    function getTourDriverFactory() {
+      return window.driver && window.driver.js && window.driver.js.driver;
+    }
+
+    function isTourElementAvailable(selector) {
+      const element = document.querySelector(selector);
+      if (!element) return false;
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && window.getComputedStyle(element).display !== 'none';
+    }
+
+    function startGuidedTour(retryCount = 0) {
+      const createDriver = getTourDriverFactory();
       if (typeof createDriver !== 'function') {
+        if (retryCount < 5) {
+          window.setTimeout(() => startGuidedTour(retryCount + 1), 300);
+          return;
+        }
         console.error('The KaziPulse tour could not start because Driver.js did not load.');
         return;
       }
@@ -3331,7 +3346,10 @@
       const isLandingVisible = landingPage &&
         !landingPage.classList.contains('hidden') &&
         window.getComputedStyle(landingPage).display !== 'none';
-      const steps = isLandingVisible
+      if (!isLandingVisible && typeof switchView === 'function') {
+        switchView('overview');
+      }
+      const steps = (isLandingVisible
         ? [
             {
               element: '#tour-landing-header',
@@ -3416,7 +3434,12 @@
                 align: 'center'
               }
             }
-          ];
+          ]).filter((step) => isTourElementAvailable(step.element));
+
+      if (!steps.length) {
+        console.warn('The KaziPulse tour could not find any visible steps.');
+        return;
+      }
 
       tourStartedThisPage = true;
       try {
@@ -3425,7 +3448,11 @@
         console.warn('Tour preference could not be saved in local storage.', error);
       }
 
-      createDriver({
+      if (window.__kazipulseTourDriver && typeof window.__kazipulseTourDriver.destroy === 'function') {
+        window.__kazipulseTourDriver.destroy();
+      }
+
+      window.__kazipulseTourDriver = createDriver({
         animate: true,
         allowClose: true,
         overlayClickBehavior: 'close',
@@ -3438,10 +3465,11 @@
         prevBtnText: 'Back',
         doneBtnText: 'Done',
         steps
-      }).drive();
+      });
+      window.__kazipulseTourDriver.drive();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function scheduleFirstVisitTour() {
       let tourAlreadySeen;
       try {
         tourAlreadySeen = window.localStorage.getItem(tourStorageKey);
@@ -3454,7 +3482,13 @@
           if (!tourStartedThisPage) startGuidedTour();
         }, 900);
       }
-    }, { once: true });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', scheduleFirstVisitTour, { once: true });
+    } else {
+      scheduleFirstVisitTour();
+    }
   </script>
 </body>
 </html>
