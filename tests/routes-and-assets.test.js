@@ -334,6 +334,15 @@ test('starter tasks offer a direct route to the task board', () => {
   assert.match(featuredTasksCard, /onclick="switchView\('tasks'\)"[^>]*>[\s\S]*?Proceed to Task Board/);
 });
 
+test('referral code remains visible in the address bar', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  assert.match(indexRoot, /function getAddressBarReferralCode\(/);
+  assert.match(indexRoot, /function ensureAddressBarReferralCode\(code\)/);
+  assert.match(indexRoot, /nextUrl\.pathname = `\/invite\/\$\{encodeURIComponent\(referralCode\)\}`/);
+  assert.match(indexRoot, /ensureAddressBarReferralCode\(code\)/);
+  assert.doesNotMatch(indexRoot, /else if \(window\.location\.pathname\.startsWith\(\/invite\//);
+});
+
 test('customer-facing balances and rates use dollars outside the withdrawal flow', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const functionBody = (name, endMarker) => {

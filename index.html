@@ -1403,6 +1403,26 @@
       return /^KP-[A-Z0-9-]{3,32}$/.test(code) ? code : '';
     }
 
+    function getAddressBarReferralCode() {
+      const inviteMatch = window.location.pathname.match(/^\/invite\/([^/]+)\/?$/i);
+      if (inviteMatch) {
+        try {
+          return normalizeReferralCode(decodeURIComponent(inviteMatch[1]));
+        } catch (_error) {
+          return '';
+        }
+      }
+      return normalizeReferralCode(new URLSearchParams(window.location.search).get('ref'));
+    }
+
+    function ensureAddressBarReferralCode(code) {
+      const referralCode = normalizeReferralCode(code);
+      if (!referralCode || getAddressBarReferralCode()) return;
+      const nextUrl = new URL(window.location.href);
+      nextUrl.pathname = `/invite/${encodeURIComponent(referralCode)}`;
+      window.history.replaceState({}, '', `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`);
+    }
+
     function captureReferralCode() {
       const inviteMatch = window.location.pathname.match(/^\/invite\/([^/]+)\/?$/i);
       const urlCode = normalizeReferralCode(
@@ -1413,12 +1433,6 @@
           window.localStorage.setItem(REFERRAL_STORAGE_KEY, urlCode);
         } catch (_error) {
           // Storage may be blocked by privacy settings; the URL code still works during this session.
-        }
-        if (inviteMatch) {
-          const cleanUrl = new URL(window.location.href);
-          cleanUrl.pathname = '/';
-          cleanUrl.searchParams.set('ref', urlCode);
-          window.history.replaceState({}, '', `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
         }
         return urlCode;
       }
@@ -1686,6 +1700,7 @@
           bonusUSD: Number(row.bonusUSD),
           status: row.status
         }));
+        ensureAddressBarReferralCode(user.referral_code);
         state.unlockedTaskCodes = Object.fromEntries(me.unlockedTaskCodes.map((code) => [code, true]));
         const completedCodes = new Set(me.completedTaskCodes);
         state.tasks = taskData.tasks.map((task) => ({
@@ -1739,9 +1754,10 @@
           } catch (error) {
             handlePaymentVerificationError(error);
           }
-          window.history.replaceState({}, '', '/');
-        } else if (window.location.pathname.startsWith('/invite/')) {
-          window.history.replaceState({}, '', '/');
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('reference');
+          cleanUrl.searchParams.delete('trxref');
+          window.history.replaceState({}, '', `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
         }
       } catch (error) {
         if (revision !== authStateRevision) return;
@@ -3140,6 +3156,7 @@
     // --- Referral Link & $50 Bonus System ---
     function renderReferralsView() {
       const code = getReferralCode();
+      ensureAddressBarReferralCode(code);
       const url = code
         ? `${window.location.origin}/invite/${encodeURIComponent(code)}`
         : '';
