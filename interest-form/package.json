@@ -1,0 +1,21 @@
+{
+  "name": "kazipulse-interest-form",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/checks/validation.check.js dist/checks/server.check.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "nodemailer": "^10.6.5"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.0.0",
+    "@types/nodemailer": "^6.4.17",
+    "typescript": "^5.9.3"
+  }
+}

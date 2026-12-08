@@ -61,6 +61,18 @@ npx wrangler secret put PAYSTACK_SECRET_KEY
 
 Deploy again after setting the values. The API reports the names of any required Worker variables that are still missing without exposing their values.
 
+## Standalone early-access interest form
+
+The Dockerized form in `interest-form/` is separate from the existing Supabase-backed platform. It runs as a single Node.js container, stores responses and durable email jobs in `./data/kazipulse.db`, and sends mail through the configured SMTP server.
+
+The signup link points directly to the account-creation form at `https://microtasks.kazipulse.workers.dev/?signup=1`.
+
+1. Copy `.env.example` to `.env`, set `ADMIN_PASSWORD` to a strong unique password, and configure the signup URL and SMTP settings.
+2. Start the form with `docker compose up --build -d`.
+3. Open `http://localhost:3000` for the form and `http://localhost:3000/admin` for the protected submissions table and CSV export. Use `admin` as the HTTP Basic Auth username and the configured `ADMIN_PASSWORD`; if `PORT` is changed in `.env`, use that port instead.
+
+Email jobs are retried with increasing delays if SMTP delivery fails. The admin page shows their current status, attempts, and most recent error. `SECOND_EMAIL_DELAY_MINUTES=0` makes the follow-up eligible immediately. The SQLite database is persisted in the mounted `data` directory across container restarts.
+
 ## Supabase administration
 
 After creating and confirming an account, grant the first administrator role from the Supabase SQL editor:

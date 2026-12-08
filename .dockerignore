@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!docker-compose.yml
+!interest-form/
+!interest-form/**
+interest-form/node_modules/
+interest-form/dist/
+.env
+.git/
+.wrangler/
+data/

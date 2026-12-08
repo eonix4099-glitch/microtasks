@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KaziPulse submissions</title>
+    <style>
+      :root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #242522; background: #f8f8f7; }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 34px 20px; }
+      main { max-width: 1200px; margin: 0 auto; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+      h1 { margin: 0; font-size: 25px; letter-spacing: -.03em; }
+      .button { display: inline-flex; min-height: 40px; align-items: center; padding: 0 14px; border: 0; border-radius: 7px; background: #237a52; color: #fff; cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; text-decoration: none; }
+      .panel { overflow-x: auto; border: 1px solid #e7e8e4; border-radius: 12px; background: #fff; }
+      table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+      th, td { min-width: 110px; padding: 12px 13px; border-bottom: 1px solid #ecece9; vertical-align: top; }
+      th { position: sticky; top: 0; background: #f7f8f6; color: #555751; font-size: 11px; }
+      td { line-height: 1.5; overflow-wrap: anywhere; }
+      tr:last-child td { border-bottom: 0; }
+      .status { display: inline-block; padding: 3px 7px; border-radius: 99px; background: #f0f1ee; white-space: nowrap; }
+      .sent { background: #e8f5ed; color: #1c6a43; }
+      .empty, .error { padding: 28px; color: #686a65; text-align: center; }
+      @media (max-width: 600px) { body { padding: 22px 12px; } header { align-items: flex-start; flex-direction: column; } h1 { font-size: 22px; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>KaziPulse interest submissions</h1>
+        <a class="button" href="/api/admin/submissions.csv">Download CSV</a>
+      </header>
+      <div class="panel">
+        <div id="state" class="empty">Loading submissions…</div>
+        <table id="submissions-table" hidden>
+          <thead><tr>
+            <th>Submitted</th><th>Name</th><th>Email</th><th>Country</th>
+            <th>Tasks</th><th>M-Pesa / Airtel</th><th>Computer &amp; internet</th>
+            <th>Hours / week</th><th>Email 1</th><th>Email 2</th>
+          </tr></thead>
+          <tbody id="submission-rows"></tbody>
+        </table>
+      </div>
+    </main>
+    <script>
+      const state = document.getElementById("state");
+      const table = document.getElementById("submissions-table");
+      const body = document.getElementById("submission-rows");
+
+      function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value == null || value === "" ? "—" : String(value);
+        row.append(cell);
+      }
+
+      function addEmailCell(row, email) {
+        const cell = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "status" + (email.status === "sent" ? " sent" : "");
+        badge.textContent = email.status === "sent"
+          ? "Sent"
+          : email.status === "sending"
+            ? "Sending…"
+            : `Queued · ${email.attempts} attempt${email.attempts === 1 ? "" : "s"}`;
+        badge.title = email.error || "";
+        cell.append(badge);
+        row.append(cell);
+      }
+
+      async function loadSubmissions() {
+        try {
+          const response = await fetch("/api/admin/submissions");
+          if (!response.ok) throw new Error("Unable to load submissions.");
+          const submissions = await response.json();
+          state.hidden = true;
+          if (submissions.length === 0) {
+            state.textContent = "No submissions yet.";
+            state.hidden = false;
+            return;
+          }
+          for (const submission of submissions) {
+            const row = document.createElement("tr");
+            addCell(row, new Date(submission.createdAt).toLocaleString());
+            addCell(row, submission.fullName);
+            addCell(row, submission.email);
+            addCell(row, submission.country);
+            addCell(row, submission.tasks.join(", "));
+            addCell(row, submission.mobileMoneyEligible);
+            addCell(row, submission.computerAndInternet);
+            addCell(row, submission.weeklyHours);
+            addEmailCell(row, submission.email1);
+            addEmailCell(row, submission.email2);
+            body.append(row);
+          }
+          table.hidden = false;
+        } catch {
+          state.className = "error";
+          state.textContent = "Could not load submissions. Refresh to try again.";
+          state.hidden = false;
+        }
+      }
+
+      loadSubmissions();
+    </script>
+  </body>
+</html>

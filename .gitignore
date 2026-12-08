@@ -2,9 +2,13 @@
 .env.*
 !.env.example
 node_modules/
+interest-form/dist/
 /public/
 kazipulse.db
 kazipulse.db-shm
 kazipulse.db-wal
+data/kazipulse.db
+data/kazipulse.db-shm
+data/kazipulse.db-wal
 .wrangler/
 supabase/.temp/

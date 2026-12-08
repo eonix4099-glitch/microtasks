@@ -50,6 +50,30 @@ test('landing and workspace expose a replayable first-visit tour', () => {
   assert.match(workerSource, /https:\/\/cdn\.jsdelivr\.net/);
 });
 
+test('signup query link opens the account creation form', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const start = indexRoot.indexOf('    function openSignupFromUrl()');
+  const end = indexRoot.indexOf('\n    function closeAuth()', start);
+  assert.ok(start >= 0 && end > start, 'signup URL handler must exist');
+
+  const calls = [];
+  const context = {
+    URLSearchParams,
+    window: { location: { search: '?signup=1' } },
+    openAuth: (mode) => calls.push(mode)
+  };
+  vm.runInNewContext(
+    `${indexRoot.slice(start, end)}\nthis.openSignupFromUrl = openSignupFromUrl;`,
+    context
+  );
+  context.openSignupFromUrl();
+  assert.deepEqual(calls, ['signup']);
+
+  context.window.location.search = '';
+  context.openSignupFromUrl();
+  assert.deepEqual(calls, ['signup']);
+});
+
 test('worker leaves admin route canonicalization to static asset handling', () => {
   const workerSource = fs.readFileSync(path.join(rootDir, 'src', 'index.js'), 'utf8');
   const start = workerSource.indexOf('function resolveAssetPathname(');

@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f8f7">
+    <title>KaziPulse Microtasks – Early Access Interest Form</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #242522;
+        background: #f8f8f7;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --green: #237a52;
+        --green-dark: #185e3d;
+        --muted: #71736e;
+        --line: #e7e8e4;
+        --card: #fff;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; padding: 48px 18px 64px; }
+      .page { width: min(100%, 680px); margin: 0 auto; }
+      .brand { display: flex; align-items: center; gap: 10px; margin: 0 0 24px 4px; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+      .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; color: white; background: var(--green); font-size: 17px; }
+      .card { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 8px 32px rgb(22 31 25 / 4%); }
+      .intro { padding: 34px 38px 28px; border-bottom: 1px solid var(--line); }
+      .eyebrow { margin: 0 0 10px; color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+      h1 { margin: 0; font-size: clamp(26px, 5vw, 34px); line-height: 1.16; letter-spacing: -.045em; }
+      .lead { margin: 17px 0 0; color: #5e605c; font-size: 15px; line-height: 1.65; }
+      .details { display: grid; gap: 16px; margin-top: 21px; }
+      .detail { padding: 15px 16px; border-radius: 10px; background: #f7f8f6; }
+      .detail h2 { margin: 0 0 8px; font-size: 13px; }
+      .detail ul { display: grid; gap: 5px; margin: 0; padding-left: 18px; color: #585a56; font-size: 13px; line-height: 1.5; }
+      .detail p { margin: 0; color: #585a56; font-size: 13px; line-height: 1.6; }
+      .note { margin: 18px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+      form { padding: 8px 38px 34px; }
+      .field { padding: 23px 0; border-bottom: 1px solid var(--line); }
+      .field:last-of-type { border-bottom: 0; }
+      .field-label, legend { display: block; width: 100%; margin: 0 0 12px; padding: 0; font-size: 14px; font-weight: 650; line-height: 1.45; }
+      .required { color: #bd4b36; }
+      input[type="text"], input[type="email"], select {
+        width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid #dfe1dc; border-radius: 8px; background: #fff; color: inherit; font: inherit; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+      }
+      input:focus, select:focus { border-color: #69a887; box-shadow: 0 0 0 3px rgb(35 122 82 / 11%); }
+      .helper { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+      fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+      .choices { display: grid; gap: 9px; }
+      .choice { display: flex; align-items: flex-start; gap: 11px; min-height: 44px; padding: 12px 13px; border: 1px solid #e6e7e3; border-radius: 8px; color: #444640; cursor: pointer; font-size: 13px; line-height: 1.45; transition: border-color .15s, background .15s; }
+      .choice:hover { border-color: #bfd5c8; background: #fbfdfb; }
+      .choice input { flex: 0 0 auto; width: 16px; height: 16px; margin: 1px 0 0; accent-color: var(--green); }
+      .choice input:focus-visible { outline: 3px solid rgb(35 122 82 / 25%); outline-offset: 2px; }
+      .choice:has(input:checked) { border-color: #85b49a; background: #f5faf6; }
+      .inline-choices { display: flex; flex-wrap: wrap; gap: 9px; }
+      .inline-choices .choice { min-width: 96px; }
+      .terms-choice { border: 0; padding: 0; }
+      .conditional { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .24s ease, opacity .2s ease; }
+      .conditional.is-visible { grid-template-rows: 1fr; opacity: 1; }
+      .conditional-inner { overflow: hidden; min-height: 0; }
+      .conditional fieldset { padding-top: 0; }
+      .conditional.is-visible fieldset { padding-top: 18px; }
+      .error { display: none; margin: 9px 0 0; color: #b42318; font-size: 12px; }
+      .error.is-visible { display: block; }
+      .form-error { margin: 18px 0 0; padding: 11px 13px; border-radius: 8px; background: #fff4f2; color: #a92b1d; font-size: 13px; }
+      .submit { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; margin-top: 24px; border: 0; border-radius: 8px; background: var(--green); color: #fff; cursor: pointer; font: inherit; font-size: 14px; font-weight: 650; transition: background .15s, transform .15s; }
+      .submit:hover { background: var(--green-dark); }
+      .submit:active { transform: translateY(1px); }
+      .submit:disabled { cursor: wait; opacity: .7; }
+      .footnote { margin: 15px 0 0; color: var(--muted); text-align: center; font-size: 11px; line-height: 1.5; }
+      .confirmation { padding: 48px 38px; text-align: center; }
+      .success-mark { display: grid; width: 52px; height: 52px; place-items: center; margin: 0 auto 20px; border-radius: 50%; background: #eaf5ee; color: var(--green); font-size: 26px; }
+      .confirmation h2 { margin: 0; font-size: 27px; letter-spacing: -.035em; }
+      .confirmation p { max-width: 440px; margin: 13px auto 0; color: #62645f; font-size: 14px; line-height: 1.65; }
+      .signup-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; margin-top: 25px; padding: 0 22px; border-radius: 8px; background: var(--green); color: white; font-size: 14px; font-weight: 650; text-decoration: none; }
+      .signup-button:hover { background: var(--green-dark); }
+      .confirm-note { margin-top: 14px !important; color: var(--muted) !important; font-size: 12px !important; }
+      [hidden] { display: none !important; }
+      @media (max-width: 560px) {
+        body { padding: 24px 12px 40px; }
+        .brand { margin: 0 0 17px 3px; }
+        .intro { padding: 27px 22px 23px; }
+        form { padding: 6px 22px 26px; }
+        .field { padding: 20px 0; }
+        .confirmation { padding: 38px 23px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">K</span><span>KaziPulse Microtasks</span></div>
+      <section class="card" aria-labelledby="form-title">
+        <div class="intro">
+          <p class="eyebrow">Early access</p>
+          <h1 id="form-title">KaziPulse Microtasks – Early Access Interest Form</h1>
+          <p class="lead">We're inviting you to join the KaziPulse Microtasks contributor panel. You will get paid to participate in short online studies, consumer UX surveys, AI feedback tasks, and localized data annotation projects.</p>
+          <div class="details">
+            <section class="detail" aria-labelledby="earning-title">
+              <h2 id="earning-title">Earning potential</h2>
+              <ul>
+                <li>Standard Studies &amp; Surveys: $0.50 – $5.00 per task (typically 3–15 minutes)</li>
+                <li>Specialized &amp; Bilingual Tasks: Up to $15.00+ per approved task, plus quality bonuses</li>
+              </ul>
+            </section>
+            <section class="detail" aria-labelledby="steps-title">
+              <h2 id="steps-title">Next steps</h2>
+              <p>Submit this form → Create your account → Complete Starter tasks → Top-up slots → Start paid tasks.</p>
+            </section>
+          </div>
+          <p class="note">After you submit this form, you will see a confirmation screen with a link to create your account on the KaziPulse Microtasks portal using the email address you provide below.</p>
+        </div>
+
+        <form id="interest-form" novalidate>
+          <div class="field">
+            <label class="field-label" for="fullName">Full Name <span class="required" aria-hidden="true">*</span></label>
+            <input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="120" required>
+            <p class="error" id="fullName-error"></p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="email">Email Address <span class="required" aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-help email-error">
+            <p class="helper" id="email-help">Enter the email you will use to create your KaziPulse account.</p>
+            <p class="error" id="email-error"></p>
+          </div>
+
+          <fieldset class="field" id="tasks-field">
+            <legend>Which tasks are you most interested in? <span class="required" aria-hidden="true">*</span></legend>
+            <div class="choices">
+              <label class="choice"><input name="tasks" type="checkbox" value="Short Surveys &amp; Consumer Research"><span>Short Surveys &amp; Consumer Research</span></label>
+              <label class="choice"><input name="tasks" type="checkbox" value="App / Website UX Testing"><span>App / Website UX Testing</span></label>
+              <label class="choice"><input name="tasks" type="checkbox" value="AI Feedback &amp; Text Tasks"><span>AI Feedback &amp; Text Tasks</span></label>
+              <label class="choice"><input name="tasks" type="checkbox" value="Local Language / Voice Tasks"><span>Local Language / Voice Tasks</span></label>
+            </div>
+            <p class="error" id="tasks-error"></p>
+          </fieldset>
+
+          <div class="field">
+            <label class="field-label" for="country">Country of Residence <span class="required" aria-hidden="true">*</span></label>
+            <select id="country" name="country" required>
+              <option value="" selected disabled>Select your country</option>
+              <option>Kenya</option>
+              <option>Uganda</option>
+              <option>Tanzania</option>
+              <option>Nigeria</option>
+              <option>South Africa</option>
+              <option>Other</option>
+            </select>
+            <p class="error" id="country-error"></p>
+            <div class="conditional" id="money-conditional" aria-hidden="true">
+              <div class="conditional-inner">
+                <fieldset id="money-fieldset" disabled>
+                  <legend>Can you receive payouts via M-Pesa or Airtel Money? <span class="required" aria-hidden="true">*</span></legend>
+                  <div class="inline-choices">
+                    <label class="choice"><input name="mobileMoneyEligible" type="radio" value="Yes"><span>Yes</span></label>
+                    <label class="choice"><input name="mobileMoneyEligible" type="radio" value="No"><span>No</span></label>
+                  </div>
+                  <p class="error" id="mobileMoneyEligible-error"></p>
+                </fieldset>
+              </div>
+            </div>
+          </div>
+
+          <fieldset class="field" id="computer-field">
+            <legend>Do you have a computer and reliable internet? <span class="required" aria-hidden="true">*</span></legend>
+            <div class="inline-choices">
+              <label class="choice"><input name="computerAndInternet" type="radio" value="Yes" required><span>Yes</span></label>
+              <label class="choice"><input name="computerAndInternet" type="radio" value="No" required><span>No</span></label>
+            </div>
+            <p class="error" id="computerAndInternet-error"></p>
+          </fieldset>
+
+          <fieldset class="field" id="hours-field">
+            <legend>How many hours per week can you dedicate? <span class="required" aria-hidden="true">*</span></legend>
+            <div class="choices">
+              <label class="choice"><input name="weeklyHours" type="radio" value="Under 5 hours" required><span>Under 5 hours</span></label>
+              <label class="choice"><input name="weeklyHours" type="radio" value="5–10 hours" required><span>5–10 hours</span></label>
+              <label class="choice"><input name="weeklyHours" type="radio" value="10+ hours" required><span>10+ hours</span></label>
+            </div>
+            <p class="error" id="weeklyHours-error"></p>
+          </fieldset>
+
+          <div class="field">
+            <label class="choice terms-choice">
+              <input id="agreedTerms" name="agreedTerms" type="checkbox" required>
+              <span>I understand that payouts apply only to approved submissions that pass quality checks. <strong>I agree</strong></span>
+            </label>
+            <p class="error" id="agreedTerms-error"></p>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <button class="submit" id="submit-button" type="submit">Submit interest form</button>
+          <p class="footnote">Your details will only be used to contact you about KaziPulse Microtasks early access.</p>
+        </form>
+
+        <section class="confirmation" id="confirmation" hidden aria-live="polite">
+          <div class="success-mark" aria-hidden="true">✓</div>
+          <h2>Thank you, <span id="applicant-name"></span>!</h2>
+          <p>Your interest has been recorded. Create your KaziPulse Microtasks account using <strong id="applicant-email"></strong> so we can match your account to this application.</p>
+          <a class="signup-button" id="signup-link" href="https://your-signup-link.com" target="_blank" rel="noopener noreferrer">Create Your Account <span aria-hidden="true">&nbsp;↗</span></a>
+          <p class="confirm-note">Use the same email address you entered in this form when creating your account.</p>
+        </section>
+      </section>
+    </main>
+    <script>
+      const form = document.getElementById("interest-form");
+      const country = document.getElementById("country");
+      const moneyConditional = document.getElementById("money-conditional");
+      const moneyFieldset = document.getElementById("money-fieldset");
+      const submitButton = document.getElementById("submit-button");
+      const formError = document.getElementById("form-error");
+
+      function setMoneyFieldVisibility() {
+        const isKenya = country.value === "Kenya";
+        moneyConditional.classList.toggle("is-visible", isKenya);
+        moneyConditional.setAttribute("aria-hidden", String(!isKenya));
+        moneyFieldset.disabled = !isKenya;
+        moneyFieldset.querySelectorAll('input[type="radio"]').forEach((input) => {
+          input.required = isKenya;
+          if (!isKenya) input.checked = false;
+        });
+        if (!isKenya) clearError("mobileMoneyEligible");
+      }
+
+      function showError(field, message) {
+        const target = document.getElementById(field + "-error");
+        if (!target) return;
+        target.textContent = message;
+        target.classList.toggle("is-visible", Boolean(message));
+      }
+
+      function clearError(field) {
+        showError(field, "");
+      }
+
+      function collectForm() {
+        const data = new FormData(form);
+        return {
+          fullName: data.get("fullName"),
+          email: data.get("email"),
+          tasks: data.getAll("tasks"),
+          country: data.get("country"),
+          mobileMoneyEligible: country.value === "Kenya" ? data.get("mobileMoneyEligible") : null,
+          computerAndInternet: data.get("computerAndInternet"),
+          weeklyHours: data.get("weeklyHours"),
+          agreedTerms: document.getElementById("agreedTerms").checked
+        };
+      }
+
+      country.addEventListener("change", setMoneyFieldVisibility);
+      form.querySelectorAll("input, select").forEach((input) => {
+        input.addEventListener("change", () => {
+          const name = input.name === "tasks" ? "tasks" : input.name;
+          if (name) clearError(name);
+          formError.hidden = true;
+        });
+      });
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        formError.hidden = true;
+        form.querySelectorAll(".error").forEach((error) => {
+          error.textContent = "";
+          error.classList.remove("is-visible");
+        });
+
+        if (form.querySelectorAll('input[name="tasks"]:checked').length === 0) {
+          showError("tasks", "Select at least one task.");
+          form.querySelector('input[name="tasks"]').focus();
+          return;
+        }
+        if (!form.reportValidity()) return;
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting…";
+        const submission = collectForm();
+        try {
+          const response = await fetch("/api/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(submission)
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            for (const [field, message] of Object.entries(result.fields || {})) {
+              showError(field, message);
+            }
+            if (!result.fields || Object.keys(result.fields).length === 0) {
+              formError.textContent = result.error || "We couldn't submit your form. Please try again.";
+              formError.hidden = false;
+            }
+            return;
+          }
+
+          document.getElementById("applicant-name").textContent = String(submission.fullName).trim();
+          document.getElementById("applicant-email").textContent = String(submission.email).trim();
+          document.getElementById("signup-link").href = result.signupUrl;
+          form.hidden = true;
+          document.getElementById("confirmation").hidden = false;
+          document.getElementById("confirmation").scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (error) {
+          formError.textContent = error instanceof Error
+            ? "We couldn't confirm your submission. Please try again."
+            : "We couldn't submit your form. Please try again.";
+          formError.hidden = false;
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = "Submit interest form";
+        }
+      });
+
+      setMoneyFieldVisibility();
+    </script>
+  </body>
+</html>

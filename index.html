@@ -1582,6 +1582,12 @@
       document.getElementById('auth-gate').classList.add('flex');
     }
 
+    function openSignupFromUrl() {
+      if (new URLSearchParams(window.location.search).get('signup') === '1') {
+        openAuth('signup');
+      }
+    }
+
     function closeAuth() {
       document.getElementById('auth-gate').classList.add('hidden');
       document.getElementById('auth-gate').classList.remove('flex');
@@ -3254,7 +3260,10 @@
 
     // --- Initialize Workspace ---
     captureReferralCode();
-    window.addEventListener('DOMContentLoaded', initializeSupabaseAuth);
+    window.addEventListener('DOMContentLoaded', () => {
+      openSignupFromUrl();
+      initializeSupabaseAuth();
+    });
   </script>
   <section class="town-ticker" aria-label="Freelancer communities across Kenya">
     <p class="sr-only">KaziPulse towns: Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Nyeri, Meru, Kakamega, Kisii, Machakos, Malindi, Kitale, Garissa, Embu, Nanyuki, Kericho, Naivasha, Kilifi, Bungoma, Voi, Lodwar, Homa Bay, and Migori.</p>
