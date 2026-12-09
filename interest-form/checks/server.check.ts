@@ -105,6 +105,12 @@ test("stores a valid application, queues both emails, and protects admin data", 
   assert.equal(homepage.status, 200);
   const homepageHtml = await homepage.text();
   assert.match(homepageHtml, /Contributor Onboarding Form/);
+  assert.ok(homepageHtml.includes(
+    "We strictly limited our first wave of signups to block bots and spam accounts, "
+      + "protecting task availability and payouts for real workers. With our initial "
+      + "verification complete, we’ve released a limited batch of extra slots - grab "
+      + "yours while they’re open!",
+  ));
   assert.match(homepageHtml, /Your application has been received\. We’re preparing your next step\./);
   assert.match(homepageHtml, /id="signup-step" hidden/);
   assert.match(homepageHtml, /}, 20_000\)/);
