@@ -6,12 +6,60 @@ export const TASK_OPTIONS = [
 ] as const;
 
 export const COUNTRIES = [
+  "Algeria",
+  "Angola",
+  "Benin",
+  "Botswana",
+  "Burkina Faso",
+  "Burundi",
+  "Cabo Verde",
+  "Cameroon",
+  "Central African Republic",
+  "Chad",
+  "Comoros",
+  "Cote d'Ivoire",
+  "Democratic Republic of the Congo",
+  "Djibouti",
+  "Egypt",
+  "Equatorial Guinea",
+  "Eritrea",
+  "Eswatini",
+  "Ethiopia",
+  "Gabon",
+  "Gambia",
+  "Ghana",
+  "Guinea",
+  "Guinea-Bissau",
   "Kenya",
-  "Uganda",
-  "Tanzania",
+  "Lesotho",
+  "Liberia",
+  "Libya",
+  "Madagascar",
+  "Malawi",
+  "Mali",
+  "Mauritania",
+  "Mauritius",
+  "Morocco",
+  "Mozambique",
+  "Namibia",
+  "Niger",
   "Nigeria",
+  "Republic of the Congo",
+  "Rwanda",
+  "Sao Tome and Principe",
+  "Senegal",
+  "Seychelles",
+  "Sierra Leone",
+  "Somalia",
   "South Africa",
-  "Other",
+  "South Sudan",
+  "Sudan",
+  "Tanzania",
+  "Togo",
+  "Tunisia",
+  "Uganda",
+  "Zambia",
+  "Zimbabwe",
 ] as const;
 
 export const WEEKLY_HOURS = [
@@ -101,12 +149,10 @@ export function validateSubmission(input: unknown): ValidationResult {
   }
 
   let mobileMoneyEligible: YesNo | null = null;
-  if (input.country === "Kenya") {
-    if (input.mobileMoneyEligible === "Yes" || input.mobileMoneyEligible === "No") {
-      mobileMoneyEligible = input.mobileMoneyEligible;
-    } else {
-      errors.mobileMoneyEligible = "Choose Yes or No.";
-    }
+  if (input.mobileMoneyEligible === "Yes" || input.mobileMoneyEligible === "No") {
+    mobileMoneyEligible = input.mobileMoneyEligible;
+  } else {
+    errors.mobileMoneyEligible = "Choose Yes or No.";
   }
 
   let computerAndInternet: YesNo = "No";

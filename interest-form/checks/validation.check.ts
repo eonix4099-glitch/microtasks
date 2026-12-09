@@ -5,13 +5,13 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { createDatabase } from "../src/server.js";
-import { validateSubmission } from "../src/validation.js";
+import { COUNTRIES, validateSubmission } from "../src/validation.js";
 
 const validSubmission = {
   fullName: "  Ada Example ",
   email: "ada@example.com",
   tasks: ["AI Feedback & Text Tasks"],
-  country: "Kenya",
+  country: "Ghana",
   mobileMoneyEligible: "Yes",
   computerAndInternet: "Yes",
   weeklyHours: "5–10 hours",
@@ -19,7 +19,12 @@ const validSubmission = {
   agreedTerms: true,
 };
 
-test("validates and trims a complete Kenya application", () => {
+test("offers all 54 African countries once", () => {
+  assert.equal(COUNTRIES.length, 54);
+  assert.equal(new Set(COUNTRIES).size, 54);
+});
+
+test("validates and trims a complete application", () => {
   const result = validateSubmission(validSubmission);
   assert.equal(result.ok, true);
   if (result.ok) {
@@ -28,14 +33,14 @@ test("validates and trims a complete Kenya application", () => {
   }
 });
 
-test("requires payout eligibility only for Kenya and clears it elsewhere", () => {
-  const missingKenyaAnswer = validateSubmission({
+test("requires payout eligibility for every African country", () => {
+  const missingPayoutAnswer = validateSubmission({
     ...validSubmission,
     mobileMoneyEligible: null,
   });
-  assert.equal(missingKenyaAnswer.ok, false);
-  if (!missingKenyaAnswer.ok) {
-    assert.equal("mobileMoneyEligible" in missingKenyaAnswer.errors, true);
+  assert.equal(missingPayoutAnswer.ok, false);
+  if (!missingPayoutAnswer.ok) {
+    assert.equal("mobileMoneyEligible" in missingPayoutAnswer.errors, true);
   }
 
   const otherCountry = validateSubmission({
@@ -45,7 +50,7 @@ test("requires payout eligibility only for Kenya and clears it elsewhere", () =>
   });
   assert.equal(otherCountry.ok, true);
   if (otherCountry.ok) {
-    assert.equal(otherCountry.value.mobileMoneyEligible, null);
+    assert.equal(otherCountry.value.mobileMoneyEligible, "Yes");
   }
 });
 
@@ -145,7 +150,7 @@ test("persists submissions and queued emails after reopening the SQLite file", (
         full_name, email, tasks_json, country, mobile_money_eligible,
         computer_and_internet, weekly_hours, start_availability, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run("Ada Example", "ada@example.com", '["AI Feedback & Text Tasks"]', "Kenya", "Yes", "Yes", "5–10 hours", "This week", new Date().toISOString());
+    `).run("Ada Example", "ada@example.com", '["AI Feedback & Text Tasks"]', "Ghana", "Yes", "Yes", "5–10 hours", "This week", new Date().toISOString());
     firstDatabase.prepare(`
       INSERT INTO email_jobs (submission_id, email_type, due_at)
       VALUES (1, 'initial', ?), (1, 'followup', ?)

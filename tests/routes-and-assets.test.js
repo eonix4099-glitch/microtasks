@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { spawn } = require('node:child_process');
+const { AFRICAN_COUNTRIES } = require('../lib/business-rules');
 
 const rootDir = path.resolve(__dirname, '..');
 
@@ -207,7 +208,7 @@ test('QA task list excludes completed work and falls back to unfinished tasks', 
     prompt: 'Task prompt',
     options: [`${code} option`],
     rules: [],
-    payoutKES: 10
+    payoutUSD: 1
   });
   const state = {
     tasks: [
@@ -367,7 +368,7 @@ test('referral code remains visible in the address bar', () => {
   assert.doesNotMatch(indexRoot, /else if \(window\.location\.pathname\.startsWith\(\/invite\//);
 });
 
-test('customer-facing balances and rates use dollars outside the withdrawal flow', () => {
+test('customer-facing balances and payout requests use USD', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const functionBody = (name, endMarker) => {
     const start = indexRoot.indexOf(`    function ${name}(`);
@@ -379,36 +380,36 @@ test('customer-facing balances and rates use dollars outside the withdrawal flow
   const balanceSync = functionBody('syncBalanceUI', '\n    function buildCompactTaskRowHTML(');
   const unlockModal = functionBody('openUnlockModal', '\n    function closeUnlockModal()');
   const qaSummary = functionBody('updateQAPayoutSummary', '\n    async function submitQATask()');
-  const ledger = functionBody('renderLedger', '\n    // --- M-Pesa B2C Withdrawal Modal');
+  const ledger = functionBody('renderLedger', '\n    // --- Manual payout request');
   const referralView = functionBody('renderReferralsView', '\n    async function copyReferralLink()');
   const creditModalStart = indexRoot.indexOf('<div id="unlock-modal"');
-  const withdrawalModalStart = indexRoot.indexOf('<!-- MODAL 2: SCHEDULED M-PESA B2C WITHDRAWAL');
+  const withdrawalModalStart = indexRoot.indexOf('<!-- MODAL 2: PAYOUT REQUEST');
   const creditModal = indexRoot.slice(creditModalStart, withdrawalModalStart);
 
   assert.match(indexRoot, /id="header-balance"[^>]*>\$0\.00/);
   assert.match(indexRoot, /id="kpi-balance"[^>]*>\$0\.00/);
-  assert.doesNotMatch(indexRoot, /M-Pesa Payment Cycle \(Fridays\)|Friday, 5:00 PM EAT/);
+  assert.doesNotMatch(indexRoot, /M-Pesa|Kenyan|Nairobi|KPLC|KRA|eTIMS/);
   assert.doesNotMatch(taskRow, /formatKES|\bKES\b/);
-  assert.match(balanceSync, /formatUSD\(state\.balanceKES\)/);
-  assert.match(balanceSync, /modalAvailEl\.textContent = `\$\{formatted\} \(\$\{formatKES\(state\.balanceKES\)\}\)`/);
+  assert.match(balanceSync, /formatUSD\(state\.balanceUSD\)/);
+  assert.match(balanceSync, /modalAvailEl\.textContent = formatted/);
   assert.match(balanceSync, /headerCreditsEl\.textContent = taskSlotsLeft/);
-  assert.match(balanceSync, /dropdownTotalEarnedEl\.textContent = `Total Earned: \$\{formatKES\(state\.totalEarnedKES\)\}`/);
+  assert.match(balanceSync, /dropdownTotalEarnedEl\.textContent = `Total Earned: \$\{formatUSD\(state\.totalEarnedUSD\)\}`/);
   assert.doesNotMatch(balanceSync, /Task Credit Value/);
   assert.match(balanceSync, /kpiCreditsEl\.textContent = taskSlotsLeft/);
   assert.match(unlockModal, /modal-current-credits'\)\.textContent =\s*Math\.floor\(state\.creditBalance \/ CREDITS_PER_TASK_UNLOCK\)/);
   assert.doesNotMatch(qaSummary + ledger + referralView + creditModal, /formatKES|\bKES\b/);
-  assert.match(indexRoot, /\$1\.00 = KES 130\.00/);
-  assert.match(indexRoot, /Withdrawal Amount \(KES\)/);
+  assert.match(indexRoot, /Amount to withdraw \(USD\)/);
+  assert.match(indexRoot, /Local payout amounts are determined during manual processing/);
 });
 
 test('task payout scaling uses a $0.50 to $5.00 complexity range and $20 withdrawal minimum', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
   const migration = fs.readFileSync(
-    path.join(rootDir, 'supabase', 'migrations', '20261206000100_revise_task_pricing_and_withdrawal_min.sql'),
+    path.join(rootDir, 'supabase', 'migrations', '20261208000000_expand_african_profiles_and_payouts.sql'),
     'utf8'
   );
-  const start = indexRoot.indexOf('    const KES_PER_USD = 130;');
+  const start = indexRoot.indexOf('    const MIN_TASK_PAYOUT_USD = 0.50;');
   const end = indexRoot.indexOf('\n    let supabaseClient = null;', start);
   assert.ok(start >= 0 && end > start, 'pricing constants and helper must exist');
 
@@ -421,12 +422,11 @@ test('task payout scaling uses a $0.50 to $5.00 complexity range and $20 withdra
   assert.equal(context.scaleTaskPayoutUSD(0.1), 0.5);
   assert.equal(context.scaleTaskPayoutUSD(3), 5);
   assert.match(indexRoot, /MIN_WITHDRAWAL_USD = 20/);
-  assert.match(indexRoot, /withdraw-amount-input" type="number" min="2600"/);
-  assert.match(indexRoot, /amount < MIN_WITHDRAWAL_KES/);
+  assert.match(indexRoot, /withdraw-amount-input" type="number" min="20"/);
+  assert.match(indexRoot, /amount < MIN_WITHDRAWAL_USD/);
   assert.match(serverSource, /const MIN_WITHDRAWAL_USD = 20/);
-  assert.match(serverSource, /const MIN_WITHDRAWAL_KES = MIN_WITHDRAWAL_USD \* KES_PER_USD/);
-  assert.match(serverSource, /amount < MIN_WITHDRAWAL_KES/);
-  assert.match(migration, /p_amount_kes < 2600/);
+  assert.match(serverSource, /amountUSD < MIN_WITHDRAWAL_USD/);
+  assert.match(migration, /p_amount_usd < 20/);
 });
 
 test('wallet dropdown shows total task earnings separately from task slots', () => {
@@ -437,15 +437,10 @@ test('wallet dropdown shows total task earnings separately from task slots', () 
 
   const elements = {};
   const context = {
-    state: { balanceKES: 0, totalEarnedKES: 2463.65, creditBalance: 194, referrals: { earnedUSD: 0 } },
-    KES_PER_USD: 130,
+    state: { balanceUSD: 0, totalEarnedUSD: 2463.65, creditBalance: 194, referrals: { earnedUSD: 0 } },
     CREDIT_PRICE_USD: 0.04,
     CREDITS_PER_TASK_UNLOCK: 2,
-    formatUSD: () => '$0.00',
-    formatKES: (amount) => `KES ${Number(amount).toLocaleString('en-KE', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })}`,
+    formatUSD: (amount) => `$${Number(amount).toFixed(2)}`,
     document: {
       getElementById: (id) => (elements[id] = elements[id] || { textContent: '' })
     }
@@ -457,7 +452,7 @@ test('wallet dropdown shows total task earnings separately from task slots', () 
 
   context.syncBalanceUI();
 
-  assert.equal(elements['dropdown-total-earned-display'].textContent, 'Total Earned: KES 2,463.65');
+  assert.equal(elements['dropdown-total-earned-display'].textContent, 'Total Earned: $2463.65');
   assert.equal(elements['header-credits-balance'].textContent, 97);
 });
 
@@ -489,22 +484,22 @@ test('wallet menu opens the standalone withdrawal history page', () => {
       '"': '&quot;',
       "'": '&#39;'
     })[char]),
-    formatKenyanPhoneDisplay: (phone) => phone,
-    formatKES: (amount) => `KES ${amount.toFixed(2)}`,
     Date,
     Number
   };
   vm.runInNewContext(`${historyPage.slice(start, end)}\nthis.renderWithdrawalHistory = renderWithdrawalHistory;`, context);
   context.renderWithdrawalHistory([{
     status: 'Processing',
-    mpesa_phone: '+254712345678',
-    amount_kes: 500,
+    payout_method: 'Mobile money',
+    payout_currency: 'NGN',
+    destination_details: 'Account 123456',
+    amount_usd: 20,
     requested_at: '2026-12-01T10:00:00.000Z'
   }]);
 
-  assert.match(historyList.innerHTML, /M-Pesa withdrawal/);
-  assert.match(historyList.innerHTML, /\+254712345678/);
-  assert.match(historyList.innerHTML, /KES 500\.00/);
+  assert.match(historyList.innerHTML, /Mobile money • NGN/);
+  assert.match(historyList.innerHTML, /Account 123456/);
+  assert.match(historyList.innerHTML, /\$20\.00/);
   assert.match(historyList.innerHTML, /Processing/);
 });
 
@@ -610,7 +605,7 @@ test('main and admin password controls toggle visibility accessibly', () => {
 test('main auth initialization restores sessions through the auth-state listener', async () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    async function initializeSupabaseAuth() {');
-  const end = indexRoot.indexOf('\n    function formatKES(', start);
+  const end = indexRoot.indexOf('\n    function formatUSD(', start);
   assert.ok(start >= 0 && end > start, 'initializeSupabaseAuth function must exist');
 
   let authStateListener;
@@ -870,10 +865,10 @@ test('unlocked Work tasks lead the queue with the active task first', () => {
   const context = {
     state: {
       tasks: [
-        { code: 'locked', title: 'Locked', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
-        { code: 'other-work', title: 'Other work', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
-        { code: 'active-work', title: 'Active work', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
-        { code: 'completed', title: 'Completed', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Completed' }
+        { code: 'locked', title: 'Locked', domain: 'General', estMinutes: 3, payoutUSD: 1, status: 'Open' },
+        { code: 'other-work', title: 'Other work', domain: 'General', estMinutes: 3, payoutUSD: 1, status: 'Open' },
+        { code: 'active-work', title: 'Active work', domain: 'General', estMinutes: 3, payoutUSD: 1, status: 'Open' },
+        { code: 'completed', title: 'Completed', domain: 'General', estMinutes: 3, payoutUSD: 1, status: 'Completed' }
       ],
       selectedDomain: 'All',
       searchQuery: '',
@@ -902,11 +897,11 @@ test('only the next three affordable tasks receive bonus-unlock highlighting', (
     CREDITS_PER_TASK_UNLOCK: 2,
     state: {
       tasks: [
-        { code: 'starter', title: 'Starter', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
-        { code: 'bonus-1', title: 'Bonus 1', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
-        { code: 'bonus-2', title: 'Bonus 2', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
-        { code: 'bonus-3', title: 'Bonus 3', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' },
-        { code: 'later', title: 'Later', domain: 'General', estMinutes: 3, payoutKES: 20, status: 'Open' }
+        { code: 'starter', title: 'Starter', domain: 'General', estMinutes: 3, payoutUSD: 1, status: 'Open' },
+        { code: 'bonus-1', title: 'Bonus 1', domain: 'General', estMinutes: 3, payoutUSD: 1, status: 'Open' },
+        { code: 'bonus-2', title: 'Bonus 2', domain: 'General', estMinutes: 3, payoutUSD: 1, status: 'Open' },
+        { code: 'bonus-3', title: 'Bonus 3', domain: 'General', estMinutes: 3, payoutUSD: 1, status: 'Open' },
+        { code: 'later', title: 'Later', domain: 'General', estMinutes: 3, payoutUSD: 1, status: 'Open' }
       ],
       selectedDomain: 'All',
       searchQuery: '',
@@ -1038,13 +1033,63 @@ test('signup bonus starter unlock is charged so bonus credits allow three tasks'
   assert.match(migration, /delete from public\.task_unlocks/);
 });
 
-test('Kenyan towns ticker lists at least 20 towns and supports reduced motion', () => {
+test('town ticker is not rendered', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
-  const towns = Array.from(indexRoot.matchAll(/data-town="([^"]+)"/g), (match) => match[1]);
 
-  assert.ok(new Set(towns).size >= 20);
-  assert.match(indexRoot, /@keyframes townTickerScroll/);
-  assert.match(indexRoot, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.doesNotMatch(indexRoot, /town-ticker|townTickerScroll|data-town=/);
+});
+
+test('signup supports every African country and saves the country on the profile', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const businessRules = fs.readFileSync(path.join(rootDir, 'lib', 'business-rules.js'), 'utf8');
+  const migration = fs.readFileSync(
+    path.join(rootDir, 'supabase', 'migrations', '20261208000000_expand_african_profiles_and_payouts.sql'),
+    'utf8'
+  );
+  const countryArray = indexRoot.match(/const AFRICAN_COUNTRIES = (\[[\s\S]*?\]);/);
+  assert.ok(countryArray, 'signup country list must exist');
+  const countries = vm.runInNewContext(countryArray[1]);
+
+  assert.equal(countries.length, 54);
+  assert.equal(new Set(countries).size, 54);
+  assert.deepEqual(Array.from(countries), AFRICAN_COUNTRIES);
+  assert.match(indexRoot, /<select id="auth-country"[^>]*required/);
+  assert.match(indexRoot, /full_name: fullName,[\s\S]*country,/);
+  assert.match(indexRoot, /AFRICAN_COUNTRIES\.includes\(country\)/);
+  assert.match(businessRules, /const AFRICAN_COUNTRIES = \[/);
+  assert.match(migration, /add column if not exists country text/);
+  assert.match(migration, /country, domain, referral_code/);
+});
+
+test('manual payout requests use USD balances and include local destination preferences', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
+  const adminRoot = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8');
+  const migration = fs.readFileSync(
+    path.join(rootDir, 'supabase', 'migrations', '20261208000000_expand_african_profiles_and_payouts.sql'),
+    'utf8'
+  );
+  const payoutRouteStart = serverSource.indexOf("'/api/payouts/request'");
+  const payoutRouteEnd = serverSource.indexOf("'/api/admin/users'", payoutRouteStart);
+  const payoutRoute = serverSource.slice(payoutRouteStart, payoutRouteEnd);
+
+  assert.match(indexRoot, /id="payout-currency"/);
+  assert.match(indexRoot, /id="payout-method"/);
+  assert.match(indexRoot, /id="payout-destination-details"/);
+  assert.match(indexRoot, /max="769230\.76"/);
+  assert.match(indexRoot, /amountUSD: amount/);
+  assert.match(payoutRoute, /p_amount_usd: Number\(amountUSD\.toFixed\(2\)\)/);
+  assert.match(payoutRoute, /amountUSD > profile\.wallet_usd/);
+  assert.match(payoutRoute, /amountUSD > 769230\.76/);
+  assert.match(serverSource, /amount_usd,payout_currency,payout_method,destination_details/);
+  assert.match(adminRoot, /p\.payout_method/);
+  assert.match(adminRoot, /p\.destination_details/);
+  assert.match(migration, /add column if not exists wallet_usd/);
+  assert.match(migration, /add column if not exists payout_usd/);
+  assert.match(migration, /create trigger task_catalog_sync_payout_usd/);
+  assert.match(migration, /p_amount_usd > 769230\.76/);
+  assert.match(migration, /wallet_usd = wallet_usd - p_amount_usd/);
+  assert.match(migration, /payout_currency, payout_method, destination_details/);
 });
 
 test('Credit checkout has one PAY button and clearly shows accepted methods', () => {
@@ -1056,7 +1101,7 @@ test('Credit checkout has one PAY button and clearly shows accepted methods', ()
   assert.equal((paymentOptions[0].match(/class="[^"]*payment-method-option/g) || []).length, 1);
   assert.match(paymentOptions[0], /id="paystack-pay-button" onclick="initiatePaystackCreditCheckout\(\)"[^>]*>\s*PAY\s*<\/button>/);
   assert.match(paymentOptions[0], /text-lg font-extrabold text-emerald-700[\s\S]*?<svg aria-hidden="true" class="h-5 w-5"/);
-  assert.match(paymentOptions[0], /M-Pesa[\s\S]*?<span aria-hidden="true" class="text-slate-500">\|<\/span>/);
+  assert.match(paymentOptions[0], /Mobile money[\s\S]*?<span aria-hidden="true" class="text-slate-500">\|<\/span>/);
   assert.match(paymentOptions[0], /<svg aria-hidden="true" class="h-4 w-4 text-slate-700"[\s\S]*?Card/);
   assert.match(indexRoot, /\.payment-method-option\s*\{[^}]*color:\s*#fff;/);
 });

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KaziPulse — Kenyan Microtask &amp; QA Workspace</title>
+  <title>KaziPulse — AI Microtask &amp; QA Workspace</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://js.paystack.co/v2/inline.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -138,49 +138,7 @@
       background: linear-gradient(90deg, #d97706 0%, #f59e0b 35%, #10b981 70%, #059669 100%);
     }
 
-    .town-ticker {
-      overflow: hidden;
-      background: linear-gradient(90deg, #0f172a, #1e293b);
-      color: #ecfdf5;
-    }
-
-    .town-ticker-track {
-      display: flex;
-      width: max-content;
-      animation: townTickerScroll 50s linear infinite;
-    }
-
-    .town-ticker-group {
-      display: flex;
-      flex: 0 0 auto;
-      align-items: center;
-      gap: 1.75rem;
-      padding: 0.8rem 1.75rem 0.8rem 0;
-      white-space: nowrap;
-    }
-
-    @keyframes townTickerScroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      .town-ticker-track {
-        width: 100%;
-        animation: none;
-      }
-
-      .town-ticker-group {
-        flex: 1 1 100%;
-        flex-wrap: wrap;
-        min-width: 0;
-        white-space: normal;
-      }
-
-      .town-ticker-group--duplicate {
-        display: none;
-      }
-
       .payment-modal-backdrop,
       .payment-modal-panel {
         transition: none;
@@ -373,7 +331,7 @@
       <section id="tour-landing-intro" class="space-y-6">
         <div class="inline-flex items-center gap-2 rounded-full chrome-badge px-3 py-1 text-xs font-mono font-bold">
           <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-          KENYA-FOCUSED • FLEXIBLE ONLINE TASKS
+          AFRICAN PERSPECTIVES • FLEXIBLE ONLINE TASKS
         </div>
         <div class="space-y-4">
           <h1 class="max-w-3xl font-display text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
@@ -384,7 +342,7 @@
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <span class="rounded-lg chrome-badge px-3 py-2 text-xs font-bold">Swahili &amp; Sheng QA</span>
+          <span class="rounded-lg chrome-badge px-3 py-2 text-xs font-bold">African Language &amp; Voice QA</span>
           <span class="rounded-lg chrome-badge px-3 py-2 text-xs font-bold">Research &amp; Surveys</span>
           <span class="rounded-lg chrome-badge px-3 py-2 text-xs font-bold">Document &amp; Map Checks</span>
         </div>
@@ -443,8 +401,10 @@
         <div id="auth-signup-fields" class="hidden space-y-3">
           <input id="auth-full-name" type="text" autocomplete="name" placeholder="Full name"
                  class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
-          <input id="auth-phone" type="tel" autocomplete="tel" placeholder="Kenyan mobile number (e.g. 0712345678)"
-                 class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
+          <select id="auth-country" autocomplete="country-name" required
+                  class="w-full steel-well rounded-xl px-3.5 py-3 text-sm">
+            <option value="">Select your country</option>
+          </select>
         </div>
         <input id="auth-email" type="email" autocomplete="email" required placeholder="Email address"
                class="w-full steel-well rounded-xl px-3.5 py-3 text-sm" />
@@ -549,15 +509,15 @@
                 <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Available Wallet</p>
               </div>
               <p id="dropdown-balance-display" class="font-mono text-base font-extrabold gold-text">$0.00</p>
-              <p id="dropdown-total-earned-display" class="font-mono text-[11px] font-bold text-emerald-700 mt-0.5">Total Earned: KES 0.00</p>
+              <p id="dropdown-total-earned-display" class="font-mono text-[11px] font-bold text-emerald-700 mt-0.5">Total Earned: $0.00</p>
             </div>
             <button onclick="closeBalanceMenu(); openUnlockModal(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-950 bg-amber-50/90 hover:bg-amber-100 transition-colors text-left">
               <span class="w-6 h-6 rounded-lg gold-foil flex items-center justify-center font-mono text-[11px] font-extrabold">+C</span>
               <span>Top Up Task Slots</span>
             </button>
             <button onclick="closeBalanceMenu(); openPayoutModal();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-900 bg-emerald-50/90 hover:bg-emerald-100 transition-colors text-left">
-              <span class="w-6 h-6 rounded-lg emerald-foil flex items-center justify-center font-mono text-[11px] font-extrabold">M</span>
-              <span>Request M-Pesa Payout</span>
+              <span class="w-6 h-6 rounded-lg emerald-foil flex items-center justify-center font-mono text-[11px] font-extrabold">$</span>
+              <span>Request a Payout</span>
             </button>
             <a href="/withdrawal-history.html" target="_blank" rel="noopener noreferrer" onclick="closeBalanceMenu()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors text-left">
               <span class="w-6 h-6 rounded-lg chrome-badge flex items-center justify-center text-[11px]">#</span>
@@ -568,8 +528,8 @@
               <span>Invite Friends &amp; Earn $50</span>
             </button>
             <button onclick="closeBalanceMenu(); switchView('profile');" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors text-left">
-              <span class="w-6 h-6 rounded-lg chrome-badge flex items-center justify-center font-mono text-[10px] font-extrabold">+254</span>
-              <span>M-Pesa &amp; Payment Settings</span>
+              <span class="w-6 h-6 rounded-lg chrome-badge flex items-center justify-center font-mono text-[10px] font-extrabold">KP</span>
+              <span>Profile &amp; Payout Settings</span>
             </button>
           </div>
         </div>
@@ -601,13 +561,13 @@
         <div class="max-w-3xl space-y-4">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full chrome-badge text-xs font-mono font-bold">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>NAIROBI • MOMBASA • KISUMU • NAKURU • SCHEDULED M-PESA PAYMENT CYCLE</span>
+            <span>AFRICAN PERSPECTIVES • LOCAL LANGUAGES • FLEXIBLE TASKS • MANUAL PAYOUT REQUESTS</span>
           </div>
           <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
             Earn Completing <span class="gold-text">AI Training Microtasks.</span>
           </h1>
           <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
-            Review Swahili and East African AI prompts, check local map pins, and start tasks with your Task Slots. New accounts get 3 bonus slots, and you can top up anytime. Cash out through M-Pesa.
+            Review AI prompts, check local information, and start tasks with your Task Slots. New accounts get 3 bonus slots, and you can top up anytime. Request payouts in your preferred currency.
           </p>
           <div class="flex flex-wrap items-center gap-3 pt-2">
             <button onclick="switchView('tasks')" class="px-6 py-3 rounded-xl gold-foil font-extrabold text-sm">
@@ -630,20 +590,20 @@
           <h3 class="font-display text-lg font-bold text-slate-900">Opinion &amp; Product Studies</h3>
           <p class="text-xs text-slate-600">Short opinion polls, demographic questionnaires, and consumer product feedback ($0.50–$5.00 depending on task complexity).</p>
         </div>
-        <div onclick="filterTasksByDomain('NLP & Swahili QA')" class="titanium-card hover:gold-border rounded-2xl p-5 cursor-pointer transition-all space-y-2">
-          <span class="px-2.5 py-1 rounded-lg chrome-badge font-mono text-[11px] font-bold">NLP &amp; SWAHILI</span>
-          <h3 class="font-display text-lg font-bold text-slate-900">Sheng &amp; Kiswahili QA</h3>
+        <div onclick="filterTasksByDomain('African Language QA')" class="titanium-card hover:gold-border rounded-2xl p-5 cursor-pointer transition-all space-y-2">
+          <span class="px-2.5 py-1 rounded-lg chrome-badge font-mono text-[11px] font-bold">LANGUAGE QA</span>
+          <h3 class="font-display text-lg font-bold text-slate-900">African Language QA</h3>
           <p class="text-xs text-slate-600">Rate translation fluency, intent classification, and code-switched phrasing.</p>
         </div>
         <div onclick="filterTasksByDomain('Document OCR')" class="titanium-card hover:gold-border rounded-2xl p-5 cursor-pointer transition-all space-y-2">
           <span class="px-2.5 py-1 rounded-lg chrome-badge font-mono text-[11px] font-bold">DOCUMENT OCR</span>
-          <h3 class="font-display text-lg font-bold text-slate-900">Receipt &amp; Till Audits</h3>
-          <p class="text-xs text-slate-600">Verify KRA eTIMS invoices, KPLC tokens, and Lipa Na M-Pesa slips.</p>
+          <h3 class="font-display text-lg font-bold text-slate-900">Document &amp; Receipt Audits</h3>
+          <p class="text-xs text-slate-600">Verify receipts, utility notices, and other document details.</p>
         </div>
         <div onclick="filterTasksByDomain('Geo & Maps')" class="titanium-card hover:gold-border rounded-2xl p-5 cursor-pointer transition-all space-y-2">
           <span class="px-2.5 py-1 rounded-lg chrome-badge font-mono text-[11px] font-bold">GEO &amp; MAPS</span>
-          <h3 class="font-display text-lg font-bold text-slate-900">Local POI &amp; Matatu Pins</h3>
-          <p class="text-xs text-slate-600">Confirm Nairobi, Mombasa, and Kisumu storefront &amp; stage coordinates.</p>
+          <h3 class="font-display text-lg font-bold text-slate-900">Local Places &amp; Transit Pins</h3>
+          <p class="text-xs text-slate-600">Confirm storefront and public transit stop coordinates in the assigned area.</p>
         </div>
       </div>
 
@@ -660,9 +620,9 @@
           <p class="text-xs text-slate-600">Complete the QA checks and submit at least 70 words of local context to add your earnings.</p>
         </div>
         <div class="space-y-1.5">
-          <span class="font-mono text-xs font-extrabold emerald-text">STEP 03 • M-PESA WITHDRAWALS</span>
-          <h4 class="font-display font-bold text-slate-900">Disbursed via M-Pesa +254</h4>
-          <p class="text-xs text-slate-600">Submit withdrawals anytime—requests enter processing immediately and are reviewed by the admin team.</p>
+          <span class="font-mono text-xs font-extrabold emerald-text">STEP 03 • FLEXIBLE PAYOUTS</span>
+          <h4 class="font-display font-bold text-slate-900">Request a Manual Payout</h4>
+          <p class="text-xs text-slate-600">Choose a payout currency and method. Requests are reviewed and processed manually by the admin team.</p>
         </div>
       </div>
     </section>
@@ -908,7 +868,7 @@
             </div>
             <p id="qa-writing-guidance" class="text-xs text-slate-600 leading-relaxed"></p>
             <textarea id="qa-notes" rows="5" oninput="handleQAResponseInput(this.value)"
-                      placeholder="Write a thorough, original explanation (minimum 70 words) detailing your reasoning, Kenyan/East African context, and verification checks..."
+                      placeholder="Write a thorough, original explanation (minimum 70 words) detailing your reasoning, relevant local context, and verification checks..."
                       class="w-full steel-well p-3.5 rounded-2xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 leading-relaxed"></textarea>
             <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
               <div id="qa-word-progress-bar" class="h-full gold-foil transition-all duration-200" style="width: 0%"></div>
@@ -968,16 +928,16 @@
     </section>
 
     <!-- ======================================================= -->
-    <!-- VIEW 4: M-PESA PAYOUT & FREELANCER PROFILE              -->
+    <!-- VIEW 4: PROFILE & PAYOUT SETTINGS                       -->
     <!-- ======================================================= -->
     <section id="view-profile" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Profile & Payment Gateway Form -->
+        <!-- Profile Form -->
         <div class="lg:col-span-7 titanium-card rounded-2xl p-6 space-y-4">
           <div>
-            <span class="font-mono text-[11px] font-extrabold emerald-text">SAFARICOM DARAJA B2C &amp; SECURE CHECKOUT</span>
-            <h2 class="font-display text-xl font-bold text-slate-900">M-Pesa Payout &amp; Freelancer Profile</h2>
-            <p class="text-xs text-slate-500">Add your +254 Kenyan mobile number for M-Pesa withdrawals. Top-up receipts go to your account email.</p>
+            <span class="font-mono text-[11px] font-extrabold emerald-text">ACCOUNT SETTINGS</span>
+            <h2 class="font-display text-xl font-bold text-slate-900">Freelancer Profile</h2>
+            <p class="text-xs text-slate-500">Choose your country and task interests. Add payout destination details when you request a payout.</p>
           </div>
 
           <form onsubmit="saveFreelancerProfile(event)" class="space-y-4">
@@ -997,25 +957,8 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">Kenyan M-Pesa Number (+254)</label>
-                <div class="flex items-center steel-well rounded-xl overflow-hidden">
-                  <span class="px-3 py-2.5 font-mono text-xs font-extrabold emerald-foil">+254</span>
-                  <input id="profile-phone" type="text" value="" oninput="handlePhoneInput(this.value)" required
-                         class="w-full bg-transparent px-3 py-2.5 font-mono text-xs font-bold text-slate-900 focus:outline-none" />
-                </div>
-                <p id="phone-validation-msg" class="text-[11px] font-semibold text-emerald-700">Valid Safaricom/Airtel KE line</p>
-              </div>
-
-              <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">County of Residence</label>
-                <select id="profile-county" class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none">
-                  <option value="Nairobi County" selected>Nairobi County</option>
-                  <option value="Mombasa County">Mombasa County</option>
-                  <option value="Kisumu County">Kisumu County</option>
-                  <option value="Nakuru County">Nakuru County</option>
-                  <option value="Kiambu County">Kiambu County</option>
-                  <option value="Uasin Gishu County">Uasin Gishu County</option>
-                </select>
+                <label class="block text-xs font-bold text-slate-700">Country</label>
+                <select id="profile-country" required class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none"></select>
               </div>
             </div>
 
@@ -1023,7 +966,7 @@
               <div class="space-y-1">
                 <label class="block text-xs font-bold text-slate-700">Primary Task Domain</label>
                 <select id="profile-domain" class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none">
-                  <option value="NLP & Swahili QA" selected>NLP &amp; Swahili QA</option>
+                  <option value="African Language QA" selected>African Language QA</option>
                   <option value="Document OCR">Document OCR</option>
                   <option value="Geo & Maps">Geo &amp; Maps</option>
                   <option value="Audio & Speech">Audio &amp; Speech</option>
@@ -1037,22 +980,22 @@
             </div>
 
             <button type="submit" class="px-5 py-2.5 rounded-xl gold-foil font-extrabold text-xs">
-              Save M-Pesa &amp; Profile Settings
+              Save Profile Settings
             </button>
           </form>
         </div>
 
-        <!-- Live Metallic M-Pesa B2C Card Preview -->
+        <!-- Profile Preview -->
         <div class="lg:col-span-5 space-y-4">
           <div class="rounded-3xl p-6 text-white shadow-xl relative overflow-hidden"
                style="background: linear-gradient(135deg, #064e3b 0%, #047857 52%, #1e293b 100%); border: 1px solid rgba(251, 191, 36, 0.55);">
             <div class="flex items-center justify-between">
-              <span class="font-mono text-xs font-extrabold tracking-wider text-amber-300">M-PESA B2C PAYMENT CARD</span>
+              <span class="font-mono text-xs font-extrabold tracking-wider text-amber-300">KAZIPULSE PROFILE</span>
               <span class="px-2 py-0.5 rounded bg-white/15 font-mono text-[10px] font-bold">PAYMENT CYCLE</span>
             </div>
             <div class="mt-6 space-y-1">
-              <p class="text-[10px] uppercase tracking-widest text-emerald-200">Registered Mobile Line</p>
-              <p id="card-preview-phone" class="font-mono text-xl sm:text-2xl font-extrabold tracking-wide text-amber-200"></p>
+              <p class="text-[10px] uppercase tracking-widest text-emerald-200">Country</p>
+              <p id="card-preview-country" class="font-mono text-xl sm:text-2xl font-extrabold tracking-wide text-amber-200"></p>
             </div>
             <div class="mt-6 flex items-end justify-between">
               <div>
@@ -1060,8 +1003,8 @@
                 <p id="card-preview-name" class="font-display font-bold text-sm"></p>
               </div>
               <div class="text-right">
-                <p class="text-[10px] uppercase tracking-wider text-emerald-200">County</p>
-                <p id="card-preview-county" class="text-xs font-semibold"></p>
+                <p class="text-[10px] uppercase tracking-wider text-emerald-200">Task domain</p>
+                <p id="card-preview-domain" class="text-xs font-semibold"></p>
               </div>
             </div>
           </div>
@@ -1069,7 +1012,7 @@
           <div class="titanium-card rounded-2xl p-4 space-y-2 text-xs text-slate-600">
             <p class="font-bold text-slate-900">Task Slots &amp; Payments</p>
             <p id="profile-verification-status" class="leading-relaxed">
-              Start with <strong>3 bonus Task Slots</strong>, with one slot for each task. Top up securely whenever you need more. Submit M-Pesa withdrawals anytime.
+              Start with <strong>3 bonus Task Slots</strong>, with one slot for each task. Top up securely whenever you need more. Submit payout requests in your preferred currency and method.
             </p>
           </div>
         </div>
@@ -1275,7 +1218,7 @@
                 <rect x="6.5" y="2.5" width="11" height="19" rx="2" />
                 <path stroke-linecap="round" d="M10 5.5h4m-3 13h2" />
               </svg>
-              M-Pesa
+              Mobile money
             </span>
             <span aria-hidden="true" class="text-slate-500">|</span>
             <span class="inline-flex items-center gap-1.5">
@@ -1298,47 +1241,67 @@
   </div>
 
   <!-- ======================================================= -->
-  <!-- MODAL 2: SCHEDULED M-PESA B2C WITHDRAWAL                -->
+  <!-- MODAL 2: PAYOUT REQUEST                                 -->
   <!-- ======================================================= -->
   <div id="payout-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="titanium-card gold-border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <span class="px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">M-PESA B2C WITHDRAWAL</span>
-          <h3 class="font-display text-xl font-bold text-slate-900 mt-1">Request M-Pesa Withdrawal</h3>
+          <span class="px-2.5 py-0.5 rounded font-mono text-[10px] font-extrabold emerald-foil">MANUAL PAYOUT</span>
+          <h3 class="font-display text-xl font-bold text-slate-900 mt-1">Request a Payout</h3>
         </div>
         <button onclick="closePayoutModal()" class="w-8 h-8 rounded-full chrome-badge font-bold text-slate-600">✕</button>
       </div>
 
       <div class="steel-well rounded-2xl p-3.5 space-y-1.5 text-xs">
         <div class="flex justify-between">
-          <span class="text-slate-500">Recipient Line:</span>
-          <span id="payout-modal-phone" class="font-mono font-bold text-slate-900"></span>
+          <span class="text-slate-500">Country:</span>
+          <span id="payout-modal-country" class="font-mono font-bold text-slate-900"></span>
         </div>
         <div class="flex justify-between">
           <span class="text-slate-500">Available Earnings:</span>
-          <span id="payout-modal-avail" class="font-mono font-extrabold gold-text">$0.00 (KES 0.00)</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-slate-500">Conversion Rate:</span>
-          <span class="font-mono font-bold text-emerald-700">$1.00 = KES 130.00</span>
+          <span id="payout-modal-avail" class="font-mono font-extrabold gold-text">$0.00</span>
         </div>
       </div>
 
-      <div class="space-y-1.5">
-        <label for="withdraw-amount-input" class="block text-xs font-bold text-slate-700">Withdrawal Amount (KES)</label>
-        <input id="withdraw-amount-input" type="number" min="2600" step="50" value=""
-               class="w-full steel-well px-3.5 py-2.5 rounded-xl font-mono text-sm font-extrabold text-slate-900 focus:outline-none" />
-        <p class="text-[11px] text-amber-800 font-medium">
-          Minimum withdrawal is <strong>$20.00 (KES 2,600)</strong>. Requests enter <strong>Processing</strong> and are settled externally on our scheduled payment cycle.
-        </p>
+      <div class="space-y-3">
+        <div class="space-y-1.5">
+          <label for="withdraw-amount-input" class="block text-xs font-bold text-slate-700">Amount to withdraw (USD)</label>
+          <input id="withdraw-amount-input" type="number" min="20" max="769230.76" step="0.01" value="" required
+                 class="w-full steel-well px-3.5 py-2.5 rounded-xl font-mono text-sm font-extrabold text-slate-900 focus:outline-none" />
+          <p class="text-[11px] text-slate-600">Minimum request: $20.00. Local payout amounts are determined during manual processing.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="payout-currency" class="block text-xs font-bold text-slate-700">Payout currency</label>
+            <select id="payout-currency" required class="w-full steel-well rounded-xl px-3 py-2.5 text-xs font-semibold"></select>
+          </div>
+          <div class="space-y-1">
+            <label for="payout-method" class="block text-xs font-bold text-slate-700">Payout method</label>
+            <select id="payout-method" required class="w-full steel-well rounded-xl px-3 py-2.5 text-xs font-semibold">
+              <option value="">Select method</option>
+              <option value="Bank transfer">Bank transfer</option>
+              <option value="Mobile money">Mobile money</option>
+              <option value="Digital wallet">Digital wallet</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label for="payout-destination-details" class="block text-xs font-bold text-slate-700">Payout destination details</label>
+          <textarea id="payout-destination-details" required minlength="5" maxlength="500" rows="3"
+                    placeholder="Enter the account or wallet details needed for this payout method."
+                    class="w-full steel-well rounded-xl px-3.5 py-2.5 text-xs"></textarea>
+          <p class="text-[11px] text-slate-500">These details will be visible to payout administrators for manual processing. Never include a password or PIN.</p>
+        </div>
+        <p class="text-[11px] text-amber-800 font-medium">Requests are reviewed and processed manually. No local-currency conversion is estimated at request time.</p>
       </div>
 
       <div class="flex items-center gap-2.5 pt-1">
         <button onclick="closePayoutModal()" class="flex-1 py-2.5 rounded-xl chrome-badge font-bold text-xs">
           Cancel
         </button>
-        <button onclick="confirmMpesaWithdrawal()" class="flex-1 py-2.5 rounded-xl emerald-foil font-extrabold text-xs">
+        <button onclick="confirmPayoutRequest()" class="flex-1 py-2.5 rounded-xl emerald-foil font-extrabold text-xs">
           Queue Payout Request
         </button>
       </div>
@@ -1368,11 +1331,9 @@
   <script src="/vendor/supabase.js"></script>
   <script>
     // --- Currency & Credit Economics (1 Credit = $0.04 | 2 Credits/Unlock) ---
-    const KES_PER_USD = 130;
     const MIN_TASK_PAYOUT_USD = 0.50;
     const MAX_TASK_PAYOUT_USD = 5.00;
     const MIN_WITHDRAWAL_USD = 20;
-    const MIN_WITHDRAWAL_KES = MIN_WITHDRAWAL_USD * KES_PER_USD;
     const CREDIT_PRICE_USD = 0.04;
     const MIN_CREDIT_DEPOSIT = 50;
     const INITIAL_BONUS_CREDITS = 6;
@@ -1397,6 +1358,36 @@
     let passwordRecoveryInProgress = false;
     let paymentCheckoutInProgress = false;
     const REFERRAL_STORAGE_KEY = 'kazipulse_referral_code';
+    const AFRICAN_COUNTRIES = [
+      'Algeria', 'Angola', 'Benin', 'Botswana', 'Burkina Faso', 'Burundi', 'Cabo Verde',
+      'Cameroon', 'Central African Republic', 'Chad', 'Comoros', "Cote d'Ivoire",
+      'Democratic Republic of the Congo', 'Djibouti', 'Egypt', 'Equatorial Guinea',
+      'Eritrea', 'Eswatini', 'Ethiopia', 'Gabon', 'Gambia', 'Ghana', 'Guinea',
+      'Guinea-Bissau', 'Kenya', 'Lesotho', 'Liberia', 'Libya', 'Madagascar', 'Malawi',
+      'Mali', 'Mauritania', 'Mauritius', 'Morocco', 'Mozambique', 'Namibia', 'Niger',
+      'Nigeria', 'Republic of the Congo', 'Rwanda', 'Sao Tome and Principe', 'Senegal',
+      'Seychelles', 'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan',
+      'Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'
+    ];
+    const AFRICAN_PAYOUT_CURRENCIES = [
+      'AOA', 'BIF', 'BWP', 'CDF', 'CVE', 'DJF', 'DZD', 'EGP', 'ERN', 'ETB', 'GHS',
+      'GMD', 'GNF', 'KES', 'KMF', 'LRD', 'LSL', 'LYD', 'MAD', 'MGA', 'MRU', 'MUR',
+      'MWK', 'MZN', 'NAD', 'NGN', 'RWF', 'SCR', 'SDG', 'SLE', 'SOS', 'SSP', 'STN',
+      'SZL', 'TND', 'TZS', 'UGX', 'XAF', 'XOF', 'ZAR', 'ZMW', 'ZWG'
+    ];
+
+    function populateAfricanCountryOptions() {
+      ['auth-country', 'profile-country'].forEach((id) => {
+        const select = document.getElementById(id);
+        select.innerHTML = '<option value="">Select your country</option>' +
+          AFRICAN_COUNTRIES.map((country) => `<option value="${country}">${country}</option>`).join('');
+      });
+      const currencySelect = document.getElementById('payout-currency');
+      currencySelect.innerHTML = '<option value="">Select currency</option>' +
+        AFRICAN_PAYOUT_CURRENCIES.map((currency) => `<option value="${currency}">${currency}</option>`).join('');
+    }
+
+    populateAfricanCountryOptions();
 
     function normalizeReferralCode(raw) {
       const code = String(raw || '').trim().toUpperCase();
@@ -1544,7 +1535,7 @@
             : 'Sign in to your account';
       document.getElementById('auth-signup-fields').classList.toggle('hidden', !signup);
       document.getElementById('auth-full-name').required = signup;
-      document.getElementById('auth-phone').required = signup;
+      document.getElementById('auth-country').required = signup;
       const passwordInput = document.getElementById('auth-password');
       document.getElementById('auth-password-field').hidden = recoveryRequest;
       const passwordToggle = document.getElementById('auth-password-toggle');
@@ -1616,10 +1607,8 @@
       try {
         if (authMode === 'signup') {
           const fullName = document.getElementById('auth-full-name').value.trim();
-          const phoneInput = document.getElementById('auth-phone').value.trim();
-          if (!isValidKenyanPhone(phoneInput)) throw new Error('Enter a valid Kenyan mobile number.');
-          const digits = phoneInput.replace(/\D/g, '');
-          const mpesaPhone = digits.startsWith('254') ? `+${digits}` : digits.startsWith('0') ? `+254${digits.slice(1)}` : `+254${digits}`;
+          const country = document.getElementById('auth-country').value;
+          if (!AFRICAN_COUNTRIES.includes(country)) throw new Error('Select your country from the list.');
           const referralCode = captureReferralCode();
           const { data, error } = await supabaseClient.auth.signUp({
             email,
@@ -1627,7 +1616,7 @@
             options: {
               data: {
                 full_name: fullName,
-                mpesa_phone: mpesaPhone,
+                country,
                 ...(referralCode ? { referral_code: referralCode } : {})
               }
             }
@@ -1690,18 +1679,17 @@
         state.profile = {
           name: user.full_name,
           email: user.email,
-          phoneRaw: user.mpesa_phone,
-          county: user.county,
+          country: user.country || '',
           domain: user.domain,
           referralCode: user.referral_code
         };
-        state.balanceKES = Number(user.wallet_kes || 0);
-        state.totalEarnedKES = Number(me.totalEarnedKES || 0);
+        state.balanceUSD = Number(user.wallet_usd || 0);
+        state.totalEarnedUSD = Number(me.totalEarnedUSD || 0);
         state.creditBalance = Number(user.credit_balance || 0);
         state.referrals.earnedUSD = Number(user.referral_earned_usd || 0);
         state.referrals.history = (me.referralHistory || []).map((row) => ({
           name: row.name,
-          county: row.county,
+          country: row.country,
           time: row.time ? new Date(row.time).toLocaleString() : '',
           bonusUSD: Number(row.bonusUSD),
           status: row.status
@@ -1711,7 +1699,7 @@
         const completedCodes = new Set(me.completedTaskCodes);
         state.tasks = taskData.tasks.map((task) => ({
           ...task,
-          payoutKES: Number(task.payout_kes),
+          payoutUSD: Number(task.payout_usd),
           estMinutes: task.est_minutes,
           writingGuidance: task.writing_guidance,
           status: completedCodes.has(task.code) ? 'Completed' : 'Open'
@@ -1729,12 +1717,11 @@
         state.ledger = me.ledger || [];
         document.getElementById('profile-name').value = user.full_name || '';
         document.getElementById('profile-email').value = user.email || '';
-        document.getElementById('profile-phone').value = String(user.mpesa_phone || '').replace(/^\+?254/, '');
-        document.getElementById('profile-county').value = user.county || 'Nairobi County';
-        document.getElementById('profile-domain').value = user.domain || 'NLP & Swahili QA';
+        document.getElementById('profile-country').value = user.country || '';
+        document.getElementById('profile-domain').value = user.domain || 'African Language QA';
         document.getElementById('card-preview-name').textContent = user.full_name;
-        document.getElementById('card-preview-phone').textContent = formatKenyanPhoneDisplay(user.mpesa_phone);
-        document.getElementById('card-preview-county').textContent = user.county;
+        document.getElementById('card-preview-country').textContent = user.country || 'Country not set';
+        document.getElementById('card-preview-domain').textContent = user.domain || 'Not selected';
         document.body.classList.remove('auth-pending');
         document.getElementById('auth-gate').classList.add('hidden');
         document.getElementById('auth-gate').classList.remove('flex');
@@ -1784,8 +1771,8 @@
 
     async function refreshAccountData() {
       const me = await apiRequest('/api/me');
-      state.balanceKES = Number(me.user.wallet_kes || 0);
-      state.totalEarnedKES = Number(me.totalEarnedKES || 0);
+      state.balanceUSD = Number(me.user.wallet_usd || 0);
+      state.totalEarnedUSD = Number(me.totalEarnedUSD || 0);
       state.creditBalance = Number(me.user.credit_balance || 0);
       state.referrals.earnedUSD = Number(me.user.referral_earned_usd || 0);
       state.unlockedTaskCodes = Object.fromEntries(me.unlockedTaskCodes.map((code) => [code, true]));
@@ -1840,12 +1827,8 @@
       }
     }
 
-    function formatKES(amount) {
-      return `KES ${Number(amount).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    }
-
-    function formatUSD(kesAmount) {
-      return `$${(kesAmount / KES_PER_USD).toFixed(2)}`;
+    function formatUSD(amount) {
+      return `$${Number(amount).toFixed(2)}`;
     }
 
     function escapeHtml(value) {
@@ -1880,50 +1863,47 @@
         title: 'Quick Consumer Poll: Mobile Money App Preferences',
         domain: 'Surveys & Research',
         payoutUSD: 3.20,
-        payoutKES: 416,
         estMinutes: 3,
         status: 'In Progress',
-        prompt: 'Short Consumer Study (3 mins): Which feature matters most when sending daily M-Pesa or mobile wallet transfers in Kenya?',
-        writingGuidance: 'In at least 70 words, explain why your chosen mobile money feature matters in everyday Kenyan transactions (e.g., matatu fares, merchant tills, or family transfers) and compare it briefly against the other options.',
+        prompt: 'Short Consumer Study (3 mins): Which feature matters most when sending money through a mobile-money or digital-wallet service?',
+        writingGuidance: 'In at least 70 words, explain why your chosen transfer feature matters in your everyday financial transactions and compare it briefly against the other options.',
         options: ['Instant Transaction Speed', 'Low / Zero Transfer Fees', 'Clear Till & Paybill History', 'Offline USSD Reliability'],
         rules: [
           'Answer honestly based on your personal mobile banking habits.',
           'Ensure a single primary preference is selected before submitting.',
-          'Confirm your 70+ word rationale reflects East African consumer context.'
+          'Confirm your 70+ word rationale reflects your local consumer context.'
         ]
       },
       {
         code: '5f8d0d55b54764421b7156c5',
         title: 'Swahili-English Code-Switch Intent Tagging',
-        domain: 'NLP & Swahili QA',
+        domain: 'African Language QA',
         payoutUSD: 3.20,
-        payoutKES: 416,
         estMinutes: 3,
         status: 'Open',
-        prompt: 'Utterance: "Niaje bro, nitumie hiyo float kwa M-Pesa kabla sijaingia matatu ya Rongai." — Identify the primary user intent.',
-        writingGuidance: 'In at least 70 words, break down the Sheng and Kiswahili keywords ("nitumie", "float", "kwa M-Pesa", "matatu ya Rongai") and explain why your selected intent tag is accurate while ruling out the distractors.',
-        options: ['Peer-to-Peer Money Transfer', 'Matatu Fare Inquiry', 'Airtime Top-Up Request', 'Merchant Till Payment'],
+        prompt: 'Utterance: "Please send the mobile wallet balance before I board the city bus." — Identify the primary user intent.',
+        writingGuidance: 'In at least 70 words, explain the key phrases in the utterance and why your selected intent tag is accurate while ruling out the distractors.',
+        options: ['Peer-to-Peer Money Transfer', 'Public Transit Fare Inquiry', 'Airtime Top-Up Request', 'Merchant Payment'],
         rules: [
-          'Preserve Sheng and Kiswahili lexical nuance without literal over-translation.',
-          'Verify mobile money context ("float kwa M-Pesa") is accurately mapped.',
+          'Preserve the speaker\'s meaning without literal over-translation.',
+          'Verify the digital-wallet context is accurately mapped.',
           'Confirm zero personally identifiable phone numbers appear in your written response.'
         ]
       },
       {
         code: '5f8d0d55b54764421b7156c6',
-        title: 'Lipa Na M-Pesa Till Slip Total Verification',
+        title: 'Receipt Total and Tax Verification',
         domain: 'Document OCR',
         payoutUSD: 3.20,
-        payoutKES: 416,
         estMinutes: 3,
         status: 'Open',
-        prompt: 'Receipt Snippet: "TILL 849201 • NAIVAS WESTLANDS • SUBTOTAL: 1,420.00 • VAT 16%: 227.20 • TOTAL PAID: KES 1,647.20" — Verify OCR arithmetic.',
-        writingGuidance: 'In at least 70 words, document your step-by-step audit of the subtotal, 16% VAT calculation, till number formatting, and final KES total to verify the receipt OCR output.',
-        options: ['Exact Match (KES 1,647.20)', 'Subtotal Mismatch', 'Missing Till Number', 'Illegible Currency Symbol'],
+        prompt: 'Receipt Snippet: "SUBTOTAL: 1,420.00 • TAX: 227.20 • TOTAL PAID: 1,647.20" — Verify the arithmetic and extracted values.',
+        writingGuidance: 'In at least 70 words, document your step-by-step audit of the subtotal, tax calculation, and final total to verify the receipt OCR output.',
+        options: ['Exact Match (1,647.20)', 'Subtotal Mismatch', 'Missing Tax Amount', 'Illegible Total'],
         rules: [
-          'Verify 16% VAT calculation matches Kenyan eTIMS receipt rounding.',
-          'Confirm the 6-digit Lipa Na M-Pesa Buy Goods Till number is intact.',
-          'Ensure KES currency prefix is properly normalized in your audit.'
+          'Verify the tax calculation and receipt rounding.',
+          'Confirm all receipt reference numbers are intact.',
+          'Ensure the total is normalized correctly in your audit.'
         ]
       }
     ];
@@ -1931,12 +1911,12 @@
     // --- Realistic Pool of Surveys, Polls, Demographic Forms & Simple Microtasks ($0.10 - $3.00) ---
     const QUESTION_BANK = [
       {
-        title: 'Opinion Poll: Morning Commute & Matatu Fares',
+        title: 'Opinion Poll: Morning Commute and Transit Fares',
         domain: 'Surveys & Research',
         payoutUSD: 0.25,
         estMinutes: 3,
         prompt: 'Opinion Poll (3 mins): How has your daily commute time in your town or city changed over the past 6 months?',
-        writingGuidance: 'Write at least 70 words describing your typical weekday commute route, peak-hour traffic or matatu fare changes, and why you selected your answer.',
+        writingGuidance: 'Write at least 70 words describing your typical weekday commute route, peak-hour traffic or public transit fare changes, and why you selected your answer.',
         options: ['Significantly Faster', 'About the Same', 'Slightly Slower', 'Much Slower Due to Traffic'],
         rules: [
           'Select the option that best reflects your regular weekday commute.',
@@ -1961,12 +1941,12 @@
         domain: 'Surveys & Research',
         payoutUSD: 0.85,
         estMinutes: 5,
-        prompt: 'Product Feedback Study (5 mins): When choosing a mobile savings lock-box (e.g., M-Shwari, KCB M-Pesa, or SACCO app), what drives your trust most?',
-        writingGuidance: 'Write at least 70 words evaluating the security, interest transparency, and liquidity features that influence your trust in Kenyan mobile savings products.',
-        options: ['CBK Regulation & Bank Backing', 'Transparent Annual Interest Rate', 'Emergency Withdrawal Flexibility', 'Zero Ledger Maintenance Fees'],
+        prompt: 'Product Feedback Study (5 mins): When choosing a mobile savings product or digital banking app, what drives your trust most?',
+        writingGuidance: 'Write at least 70 words evaluating the security, interest transparency, and liquidity features that influence your trust in mobile savings products available to you.',
+        options: ['Regulation & Bank Backing', 'Transparent Annual Interest Rate', 'Emergency Withdrawal Flexibility', 'Zero Ledger Maintenance Fees'],
         rules: [
           'Evaluate product attributes from an end-user consumer perspective.',
-          'Ensure response aligns with Kenyan mobile finance offerings.',
+          'Ensure your response reflects products available in your country.',
           'Provide a detailed 70+ word rationale supporting your selection.'
         ]
       },
@@ -1975,9 +1955,9 @@
         domain: 'Surveys & Research',
         payoutUSD: 1.25,
         estMinutes: 6,
-        prompt: 'UX Research Study (6 mins): What is the #1 reason you abandon an online shopping cart on Kenyan e-commerce stores?',
-        writingGuidance: 'Write at least 70 words describing a real or realistic online checkout friction point in Kenya, including rider delivery fees, M-Pesa pay-on-delivery trust, or delivery ETAs.',
-        options: ['High Last-Mile Rider Delivery Fee', 'No Pay-on-Delivery M-Pesa Option', 'Unclear Delivery Window', 'Mandatory Account Creation'],
+        prompt: 'UX Research Study (6 mins): What is the #1 reason you abandon an online shopping cart?',
+        writingGuidance: 'Write at least 70 words describing a real or realistic online checkout friction point, such as delivery fees, payment options, or delivery estimates.',
+        options: ['High Delivery Fee', 'Limited Payment Options', 'Unclear Delivery Window', 'Mandatory Account Creation'],
         rules: [
           'Base selection on actual online ordering experience in the last 90 days.',
           'Confirm all mandatory study attention checks are satisfied.',
@@ -1985,13 +1965,13 @@
         ]
       },
       {
-        title: 'Comprehensive East African Youth Employment & Remote Work Study',
+        title: 'African Youth Employment & Remote Work Study',
         domain: 'Surveys & Research',
         payoutUSD: 2.40,
         estMinutes: 12,
         prompt: 'Long-Form Research Study (12 mins): Which digital skill or infrastructure upgrade would most increase your monthly remote earning potential?',
-        writingGuidance: 'Write at least 70 words analyzing how internet reliability, AI QA training, or cross-border payment rails impact remote digital work opportunities in East Africa.',
-        options: ['Affordable High-Speed Fiber / 5G', 'AI Data Annotation & QA Certification', 'Cross-Border USD/KES Payment Rails', 'Laptop / Workstation Financing'],
+        writingGuidance: 'Write at least 70 words analyzing how internet reliability, AI QA training, or cross-border payment options impact remote digital work opportunities across Africa.',
+        options: ['Affordable High-Speed Internet', 'AI Data Annotation & QA Certification', 'Cross-Border Payment Options', 'Laptop / Workstation Financing'],
         rules: [
           'Complete demographic consistency check across career stage and region.',
           'Verify thoughtful evaluation of primary economic barrier.',
@@ -1999,13 +1979,13 @@
         ]
       },
       {
-        title: 'Consumer Healthcare & Pharmacy Access Multi-Part Survey',
+        title: 'Consumer Healthcare & Pharmacy Access Survey',
         domain: 'Surveys & Research',
         payoutUSD: 2.85,
         estMinutes: 14,
         prompt: 'Multi-Section Health Access Study (14 mins): How do you typically verify that a neighborhood chemist or pharmacy is licensed before purchasing prescription medicine?',
         writingGuidance: 'Write at least 70 words explaining how consumers check pharmacy legitimacy, pharmacist guidance, and packaging authenticity without sharing private medical records.',
-        options: ['Pharmacy & Poisons Board QR/License Display', 'Hospital / Doctor Referral', 'Established National Pharmacy Chain', 'Pharmacist Consultation Quality'],
+        options: ['National Health Regulator License Display', 'Hospital / Doctor Referral', 'Established Pharmacy Chain', 'Pharmacist Consultation Quality'],
         rules: [
           'Verify realistic consumer behavior without sharing personal medical records.',
           'Ensure all multi-section study criteria are reviewed.',
@@ -2013,7 +1993,7 @@
         ]
       },
       {
-        title: 'Sentiment & Context Check: Kenyan Premier League Match Post',
+        title: 'Sentiment & Context Check: Football Match Post',
         domain: 'Surveys & Research',
         payoutUSD: 0.30,
         estMinutes: 3,
@@ -2026,25 +2006,25 @@
         ]
       },
       {
-        title: 'Kiswahili News Headline Fluency & Grammar Audit',
-        domain: 'NLP & Swahili QA',
+        title: 'African Language News Headline Fluency & Grammar Audit',
+        domain: 'African Language QA',
         payoutUSD: 0.60,
         estMinutes: 4,
-        prompt: 'Sentence: "Wakulima wa kahawa katika kaunti ya Nyeri wamepongeza mpango mpya wa malipo ya moja kwa moja." — Rate standard Kiswahili grammatical fluency.',
+        prompt: 'Sentence: "Wakulima wa eneo hili wamepongeza mpango mpya wa malipo ya moja kwa moja." — Rate standard Kiswahili grammatical fluency.',
         writingGuidance: 'Write at least 70 words evaluating the Kiswahili noun-class agreement (ngeli ya A-WA and U-I), tense markers ("wamepongeza"), and natural journalistic phrasing.',
         options: ['Natural Standard Kiswahili (5/5)', 'Minor Preposition Issue (4/5)', 'Awkward Machine Translation (2/5)', 'Ungrammatical (1/5)'],
         rules: [
           'Check noun-class agreement ("Wakulima... wamepongeza", "mpango mpya").',
-          'Confirm standard Kiswahili orthography without Sheng mixing in your review.'
+          'Confirm standard Kiswahili orthography and natural phrasing.'
         ]
       },
       {
-        title: 'KPLC Prepaid Token SMS Field Extraction Check',
+        title: 'Prepaid Utility Token SMS Field Extraction Check',
         domain: 'Document OCR',
         payoutUSD: 0.55,
         estMinutes: 4,
-        prompt: 'SMS Text: "MTR: 14290881234 • TOKEN: 4829-1049-8821-3304-9102 • UNITS: 42.6 KWH • AMT: KES 1,200.00" — Validate 20-digit token integrity.',
-        writingGuidance: 'Write at least 70 words confirming the 11-digit meter format, the five 4-digit token blocks, the KWH unit decimal precision, and the KES tariff amount.',
+        prompt: 'SMS Text: "METER: 14290881234 • TOKEN: 4829-1049-8821-3304-9102 • UNITS: 42.6 KWH • AMOUNT: 1,200.00" — Validate 20-digit token integrity.',
+        writingGuidance: 'Write at least 70 words confirming the meter format, the five 4-digit token blocks, the KWH unit decimal precision, and the stated amount.',
         options: ['Valid 20-Digit Token & Units', 'Truncated Token Digits', 'Meter Number Mismatch', 'Corrupted KWH Value'],
         rules: [
           'Count all five 4-digit token blocks (20 digits total).',
@@ -2052,26 +2032,26 @@
         ]
       },
       {
-        title: 'Nairobi CBD & Westlands Matatu Stage Pin Verification',
+        title: 'Urban Transit Stop Pin Verification',
         domain: 'Geo & Maps',
         payoutUSD: 0.70,
         estMinutes: 4,
-        prompt: 'Map Pin: "Odeon Cinema Stage (Route 46 / Kawangware) • Lat: -1.2836, Lng: 36.8245" — Confirm street-corner accuracy.',
-        writingGuidance: 'Write at least 70 words verifying the surrounding CBD landmarks (Tom Mboya Street, Latema Road, Odeon Cinema), route signage, and pedestrian boarding safety.',
+        prompt: 'Map Pin: A transit stop is shown on the assigned local map. Confirm its accuracy using nearby landmarks and street-level references.',
+        writingGuidance: 'Write at least 70 words verifying nearby public landmarks, route signage, and pedestrian boarding safety.',
         options: ['Exact Stage Location', 'Pin Shifted >50m', 'Duplicate Stage Pin', 'Closed / Relocated Stage'],
         rules: [
-          'Verify intersection alignment near Tom Mboya St / Latema Rd.',
-          'Confirm route number corresponds to active Nairobi stage signage.'
+          'Verify the pin aligns with the named intersection.',
+          'Confirm the route number matches the available stop signage.'
         ]
       },
       {
-        title: 'Swahili Voice Prompt Accent & Clarity Tagging',
+        title: 'Local Language Voice Prompt Accent & Clarity Tagging',
         domain: 'Audio & Speech',
         payoutUSD: 0.95,
         estMinutes: 4,
         prompt: 'Transcript Clip: "Karibu katika huduma yetu ya wateja, tafadhali bonyeza namba moja kuendelea." — Classify speaker dialect & clarity.',
         writingGuidance: 'Write at least 70 words describing the IVR customer-service phrasing, pronunciation clarity, pacing for telephone callers, and absence of disruptive background noise.',
-        options: ['Clear Coastal / Standard Swahili', 'Clear Upcountry / Nairobi Swahili', 'Background Matatu Noise', 'Clipped Audio Ending'],
+        options: ['Clear Regional / Standard Pronunciation', 'Clear Urban / Rural Accent', 'Background Traffic Noise', 'Clipped Audio Ending'],
         rules: [
           'Verify transcript matches spoken words verbatim.',
           'Flag background traffic noise only if intelligibility drops below 90%.'
@@ -2093,14 +2073,11 @@
         const variance = ((globalIdx % 5) - 2) * 0.05;
         const sourcePayoutUSD = Math.min(3.00, Math.max(0.10, Number((template.payoutUSD + variance).toFixed(2))));
         const clampedUSD = scaleTaskPayoutUSD(sourcePayoutUSD);
-        const payoutKES = Math.max(13, Math.round(clampedUSD * KES_PER_USD));
-
         batch.push({
           code: generateHexId(globalIdx),
           title: batchCycle > 1 ? `${template.title} (Cohort #${batchCycle})` : template.title,
           domain: template.domain,
           payoutUSD: clampedUSD,
-          payoutKES,
           estMinutes: template.estMinutes,
           status: 'Open',
           prompt: template.prompt,
@@ -2115,8 +2092,8 @@
     // --- Application State ---
     const state = {
       currentView: 'overview',
-      balanceKES: 0,
-      totalEarnedKES: 0,
+      balanceUSD: 0,
+      totalEarnedUSD: 0,
       creditBalance: 0,
       unlockedTaskCodes: {},
       tasks: [],
@@ -2132,8 +2109,7 @@
       profile: {
         name: '',
         email: '',
-        phoneRaw: '',
-        county: '',
+        country: '',
         domain: '',
         referralCode: ''
       },
@@ -2148,23 +2124,6 @@
     };
 
     // --- Validation & Formatting Helpers ---
-    function isValidKenyanPhone(raw) {
-      const digits = String(raw).replace(/\D/g, '');
-      return /^(?:254|0)?[17]\d{8}$/.test(digits);
-    }
-
-    function formatKenyanPhoneDisplay(raw) {
-      const digits = String(raw).replace(/\D/g, '');
-      let local = digits;
-      if (local.startsWith('254')) local = local.slice(3);
-      if (local.startsWith('0')) local = local.slice(1);
-      local = local.slice(0, 9);
-      if (local.length === 9) {
-        return `+254 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
-      }
-      return `+254 ${raw}`;
-    }
-
     function getReferralCode() {
       return state.profile.referralCode || '';
     }
@@ -2234,7 +2193,7 @@
 
     // --- Sync Wallet, Credits, Counts & Referral Telemetry ---
     function syncBalanceUI(animate = false) {
-      const formatted = formatUSD(state.balanceKES);
+      const formatted = formatUSD(state.balanceUSD);
       const headerEl = document.getElementById('header-balance');
       const dropdownEl = document.getElementById('dropdown-balance-display');
       const kpiEl = document.getElementById('kpi-balance');
@@ -2256,7 +2215,7 @@
       if (dropdownEl) dropdownEl.textContent = formatted;
       if (kpiEl) kpiEl.textContent = formatted;
       if (modalAvailEl) {
-        modalAvailEl.textContent = `${formatted} (${formatKES(state.balanceKES)})`;
+        modalAvailEl.textContent = formatted;
       }
 
       const taskSlotsLeft = Math.floor(state.creditBalance / CREDITS_PER_TASK_UNLOCK);
@@ -2269,7 +2228,7 @@
         }
       }
       if (dropdownTotalEarnedEl) {
-        dropdownTotalEarnedEl.textContent = `Total Earned: ${formatKES(state.totalEarnedKES)}`;
+        dropdownTotalEarnedEl.textContent = `Total Earned: ${formatUSD(state.totalEarnedUSD)}`;
       }
       if (kpiCreditsEl) {
         kpiCreditsEl.textContent = taskSlotsLeft;
@@ -2289,7 +2248,7 @@
     function buildCompactTaskRowHTML(task, highlightUnlock = false) {
       const unlocked = isTaskUnlocked(task);
       const isCompleted = task.status === 'Completed';
-      const taskRate = formatUSD(task.payoutKES);
+      const taskRate = formatUSD(task.payoutUSD);
       const unlockButtonClass = highlightUnlock
         ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900'
         : 'bg-slate-300 hover:bg-amber-200 text-slate-800';
@@ -2385,7 +2344,7 @@
             const bIsActive = b.task.code === state.activeTaskCode;
             if (aIsActive !== bIsActive) return aIsActive ? -1 : 1;
           }
-          if (state.sortBy === 'payout-desc') return b.task.payoutKES - a.task.payoutKES;
+          if (state.sortBy === 'payout-desc') return b.task.payoutUSD - a.task.payoutUSD;
           if (state.sortBy === 'time-asc') return a.task.estMinutes - b.task.estMinutes;
           return a.globalIndex - b.globalIndex;
         });
@@ -2443,7 +2402,7 @@
 
     function renderTasksBoard() {
       const taskDomains = Array.from(new Set(state.tasks.map((t) => t.domain).filter(Boolean)));
-      const domains = ['All', ...(taskDomains.length ? taskDomains : ['Surveys & Research', 'NLP & Swahili QA', 'Document OCR', 'Geo & Maps', 'Audio & Speech'])];
+      const domains = ['All', ...(taskDomains.length ? taskDomains : ['Surveys & Research', 'African Language QA', 'Document OCR', 'Geo & Maps', 'Audio & Speech'])];
       const pillsEl = document.getElementById('domain-filter-pills');
       if (pillsEl) {
         pillsEl.innerHTML = domains
@@ -2881,7 +2840,7 @@
       if (guidanceEl) {
         guidanceEl.textContent =
           task.writingGuidance ||
-          'In at least 70 words, explain the reasoning behind your selection in detail, referencing local Kenyan context, edge cases, or data accuracy.';
+          'In at least 70 words, explain the reasoning behind your selection in detail, referencing relevant local context, edge cases, or data accuracy.';
       }
 
       const notesEl = document.getElementById('qa-notes');
@@ -2962,7 +2921,7 @@
 
       document.getElementById('qa-progress-badge').textContent = `${checkedCount} / ${totalRules}`;
       document.getElementById('qa-progress-bar').style.width = `${totalRules > 0 ? Math.round((checkedCount / totalRules) * 100) : 0}%`;
-      document.getElementById('qa-base-pay').textContent = formatUSD(task.payoutKES);
+      document.getElementById('qa-base-pay').textContent = formatUSD(task.payoutUSD);
 
       const rulesStatusEl = document.getElementById('qa-rules-status-label');
       if (rulesStatusEl) {
@@ -2972,7 +2931,7 @@
           : 'font-mono font-bold text-amber-800';
       }
 
-      document.getElementById('qa-total-pay').textContent = formatUSD(task.payoutKES);
+      document.getElementById('qa-total-pay').textContent = formatUSD(task.payoutUSD);
     }
 
     async function submitQATask() {
@@ -3022,7 +2981,7 @@
         });
         await refreshAccountData();
         renderQAChecklist();
-        showToast('Task Complete!', `+${formatUSD(result.creditedKES)} added to your earnings.`, 'success');
+        showToast('Task Complete!', `+${formatUSD(result.creditedUSD)} added to your earnings.`, 'success');
         const nextUnlocked = state.tasks.find((item) => item.status !== 'Completed' && isTaskUnlocked(item));
         if (nextUnlocked) selectTaskForQA(nextUnlocked.code);
         else switchView('tasks');
@@ -3058,7 +3017,7 @@
               </div>
               <div class="text-right shrink-0">
                 <p class="font-mono text-[11px] font-extrabold ${isDebit ? 'text-rose-700' : 'text-emerald-700'} leading-tight">
-                  ${isDebit ? '-' : '+'}${formatUSD(Math.abs(Number(item.amountKES)))}
+                  ${isDebit ? '-' : '+'}${formatUSD(Math.abs(Number(item.amountUSD)))}
                 </p>
                 <span class="inline-block px-1.5 py-0.2 rounded font-mono text-[9px] font-bold leading-tight ${
                   isPending
@@ -3076,11 +3035,10 @@
         .join('');
     }
 
-    // --- M-Pesa B2C Withdrawal Modal (Immediate Processing • Pending Admin Moderation) ---
+    // --- Manual payout request ---
     function openPayoutModal() {
-      document.getElementById('payout-modal-phone').textContent = formatKenyanPhoneDisplay(state.profile.phoneRaw);
-      document.getElementById('payout-modal-avail').textContent =
-        `${formatUSD(state.balanceKES)} (${formatKES(state.balanceKES)})`;
+      document.getElementById('payout-modal-country').textContent = state.profile.country || 'Country not set';
+      document.getElementById('payout-modal-avail').textContent = formatUSD(state.balanceUSD);
       document.getElementById('payout-modal').classList.remove('hidden');
     }
 
@@ -3088,70 +3046,71 @@
       document.getElementById('payout-modal').classList.add('hidden');
     }
 
-    async function confirmMpesaWithdrawal() {
+    async function confirmPayoutRequest() {
       const input = document.getElementById('withdraw-amount-input');
       const amount = Number(input.value);
-      if (!amount || amount < MIN_WITHDRAWAL_KES) {
-        showToast('Minimum $20 Withdrawal', 'Enter at least KES 2,600 ($20.00) to request a payout.', 'info');
+      const payoutCurrency = document.getElementById('payout-currency').value;
+      const payoutMethod = document.getElementById('payout-method').value;
+      const destinationDetails = document.getElementById('payout-destination-details').value.trim();
+      const availableUSD = state.balanceUSD;
+      if (!Number.isFinite(amount) || amount < MIN_WITHDRAWAL_USD) {
+        showToast('Minimum $20 Withdrawal', 'Enter at least $20.00 to request a payout.', 'info');
         return;
       }
-      if (amount > state.balanceKES) {
-        showToast('Insufficient Balance', 'Withdrawal amount exceeds your available KES wallet.', 'info');
+      if (amount > availableUSD) {
+        showToast('Insufficient Balance', 'Withdrawal amount exceeds your available balance.', 'info');
+        return;
+      }
+      if (!AFRICAN_PAYOUT_CURRENCIES.includes(payoutCurrency) ||
+          !['Bank transfer', 'Mobile money', 'Digital wallet', 'Other'].includes(payoutMethod) ||
+          destinationDetails.length < 5) {
+        showToast('Incomplete Payout Details', 'Select a currency and method, then enter valid destination details.', 'info');
         return;
       }
 
       try {
         await apiRequest('/api/payouts/request', {
           method: 'POST',
-          body: JSON.stringify({ amountKES: amount })
+          body: JSON.stringify({
+            amountUSD: amount,
+            payoutCurrency,
+            payoutMethod,
+            destinationDetails
+          })
         });
         await refreshAccountData();
         closePayoutModal();
-        showToast('Payout Request Processing', `${formatKES(amount)} is in Processing status.`, 'success');
+        showToast('Payout Request Processing', `$${amount.toFixed(2)} is queued for manual processing.`, 'success');
       } catch (error) {
         showToast('Payout Request Failed', error.message, 'error');
-      }
-    }
-
-    // --- Freelancer M-Pesa & Paystack Profile ---
-    function handlePhoneInput(val) {
-      const msgEl = document.getElementById('phone-validation-msg');
-      if (isValidKenyanPhone(val)) {
-        msgEl.textContent = 'Valid Safaricom/Airtel KE line';
-        msgEl.className = 'text-[11px] font-semibold text-emerald-700';
-      } else {
-        msgEl.textContent = 'Enter a valid 9-digit Kenyan mobile number (e.g. 712 345 678)';
-        msgEl.className = 'text-[11px] font-semibold text-amber-700';
       }
     }
 
     async function saveFreelancerProfile(event) {
       event.preventDefault();
       const name = document.getElementById('profile-name').value.trim();
-      const phone = document.getElementById('profile-phone').value.trim();
-      const county = document.getElementById('profile-county').value;
+      const country = document.getElementById('profile-country').value;
       const domain = document.getElementById('profile-domain').value;
 
-      if (!isValidKenyanPhone(phone)) {
-        showToast('Invalid KE Number', 'Please enter a valid +254 mobile number.', 'info');
+      if (!AFRICAN_COUNTRIES.includes(country)) {
+        showToast('Select Your Country', 'Choose a country from the list before saving your profile.', 'info');
         return;
       }
 
       try {
         const result = await apiRequest('/api/profile', {
           method: 'PATCH',
-          body: JSON.stringify({ fullName: name, mpesaPhone: phone, county, domain })
+          body: JSON.stringify({ fullName: name, country, domain })
         });
         state.profile = {
           ...state.profile,
           name: result.user.full_name,
-          phoneRaw: result.user.mpesa_phone,
-          county: result.user.county,
+          country: result.user.country,
           domain: result.user.domain
         };
         document.getElementById('card-preview-name').textContent = name;
-        document.getElementById('card-preview-phone').textContent = formatKenyanPhoneDisplay(result.user.mpesa_phone);
-        document.getElementById('card-preview-county').textContent = county;
+        document.getElementById('card-preview-country').textContent = country;
+        document.getElementById('card-preview-domain').textContent = domain;
         renderReferralsView();
         showToast('Settings Saved', 'Your profile was updated.', 'success');
       } catch (error) {
@@ -3195,7 +3154,7 @@
                 (r) => `
             <div class="py-3 flex items-center justify-between gap-3">
               <div>
-                <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(r.name)} <span class="text-slate-400 font-normal">• ${escapeHtml(r.county)}</span></p>
+                <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(r.name)} <span class="text-slate-400 font-normal">• ${escapeHtml(r.country || 'Country not set')}</span></p>
                 <p class="text-[11px] text-slate-500">${escapeHtml(r.time)}</p>
               </div>
               <div class="text-right">
@@ -3233,7 +3192,7 @@
         showToast('Referral Link Unavailable', 'Your referral link will appear after account setup.', 'info');
         return;
       }
-      const msg = encodeURIComponent(`Join me on KaziPulse Kenya to complete quick surveys & microtasks with scheduled M-Pesa payouts: ${link}`);
+      const msg = encodeURIComponent(`Join me on KaziPulse to complete quick surveys and microtasks: ${link}`);
       window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener');
     }
 
@@ -3265,65 +3224,6 @@
       initializeSupabaseAuth();
     });
   </script>
-  <section class="town-ticker" aria-label="Freelancer communities across Kenya">
-    <p class="sr-only">KaziPulse towns: Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Nyeri, Meru, Kakamega, Kisii, Machakos, Malindi, Kitale, Garissa, Embu, Nanyuki, Kericho, Naivasha, Kilifi, Bungoma, Voi, Lodwar, Homa Bay, and Migori.</p>
-    <div class="town-ticker-track" aria-hidden="true">
-      <div class="town-ticker-group">
-        <span class="text-[10px] font-extrabold tracking-[0.18em] text-emerald-300">KAZIPULSE ACROSS KENYA</span>
-        <span data-town="Nairobi">Nairobi</span>
-        <span data-town="Mombasa">Mombasa</span>
-        <span data-town="Kisumu">Kisumu</span>
-        <span data-town="Nakuru">Nakuru</span>
-        <span data-town="Eldoret">Eldoret</span>
-        <span data-town="Thika">Thika</span>
-        <span data-town="Nyeri">Nyeri</span>
-        <span data-town="Meru">Meru</span>
-        <span data-town="Kakamega">Kakamega</span>
-        <span data-town="Kisii">Kisii</span>
-        <span data-town="Machakos">Machakos</span>
-        <span data-town="Malindi">Malindi</span>
-        <span data-town="Kitale">Kitale</span>
-        <span data-town="Garissa">Garissa</span>
-        <span data-town="Embu">Embu</span>
-        <span data-town="Nanyuki">Nanyuki</span>
-        <span data-town="Kericho">Kericho</span>
-        <span data-town="Naivasha">Naivasha</span>
-        <span data-town="Kilifi">Kilifi</span>
-        <span data-town="Bungoma">Bungoma</span>
-        <span data-town="Voi">Voi</span>
-        <span data-town="Lodwar">Lodwar</span>
-        <span data-town="Homa Bay">Homa Bay</span>
-        <span data-town="Migori">Migori</span>
-      </div>
-      <div class="town-ticker-group town-ticker-group--duplicate">
-        <span class="text-[10px] font-extrabold tracking-[0.18em] text-emerald-300">KAZIPULSE ACROSS KENYA</span>
-        <span>Nairobi</span>
-        <span>Mombasa</span>
-        <span>Kisumu</span>
-        <span>Nakuru</span>
-        <span>Eldoret</span>
-        <span>Thika</span>
-        <span>Nyeri</span>
-        <span>Meru</span>
-        <span>Kakamega</span>
-        <span>Kisii</span>
-        <span>Machakos</span>
-        <span>Malindi</span>
-        <span>Kitale</span>
-        <span>Garissa</span>
-        <span>Embu</span>
-        <span>Nanyuki</span>
-        <span>Kericho</span>
-        <span>Naivasha</span>
-        <span>Kilifi</span>
-        <span>Bungoma</span>
-        <span>Voi</span>
-        <span>Lodwar</span>
-        <span>Homa Bay</span>
-        <span>Migori</span>
-      </div>
-    </div>
-  </section>
   <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
   <script>
     const tourStorageKey = 'kazipulse_tour_seen_v1';

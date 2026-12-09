@@ -13,9 +13,10 @@ const express = require('express');
 const helmet = require('helmet');
 const { createClient } = require('@supabase/supabase-js');
 const {
+  AFRICAN_COUNTRIES,
+  AFRICAN_PAYOUT_CURRENCIES,
   calculateCreditBundlePricing,
   countWords,
-  normalizeKenyanPhone,
   shuffleTaskQueueForUser
 } = require('./lib/business-rules');
 const {
@@ -76,9 +77,7 @@ const app = express();
 app.set('trust proxy', 1);
 const CREDITS_PER_TASK_UNLOCK = 2;
 const MIN_QA_WORDS = 70;
-const KES_PER_USD = 130;
 const MIN_WITHDRAWAL_USD = 20;
-const MIN_WITHDRAWAL_KES = MIN_WITHDRAWAL_USD * KES_PER_USD;
 
 app.use(
   helmet({
@@ -193,9 +192,10 @@ function apiFailure(res, error, defaultStatus = 400) {
     ACCOUNT_INACTIVE: [403, 'This account is not active.'],
     PERMISSION_REVOKED: [403, 'This account is not allowed to perform this action.'],
     BALANCE_SUSPENDED: [423, 'Your wallet balance cannot process payouts.'],
-    MINIMUM_PAYOUT: [400, `Minimum withdrawal amount is KES ${MIN_WITHDRAWAL_KES} ($20.00).`],
+    INVALID_COUNTRY: [400, 'Select a supported country in your profile before requesting a payout.'],
+    MINIMUM_PAYOUT: [400, `Minimum payout request is $${MIN_WITHDRAWAL_USD.toFixed(2)}.`],
     INSUFFICIENT_BALANCE: [400, 'Requested amount exceeds the available wallet balance.'],
-    INVALID_PHONE: [400, 'Enter a valid Kenyan mobile number.'],
+    INVALID_PAYOUT_DETAILS: [400, 'Enter valid payout destination details.'],
     UNKNOWN_TRANSACTION: [404, 'Unknown payment reference.'],
     TRANSACTION_NOT_PENDING: [409, 'This payment is no longer pending.'],
     PAYMENT_DETAILS_MISMATCH: [400, 'Payment details do not match the pending purchase.'],
@@ -250,12 +250,12 @@ app.get(
       getProfile(req.authUser.id),
       supabase.from('task_unlocks').select('task_code').eq('user_id', req.authUser.id),
       supabase.from('task_submissions')
-        .select('task_code,task_title,domain,payout_kes,status,submitted_at')
+        .select('task_code,task_title,domain,payout_usd,status,submitted_at')
         .eq('user_id', req.authUser.id),
       supabase.from('payout_requests').select('*').eq('user_id', req.authUser.id).order('requested_at', { ascending: false }).limit(20),
       supabase.from('user_alerts').select('*').eq('user_id', req.authUser.id).order('created_at', { ascending: false }).limit(25),
       supabase.from('paystack_transactions')
-        .select('reference,credits_purchased,amount_kes,status,created_at')
+        .select('reference,credits_purchased,amount_usd,status,created_at')
         .eq('user_id', req.authUser.id),
       supabase.from('referrals')
         .select('referred_id,status,bonus_usd,created_at,verified_at')
@@ -280,7 +280,7 @@ app.get(
     if (referredIds.length) {
       const referredLookup = await supabase
         .from('profiles')
-        .select('id,full_name,county')
+        .select('id,full_name,country')
         .in('id', referredIds);
       throwIfError(referredLookup.error, 'referred profile lookup');
       referredProfiles = referredLookup.data || [];
@@ -290,7 +290,7 @@ app.get(
       const referred = referredById[row.referred_id];
       return {
         name: referred ? referred.full_name : 'Invited freelancer',
-        county: referred ? referred.county : '',
+        country: referred ? referred.country : '',
         status: row.status === 'verified' ? 'Verified' : 'Signed up',
         bonusUSD: Number(row.status === 'verified' ? row.bonus_usd : 0),
         time: row.verified_at || row.created_at
@@ -299,21 +299,21 @@ app.get(
     const ledger = [
       ...(submissions.data || []).map((row) => ({
         title: `${row.task_title} — Task payout`,
-        amountKES: Number(row.payout_kes),
+        amountUSD: Number(row.payout_usd),
         type: 'credit',
         status: row.status,
         time: row.submitted_at
       })),
       ...(payouts.data || []).map((row) => ({
-        title: `M-Pesa payout request (${row.mpesa_phone})`,
-        amountKES: Number(row.amount_kes),
+        title: `Payout request (${row.payout_method} • ${row.payout_currency})`,
+        amountUSD: Number(row.amount_usd),
         type: 'withdrawal',
         status: row.status,
         time: row.requested_at
       })),
       ...(payments.data || []).map((row) => ({
         title: `Paystack top-up (${row.credits_purchased} credits)`,
-        amountKES: Number(row.amount_kes),
+        amountUSD: Number(row.amount_usd),
         type: 'topup',
         status: row.status === 'success' ? 'Verified' : row.status,
         time: row.created_at
@@ -324,7 +324,7 @@ app.get(
       user: { ...profile, email: req.authUser.email },
       unlockedTaskCodes: (unlocks.data || []).map((row) => row.task_code),
       completedTaskCodes: (submissions.data || []).map((row) => row.task_code),
-      totalEarnedKES: (submissions.data || []).reduce((total, row) => total + Number(row.payout_kes || 0), 0),
+      totalEarnedUSD: (submissions.data || []).reduce((total, row) => total + Number(row.payout_usd || 0), 0),
       payoutRequests: payouts.data || [],
       alerts: alerts.data || [],
       referralHistory,
@@ -337,18 +337,16 @@ app.patch(
   '/api/profile',
   requireAuth,
   asyncRoute(async (req, res) => {
-    const { fullName, mpesaPhone, county, domain } = req.body || {};
-    const phone = normalizeKenyanPhone(mpesaPhone);
-    if (!String(fullName || '').trim() || !phone) {
-      return res.status(400).json({ ok: false, error: 'A full name and valid Kenyan mobile number are required.' });
+    const { fullName, country, domain } = req.body || {};
+    if (!String(fullName || '').trim() || !AFRICAN_COUNTRIES.includes(country)) {
+      return res.status(400).json({ ok: false, error: 'A full name and valid African country are required.' });
     }
     const { data, error } = await supabase
       .from('profiles')
       .update({
         full_name: String(fullName).trim(),
-        mpesa_phone: phone,
-        county: String(county || 'Nairobi County').trim(),
-        domain: String(domain || 'NLP & Swahili QA').trim()
+        country,
+        domain: String(domain || 'African Language QA').trim()
       })
       .eq('id', req.authUser.id)
       .select('*')
@@ -364,7 +362,7 @@ app.get(
   asyncRoute(async (req, res) => {
     const { data, error } = await supabase
       .from('task_catalog')
-      .select('code,title,domain,payout_kes,est_minutes,prompt,writing_guidance,options,rules')
+      .select('code,title,domain,payout_usd,est_minutes,prompt,writing_guidance,options,rules')
       .eq('is_active', true)
       .order('created_at', { ascending: true })
       .order('code', { ascending: true });
@@ -646,24 +644,39 @@ app.post(
   '/api/payouts/request',
   requireAuth,
   asyncRoute(async (req, res) => {
-    const amount = Number(req.body && req.body.amountKES);
+    const amountUSD = Number(req.body && req.body.amountUSD);
+    const payoutCurrency = String(req.body && req.body.payoutCurrency || '').trim().toUpperCase();
+    const payoutMethod = String(req.body && req.body.payoutMethod || '').trim();
+    const destinationDetails = String(req.body && req.body.destinationDetails || '').trim();
     const profile = await getProfile(req.authUser.id);
     const access = checkProfileAccess(profile, {
       permission: 'payouts:request',
       requireAuthenticatedBalance: true
     });
     if (access) return res.status(access.status).json({ ok: false, ...access });
-    const phone = req.body && req.body.mpesaPhone
-      ? normalizeKenyanPhone(req.body.mpesaPhone)
-      : normalizeKenyanPhone(profile.mpesa_phone);
-    if (!phone) return res.status(400).json({ ok: false, error: 'Enter a valid Kenyan mobile number.' });
-    if (!Number.isFinite(amount) || amount < MIN_WITHDRAWAL_KES) {
-      return res.status(400).json({ ok: false, error: `Minimum withdrawal amount is KES ${MIN_WITHDRAWAL_KES} ($20.00).` });
+    if (!AFRICAN_COUNTRIES.includes(profile.country)) {
+      return res.status(400).json({ ok: false, error: 'Select a country in your profile before requesting a payout.' });
+    }
+    if (!Number.isFinite(amountUSD) || amountUSD <= 0 || amountUSD > 769230.76) {
+      return res.status(400).json({ ok: false, error: 'Enter a valid payout amount.' });
+    }
+    if (amountUSD < MIN_WITHDRAWAL_USD) {
+      return res.status(400).json({ ok: false, error: `Minimum payout request is $${MIN_WITHDRAWAL_USD.toFixed(2)}.` });
+    }
+    if (amountUSD > profile.wallet_usd) {
+      return res.status(400).json({ ok: false, error: 'Requested amount exceeds the available wallet balance.' });
+    }
+    if (!AFRICAN_PAYOUT_CURRENCIES.includes(payoutCurrency) ||
+        !['Bank transfer', 'Mobile money', 'Digital wallet', 'Other'].includes(payoutMethod) ||
+        destinationDetails.length < 5 || destinationDetails.length > 500) {
+      return res.status(400).json({ ok: false, error: 'Enter valid payout destination details.' });
     }
     const { data, error } = await supabase.rpc('request_payout', {
       p_user_id: req.authUser.id,
-      p_amount_kes: amount,
-      p_mpesa_phone: phone
+      p_amount_usd: Number(amountUSD.toFixed(2)),
+      p_payout_currency: payoutCurrency,
+      p_payout_method: payoutMethod,
+      p_destination_details: destinationDetails
     });
     throwIfError(error, 'payout request');
     res.status(201).json({
@@ -683,7 +696,7 @@ app.get(
     if (req.query.status) query = query.eq('account_status', String(req.query.status));
     if (req.query.q) {
       const term = String(req.query.q).replace(/[^a-z0-9@._+ -]/gi, '').trim();
-      if (term) query = query.or(`email.ilike.%${term}%,full_name.ilike.%${term}%,mpesa_phone.ilike.%${term}%`);
+      if (term) query = query.or(`email.ilike.%${term}%,full_name.ilike.%${term}%,country.ilike.%${term}%`);
     }
     const { data, error } = await query;
     throwIfError(error, 'admin user list');
@@ -797,15 +810,15 @@ app.post(
   requireAuth,
   requireAdmin,
   asyncRoute(async (req, res) => {
-    const { balanceStatus, reason, adjustKesDelta = 0, adjustCreditsDelta = 0, sendAlert = true } = req.body || {};
+    const { balanceStatus, reason, adjustUsdDelta = 0, adjustCreditsDelta = 0, sendAlert = true } = req.body || {};
     const validStates = ['authenticated', 'suspended', 'under_review'];
-    const rawKesDelta = Number(adjustKesDelta);
-    const kesDelta = Math.round(rawKesDelta * 100) / 100;
+    const rawUsdDelta = Number(adjustUsdDelta);
+    const usdDelta = Math.round(rawUsdDelta * 100) / 100;
     const creditsDelta = Math.trunc(Number(adjustCreditsDelta));
     if (
       (balanceStatus && !validStates.includes(balanceStatus)) ||
-      !Number.isFinite(rawKesDelta) ||
-      Math.abs(kesDelta) > 9999999999.99 ||
+      !Number.isFinite(rawUsdDelta) ||
+      Math.abs(usdDelta) > 9999999999.99 ||
       !Number.isSafeInteger(creditsDelta) ||
       creditsDelta < -2147483648 ||
       creditsDelta > 2147483647
@@ -817,7 +830,7 @@ app.post(
       p_user_id: req.params.userId,
       p_balance_status: balanceStatus || null,
       p_reason: cleanReason,
-      p_adjust_kes_delta: kesDelta,
+      p_adjust_usd_delta: usdDelta,
       p_adjust_credits_delta: creditsDelta
     });
     if (error && error.message === 'USER_NOT_FOUND') {
@@ -833,13 +846,13 @@ app.post(
         severity: isHold ? 'high' : 'low',
         title: isHold ? `Wallet Balance ${nextStatus === 'suspended' ? 'Suspended' : 'Under Review'}` : 'Wallet Balance Authenticated',
         message: cleanReason || (isHold
-          ? 'Your withdrawable KES balance is temporarily on hold pending QA audit.'
-          : 'Your KES wallet balance has been verified for payout requests.'),
+          ? 'Your earnings balance is temporarily on hold pending review.'
+          : 'Your earnings balance is available for payout requests.'),
         issued_by: req.authUser.email
       });
     }
     await logAdminAction(req.authUser.email, updated.id, 'BALANCE_CONTROL', {
-      balanceStatus: nextStatus, reason: cleanReason, adjustKesDelta: kesDelta, adjustCreditsDelta: creditsDelta
+      balanceStatus: nextStatus, reason: cleanReason, adjustUsdDelta: usdDelta, adjustCreditsDelta: creditsDelta
     });
     res.json({ ok: true, user: updated, alert });
   })
@@ -897,7 +910,7 @@ app.get(
 async function getProcessingPayouts() {
   const { data, error } = await supabase
     .from('payout_requests')
-    .select('id,user_id,mpesa_phone,amount_kes,status,requested_at,profiles!payout_requests_user_id_fkey(full_name,email)')
+    .select('id,user_id,amount_usd,payout_currency,payout_method,destination_details,status,requested_at,profiles!payout_requests_user_id_fkey(full_name,email,country)')
     .eq('status', 'Processing')
     .order('requested_at', { ascending: true });
   throwIfError(error, 'processing payout lookup');
@@ -905,8 +918,11 @@ async function getProcessingPayouts() {
     payout_id: row.id,
     full_name: row.profiles ? row.profiles.full_name : '',
     email: row.profiles ? row.profiles.email : '',
-    mpesa_phone: row.mpesa_phone,
-    amount_kes: row.amount_kes,
+    country: row.profiles ? row.profiles.country : '',
+    amount_usd: Number(row.amount_usd),
+    payout_currency: row.payout_currency,
+    payout_method: row.payout_method,
+    destination_details: row.destination_details,
     status: row.status,
     requested_at: row.requested_at
   }));
@@ -929,13 +945,16 @@ app.get(
   asyncRoute(async (_req, res) => {
     const payouts = await getProcessingPayouts();
     const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
-    const header = 'payout_id,full_name,email,mpesa_phone,amount_kes,status,requested_at';
+    const header = 'payout_id,full_name,email,country,amount_usd,payout_currency,payout_method,destination_details,status,requested_at';
     const rows = payouts.map((row) => [
       escapeCsv(row.payout_id),
       escapeCsv(row.full_name),
       escapeCsv(row.email),
-      escapeCsv(row.mpesa_phone),
-      Number(row.amount_kes).toFixed(2),
+      escapeCsv(row.country),
+      Number(row.amount_usd).toFixed(2),
+      escapeCsv(row.payout_currency),
+      escapeCsv(row.payout_method),
+      escapeCsv(row.destination_details),
       escapeCsv(row.status),
       escapeCsv(row.requested_at)
     ].join(','));

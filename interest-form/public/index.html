@@ -147,18 +147,66 @@
             <label class="field-label" for="country">Country of Residence <span class="required" aria-hidden="true">*</span></label>
             <select id="country" name="country" required>
               <option value="" selected disabled>Select your country</option>
+              <option>Algeria</option>
+              <option>Angola</option>
+              <option>Benin</option>
+              <option>Botswana</option>
+              <option>Burkina Faso</option>
+              <option>Burundi</option>
+              <option>Cabo Verde</option>
+              <option>Cameroon</option>
+              <option>Central African Republic</option>
+              <option>Chad</option>
+              <option>Comoros</option>
+              <option>Cote d'Ivoire</option>
+              <option>Democratic Republic of the Congo</option>
+              <option>Djibouti</option>
+              <option>Egypt</option>
+              <option>Equatorial Guinea</option>
+              <option>Eritrea</option>
+              <option>Eswatini</option>
+              <option>Ethiopia</option>
+              <option>Gabon</option>
+              <option>Gambia</option>
+              <option>Ghana</option>
+              <option>Guinea</option>
+              <option>Guinea-Bissau</option>
               <option>Kenya</option>
-              <option>Uganda</option>
-              <option>Tanzania</option>
+              <option>Lesotho</option>
+              <option>Liberia</option>
+              <option>Libya</option>
+              <option>Madagascar</option>
+              <option>Malawi</option>
+              <option>Mali</option>
+              <option>Mauritania</option>
+              <option>Mauritius</option>
+              <option>Morocco</option>
+              <option>Mozambique</option>
+              <option>Namibia</option>
+              <option>Niger</option>
               <option>Nigeria</option>
+              <option>Republic of the Congo</option>
+              <option>Rwanda</option>
+              <option>Sao Tome and Principe</option>
+              <option>Senegal</option>
+              <option>Seychelles</option>
+              <option>Sierra Leone</option>
+              <option>Somalia</option>
               <option>South Africa</option>
-              <option>Other</option>
+              <option>South Sudan</option>
+              <option>Sudan</option>
+              <option>Tanzania</option>
+              <option>Togo</option>
+              <option>Tunisia</option>
+              <option>Uganda</option>
+              <option>Zambia</option>
+              <option>Zimbabwe</option>
             </select>
             <p class="error" id="country-error"></p>
             <div class="conditional" id="money-conditional" aria-hidden="true">
               <div class="conditional-inner">
                 <fieldset id="money-fieldset" disabled>
-                  <legend>Can you receive payouts via M-Pesa or Airtel Money? <span class="required" aria-hidden="true">*</span></legend>
+                  <legend>Can you receive payouts by bank transfer, mobile money, or digital wallet? <span class="required" aria-hidden="true">*</span></legend>
                   <div class="inline-choices">
                     <label class="choice"><input name="mobileMoneyEligible" type="radio" value="Yes"><span>Yes</span></label>
                     <label class="choice"><input name="mobileMoneyEligible" type="radio" value="No"><span>No</span></label>
@@ -237,7 +285,6 @@
     </main>
     <script>
       const form = document.getElementById("interest-form");
-      const country = document.getElementById("country");
       const moneyConditional = document.getElementById("money-conditional");
       const moneyFieldset = document.getElementById("money-fieldset");
       const availabilityDate = document.getElementById("availabilityDate");
@@ -246,15 +293,12 @@
       const formError = document.getElementById("form-error");
 
       function setMoneyFieldVisibility() {
-        const isKenya = country.value === "Kenya";
-        moneyConditional.classList.toggle("is-visible", isKenya);
-        moneyConditional.setAttribute("aria-hidden", String(!isKenya));
-        moneyFieldset.disabled = !isKenya;
+        moneyConditional.classList.add("is-visible");
+        moneyConditional.setAttribute("aria-hidden", "false");
+        moneyFieldset.disabled = false;
         moneyFieldset.querySelectorAll('input[type="radio"]').forEach((input) => {
-          input.required = isKenya;
-          if (!isKenya) input.checked = false;
+          input.required = true;
         });
-        if (!isKenya) clearError("mobileMoneyEligible");
       }
 
       function setAvailabilityDateVisibility() {
@@ -291,7 +335,7 @@
           email: data.get("email"),
           tasks: data.getAll("tasks"),
           country: data.get("country"),
-          mobileMoneyEligible: country.value === "Kenya" ? data.get("mobileMoneyEligible") : null,
+          mobileMoneyEligible: data.get("mobileMoneyEligible"),
           computerAndInternet: data.get("computerAndInternet"),
           weeklyHours: data.get("weeklyHours"),
           startAvailability: data.get("startAvailability") === "Choose a date"
@@ -301,7 +345,7 @@
         };
       }
 
-      country.addEventListener("change", setMoneyFieldVisibility);
+      setMoneyFieldVisibility();
       form.querySelectorAll('input[name="startAvailability"]').forEach((input) => {
         input.addEventListener("change", setAvailabilityDateVisibility);
       });

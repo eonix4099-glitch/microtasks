@@ -1,17 +1,18 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
+  AFRICAN_COUNTRIES,
+  AFRICAN_PAYOUT_CURRENCIES,
   calculateCreditBundlePricing,
   countWords,
-  normalizeKenyanPhone,
   shuffleTaskQueueForUser
 } = require('../lib/business-rules');
 
-test('normalizes valid Kenyan phone numbers and rejects invalid input', () => {
-  assert.equal(normalizeKenyanPhone('0712 345 678'), '+254712345678');
-  assert.equal(normalizeKenyanPhone('254722345678'), '+254722345678');
-  assert.equal(normalizeKenyanPhone('+254 733 345 678'), '+254733345678');
-  assert.equal(normalizeKenyanPhone('12345'), null);
+test('exposes all African countries and local payout currencies', () => {
+  assert.equal(AFRICAN_COUNTRIES.length, 54);
+  assert.equal(new Set(AFRICAN_COUNTRIES).size, 54);
+  assert.ok(AFRICAN_PAYOUT_CURRENCIES.includes('NGN'));
+  assert.ok(AFRICAN_PAYOUT_CURRENCIES.includes('ZAR'));
 });
 
 test('calculates credit bundle pricing and applicable discounts', () => {

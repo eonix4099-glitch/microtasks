@@ -230,9 +230,7 @@ function formatResponses(submission: SubmissionInput): string {
     `Email Address: ${submission.email}`,
     `Tasks of Interest: ${submission.tasks.join(", ")}`,
     `Country of Residence: ${submission.country}`,
-    ...(submission.country === "Kenya"
-      ? [`M-Pesa or Airtel Money: ${submission.mobileMoneyEligible}`]
-      : []),
+    `Can receive payouts by bank transfer, mobile money, or digital wallet: ${submission.mobileMoneyEligible}`,
     `Computer and Reliable Internet: ${submission.computerAndInternet}`,
     `Hours per Week: ${submission.weeklyHours}`,
     ...(submission.startAvailability

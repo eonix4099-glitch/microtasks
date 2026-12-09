@@ -122,7 +122,7 @@ test("stores a valid application, queues both emails, and protects admin data", 
     email: "ada@example.com",
     tasks: ["AI Feedback & Text Tasks"],
     country: "Uganda",
-    mobileMoneyEligible: null,
+    mobileMoneyEligible: "Yes",
     computerAndInternet: "Yes",
     weeklyHours: "5–10 hours",
     startAvailability: new Date().toISOString().slice(0, 10),
@@ -152,7 +152,7 @@ test("stores a valid application, queues both emails, and protects admin data", 
   assert.equal(submissionsResponse.status, 200);
   const [submission] = await submissionsResponse.json();
   assert.equal(submission.fullName, "Ada Example");
-  assert.equal(submission.mobileMoneyEligible, null);
+  assert.equal(submission.mobileMoneyEligible, "Yes");
   assert.equal(submission.startAvailability, payload.startAvailability);
   assert.equal(submission.email1.status, "queued");
   assert.equal(submission.email2.status, "queued");

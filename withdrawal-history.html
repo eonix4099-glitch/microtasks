@@ -66,7 +66,7 @@
     <div>
       <span class="font-mono text-[11px] font-extrabold tracking-wide text-emerald-700">EARNINGS</span>
       <h1 class="font-display mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">Withdrawal History</h1>
-      <p class="mt-1 text-sm text-slate-600">Recent M-Pesa payout requests, amounts, and statuses.</p>
+      <p class="mt-1 text-sm text-slate-600">Your recent payout requests, destination preferences, and statuses.</p>
     </div>
 
     <section class="titanium-card rounded-2xl p-4 sm:p-6">
@@ -97,25 +97,6 @@
         '"': '&quot;',
         "'": '&#39;'
       })[char]);
-    }
-
-    function formatKES(amount) {
-      return `KES ${Number(amount).toLocaleString('en-KE', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      })}`;
-    }
-
-    function formatKenyanPhoneDisplay(raw) {
-      const digits = String(raw || '').replace(/\D/g, '');
-      let local = digits;
-      if (local.startsWith('254')) local = local.slice(3);
-      if (local.startsWith('0')) local = local.slice(1);
-      local = local.slice(0, 9);
-      if (local.length === 9) {
-        return `+254 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
-      }
-      return raw ? `+254 ${raw}` : 'Phone number unavailable';
     }
 
     async function readJsonResponse(response) {
@@ -162,12 +143,12 @@
         return `
           <article class="flex items-start justify-between gap-3 py-4">
             <div class="min-w-0">
-              <h2 class="text-sm font-bold text-slate-900">M-Pesa withdrawal</h2>
-              <p class="mt-0.5 text-sm text-slate-600">${escapeHtml(formatKenyanPhoneDisplay(request.mpesa_phone))}</p>
+              <h2 class="text-sm font-bold text-slate-900">${escapeHtml(request.payout_method || 'Payout')} • ${escapeHtml(request.payout_currency || 'USD')}</h2>
+              <p class="mt-0.5 break-words text-sm text-slate-600">${escapeHtml(request.destination_details || 'Destination details unavailable')}</p>
               <p class="mt-1 text-xs text-slate-500">${escapeHtml(dateLabel)}</p>
             </div>
             <div class="shrink-0 space-y-1 text-right">
-              <p class="font-mono text-sm font-extrabold text-slate-900">${escapeHtml(formatKES(Number(request.amount_kes)))}</p>
+              <p class="font-mono text-sm font-extrabold text-slate-900">$${Number(request.amount_usd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
               <span class="inline-flex rounded-lg px-2 py-1 text-[11px] font-bold ${statusClass}">${escapeHtml(status)}</span>
             </div>
           </article>
