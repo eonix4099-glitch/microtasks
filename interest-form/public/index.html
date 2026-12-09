@@ -40,7 +40,7 @@
       .field:last-of-type { border-bottom: 0; }
       .field-label, legend { display: block; width: 100%; margin: 0 0 12px; padding: 0; font-size: 14px; font-weight: 650; line-height: 1.45; }
       .required { color: #bd4b36; }
-      input[type="text"], input[type="email"], select {
+      input[type="text"], input[type="email"], input[type="date"], select {
         width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid #dfe1dc; border-radius: 8px; background: #fff; color: inherit; font: inherit; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s;
       }
       input:focus, select:focus { border-color: #69a887; box-shadow: 0 0 0 3px rgb(35 122 82 / 11%); }
@@ -183,6 +183,24 @@
             <p class="error" id="weeklyHours-error"></p>
           </fieldset>
 
+          <fieldset class="field" id="start-availability-field" aria-describedby="startAvailability-help startAvailability-error">
+            <legend>How soon can you start taking tasks? <span class="required" aria-hidden="true">*</span></legend>
+            <p class="helper" id="startAvailability-help">Select your earliest availability so we can match you with active projects.</p>
+            <div class="choices">
+              <label class="choice"><input name="startAvailability" type="radio" value="Right away" required><span>Right away</span></label>
+              <label class="choice"><input name="startAvailability" type="radio" value="This week" required><span>This week</span></label>
+              <label class="choice"><input name="startAvailability" type="radio" value="Next week" required><span>Next week</span></label>
+              <label class="choice"><input name="startAvailability" type="radio" value="Choose a date" required><span>Choose a date</span></label>
+            </div>
+            <div class="conditional" id="availability-date-conditional" aria-hidden="true">
+              <div class="conditional-inner">
+                <label class="field-label" for="availabilityDate">Select your start date</label>
+                <input id="availabilityDate" name="availabilityDate" type="date" disabled>
+              </div>
+            </div>
+            <p class="error" id="startAvailability-error"></p>
+          </fieldset>
+
           <div class="field">
             <label class="choice terms-choice">
               <input id="agreedTerms" name="agreedTerms" type="checkbox" required>
@@ -210,6 +228,8 @@
       const country = document.getElementById("country");
       const moneyConditional = document.getElementById("money-conditional");
       const moneyFieldset = document.getElementById("money-fieldset");
+      const availabilityDate = document.getElementById("availabilityDate");
+      const availabilityDateConditional = document.getElementById("availability-date-conditional");
       const submitButton = document.getElementById("submit-button");
       const formError = document.getElementById("form-error");
 
@@ -223,6 +243,22 @@
           if (!isKenya) input.checked = false;
         });
         if (!isKenya) clearError("mobileMoneyEligible");
+      }
+
+      function setAvailabilityDateVisibility() {
+        const chooseDate = form.querySelector('input[name="startAvailability"]:checked')?.value === "Choose a date";
+        availabilityDateConditional.classList.toggle("is-visible", chooseDate);
+        availabilityDateConditional.setAttribute("aria-hidden", String(!chooseDate));
+        availabilityDate.disabled = !chooseDate;
+        availabilityDate.required = chooseDate;
+        if (!chooseDate) availabilityDate.value = "";
+      }
+
+      function setAvailabilityDateMinimum() {
+        const today = new Date();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+        availabilityDate.min = `${today.getFullYear()}-${month}-${day}`;
       }
 
       function showError(field, message) {
@@ -246,14 +282,22 @@
           mobileMoneyEligible: country.value === "Kenya" ? data.get("mobileMoneyEligible") : null,
           computerAndInternet: data.get("computerAndInternet"),
           weeklyHours: data.get("weeklyHours"),
+          startAvailability: data.get("startAvailability") === "Choose a date"
+            ? data.get("availabilityDate")
+            : data.get("startAvailability"),
           agreedTerms: document.getElementById("agreedTerms").checked
         };
       }
 
       country.addEventListener("change", setMoneyFieldVisibility);
+      form.querySelectorAll('input[name="startAvailability"]').forEach((input) => {
+        input.addEventListener("change", setAvailabilityDateVisibility);
+      });
       form.querySelectorAll("input, select").forEach((input) => {
         input.addEventListener("change", () => {
-          const name = input.name === "tasks" ? "tasks" : input.name;
+          const name = input.name === "availabilityDate"
+            ? "startAvailability"
+            : input.name;
           if (name) clearError(name);
           formError.hidden = true;
         });
@@ -312,6 +356,8 @@
       });
 
       setMoneyFieldVisibility();
+      setAvailabilityDateMinimum();
+      setAvailabilityDateVisibility();
     </script>
   </body>
 </html>

@@ -48,6 +48,7 @@ test("stores a valid application, queues both emails, and protects admin data", 
     mobileMoneyEligible: null,
     computerAndInternet: "Yes",
     weeklyHours: "5–10 hours",
+    startAvailability: new Date().toISOString().slice(0, 10),
     agreedTerms: true,
   };
 
@@ -75,6 +76,15 @@ test("stores a valid application, queues both emails, and protects admin data", 
   const [submission] = await submissionsResponse.json();
   assert.equal(submission.fullName, "Ada Example");
   assert.equal(submission.mobileMoneyEligible, null);
+  assert.equal(submission.startAvailability, payload.startAvailability);
   assert.equal(submission.email1.status, "queued");
   assert.equal(submission.email2.status, "queued");
+
+  const csvResponse = await fetch(`${baseUrl}/api/admin/submissions.csv`, {
+    headers: { authorization },
+  });
+  assert.equal(csvResponse.status, 200);
+  const csv = await csvResponse.text();
+  assert.match(csv, /"weekly_hours","start_availability","email1_status"/);
+  assert.ok(csv.includes(`,"${payload.startAvailability}",`));
 });

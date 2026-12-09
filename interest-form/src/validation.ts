@@ -20,7 +20,16 @@ export const WEEKLY_HOURS = [
   "10+ hours",
 ] as const;
 
+export const START_AVAILABILITY_OPTIONS = [
+  "Right away",
+  "This week",
+  "Next week",
+] as const;
+
 export type YesNo = "Yes" | "No";
+export type StartAvailability =
+  | (typeof START_AVAILABILITY_OPTIONS)[number]
+  | `${number}-${number}-${number}`;
 
 export interface SubmissionInput {
   fullName: string;
@@ -30,6 +39,7 @@ export interface SubmissionInput {
   mobileMoneyEligible: YesNo | null;
   computerAndInternet: YesNo;
   weeklyHours: (typeof WEEKLY_HOURS)[number];
+  startAvailability: StartAvailability | null;
   agreedTerms: true;
 }
 
@@ -46,6 +56,16 @@ function isOneOf<T extends readonly string[]>(
   options: T,
 ): value is T[number] {
   return typeof value === "string" && options.some((option) => option === value);
+}
+
+function isValidAvailabilityDate(value: unknown): value is `${number}-${number}-${number}` {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime())
+    && date.toISOString().slice(0, 10) === value
+    && value >= new Date().toISOString().slice(0, 10);
 }
 
 export function validateSubmission(input: unknown): ValidationResult {
@@ -99,6 +119,14 @@ export function validateSubmission(input: unknown): ValidationResult {
   if (!isOneOf(input.weeklyHours, WEEKLY_HOURS)) {
     errors.weeklyHours = "Choose your available hours.";
   }
+  let startAvailability: StartAvailability | null = null;
+  if (isOneOf(input.startAvailability, START_AVAILABILITY_OPTIONS)) {
+    startAvailability = input.startAvailability;
+  } else if (isValidAvailabilityDate(input.startAvailability)) {
+    startAvailability = input.startAvailability;
+  } else {
+    errors.startAvailability = "Choose an option or a valid date today or later.";
+  }
   if (input.agreedTerms !== true) {
     errors.agreedTerms = "You must agree before submitting.";
   }
@@ -117,6 +145,7 @@ export function validateSubmission(input: unknown): ValidationResult {
       mobileMoneyEligible,
       computerAndInternet,
       weeklyHours: input.weeklyHours as SubmissionInput["weeklyHours"],
+      startAvailability,
       agreedTerms: true,
     },
   };

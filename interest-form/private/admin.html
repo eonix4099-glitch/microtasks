@@ -36,7 +36,7 @@
           <thead><tr>
             <th>Submitted</th><th>Name</th><th>Email</th><th>Country</th>
             <th>Tasks</th><th>M-Pesa / Airtel</th><th>Computer &amp; internet</th>
-            <th>Hours / week</th><th>Email 1</th><th>Email 2</th>
+            <th>Hours / week</th><th>Start availability</th><th>Email 1</th><th>Email 2</th>
           </tr></thead>
           <tbody id="submission-rows"></tbody>
         </table>
@@ -88,6 +88,7 @@
             addCell(row, submission.mobileMoneyEligible);
             addCell(row, submission.computerAndInternet);
             addCell(row, submission.weeklyHours);
+            addCell(row, submission.startAvailability);
             addEmailCell(row, submission.email1);
             addEmailCell(row, submission.email2);
             body.append(row);

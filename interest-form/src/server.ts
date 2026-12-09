@@ -110,6 +110,7 @@ export function createDatabase(filePath: string): DatabaseSync {
       mobile_money_eligible TEXT,
       computer_and_internet TEXT NOT NULL,
       weekly_hours TEXT NOT NULL,
+      start_availability TEXT,
       created_at TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS email_jobs (
@@ -129,6 +130,10 @@ export function createDatabase(filePath: string): DatabaseSync {
     CREATE INDEX IF NOT EXISTS submissions_created_idx
       ON submissions(created_at DESC);
   `);
+  const submissionColumns = database.prepare("PRAGMA table_info(submissions)").all();
+  if (!submissionColumns.some((column) => column.name === "start_availability")) {
+    database.exec("ALTER TABLE submissions ADD COLUMN start_availability TEXT");
+  }
   database.prepare("UPDATE email_jobs SET status = 'queued' WHERE status = 'sending'").run();
   return database;
 }
@@ -157,6 +162,9 @@ function formatResponses(submission: SubmissionInput): string {
       : []),
     `Computer and Reliable Internet: ${submission.computerAndInternet}`,
     `Hours per Week: ${submission.weeklyHours}`,
+    ...(submission.startAvailability
+      ? [`How Soon Can You Start Taking Tasks?: ${submission.startAvailability}`]
+      : []),
     "Terms: Agreed",
   ].join("\n");
 }
@@ -213,7 +221,7 @@ function queryRows(database: DatabaseSync): Record<string, unknown>[] {
     SELECT
       s.id, s.full_name, s.email, s.tasks_json, s.country,
       s.mobile_money_eligible, s.computer_and_internet, s.weekly_hours,
-      s.created_at,
+      s.start_availability, s.created_at,
       initial.status AS email1_status,
       initial.attempts AS email1_attempts,
       initial.last_error AS email1_error,
@@ -247,6 +255,7 @@ function rowForClient(row: Record<string, unknown>): Record<string, unknown> {
     mobileMoneyEligible: row.mobile_money_eligible,
     computerAndInternet: row.computer_and_internet,
     weeklyHours: row.weekly_hours,
+    startAvailability: row.start_availability,
     createdAt: row.created_at,
     email1: {
       status: row.email1_status,
@@ -293,8 +302,8 @@ export function createApp({ database, config, processEmails }: AppDependencies) 
       const insert = database.prepare(`
         INSERT INTO submissions (
           full_name, email, tasks_json, country, mobile_money_eligible,
-          computer_and_internet, weekly_hours, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          computer_and_internet, weekly_hours, start_availability, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       const submissionId = Number(insert.run(
         submission.fullName,
@@ -304,6 +313,7 @@ export function createApp({ database, config, processEmails }: AppDependencies) 
         submission.mobileMoneyEligible,
         submission.computerAndInternet,
         submission.weeklyHours,
+        submission.startAvailability,
         submittedAt,
       ).lastInsertRowid);
       const queue = database.prepare(`
@@ -341,6 +351,7 @@ export function createApp({ database, config, processEmails }: AppDependencies) 
     const columns = [
       "id", "created_at", "full_name", "email", "tasks", "country",
       "mobile_money_eligible", "computer_and_internet", "weekly_hours",
+      "start_availability",
       "email1_status", "email1_attempts", "email1_error",
       "email2_status", "email2_attempts", "email2_error",
     ];
@@ -354,6 +365,7 @@ export function createApp({ database, config, processEmails }: AppDependencies) 
       row.mobile_money_eligible,
       row.computer_and_internet,
       row.weekly_hours,
+      row.start_availability,
       row.email1_status,
       row.email1_attempts,
       row.email1_error,
@@ -429,7 +441,7 @@ async function main(): Promise<void> {
         const attempts = Number(job.attempts) + 1;
         const submissionRow = database.prepare(`
           SELECT full_name, email, tasks_json, country, mobile_money_eligible,
-            computer_and_internet, weekly_hours
+            computer_and_internet, weekly_hours, start_availability
           FROM submissions WHERE id = ?
         `).get(submissionId);
         if (!submissionRow) {
@@ -448,6 +460,9 @@ async function main(): Promise<void> {
           mobileMoneyEligible: submissionRow.mobile_money_eligible as SubmissionInput["mobileMoneyEligible"],
           computerAndInternet: String(submissionRow.computer_and_internet) as SubmissionInput["computerAndInternet"],
           weeklyHours: String(submissionRow.weekly_hours) as SubmissionInput["weeklyHours"],
+          startAvailability: submissionRow.start_availability === null
+            ? null
+            : String(submissionRow.start_availability) as SubmissionInput["startAvailability"],
           agreedTerms: true,
         };
         try {
