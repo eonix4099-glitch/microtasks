@@ -1070,6 +1070,13 @@ test('town ticker is not rendered', () => {
   assert.doesNotMatch(indexRoot, /town-ticker|townTickerScroll|data-town=/);
 });
 
+test('workspace brand uses a superscript trademark instead of the KE badge', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  assert.match(indexRoot, /KaziPulse<sup[^>]*>™<\/sup>/);
+  assert.doesNotMatch(indexRoot, /emerald-foil">KE<\/span>/);
+});
+
 test('signup supports every African country and saves the country on the profile', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const businessRules = fs.readFileSync(path.join(rootDir, 'lib', 'business-rules.js'), 'utf8');
@@ -1117,6 +1124,11 @@ test('manual payout requests use USD balances and include local destination pref
   assert.match(adminRoot, /p\.destination_details/);
   assert.match(migration, /add column if not exists wallet_usd/);
   assert.match(migration, /add column if not exists payout_usd/);
+  assert.match(migration, /where wallet_usd is null/);
+  assert.match(migration, /where payout_usd is null/);
+  assert.match(migration, /where amount_usd is null/);
+  assert.match(migration, /conname = 'profiles_wallet_usd_nonnegative'/);
+  assert.match(migration, /create or replace function public\.admin_update_balance/);
   assert.match(migration, /create trigger task_catalog_sync_payout_usd/);
   assert.match(migration, /p_amount_usd > 769230\.76/);
   assert.match(migration, /wallet_usd = wallet_usd - p_amount_usd/);
