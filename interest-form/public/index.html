@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f8f8f7">
-    <title>KaziPulse Microtasks – Early Access Interest Form</title>
+    <title>KaziPulse Microtasks – Contributor Onboarding Form</title>
     <style>
       :root {
         color-scheme: light;
@@ -72,6 +72,9 @@
       .success-mark { display: grid; width: 52px; height: 52px; place-items: center; margin: 0 auto 20px; border-radius: 50%; background: #eaf5ee; color: var(--green); font-size: 26px; }
       .confirmation h2 { margin: 0; font-size: 27px; letter-spacing: -.035em; }
       .confirmation p { max-width: 440px; margin: 13px auto 0; color: #62645f; font-size: 14px; line-height: 1.65; }
+      .wait-spinner { width: 34px; height: 34px; margin: 25px auto 15px; border: 3px solid #dfe9e2; border-top-color: var(--green); border-radius: 50%; animation: wait-spin .85s linear infinite; }
+      .wait-note { color: var(--muted) !important; font-size: 12px !important; }
+      @keyframes wait-spin { to { transform: rotate(360deg); } }
       .signup-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; margin-top: 25px; padding: 0 22px; border-radius: 8px; background: var(--green); color: white; font-size: 14px; font-weight: 650; text-decoration: none; }
       .signup-button:hover { background: var(--green-dark); }
       .confirm-note { margin-top: 14px !important; color: var(--muted) !important; font-size: 12px !important; }
@@ -86,6 +89,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        .wait-spinner { animation: none; }
       }
     </style>
   </head>
@@ -93,9 +97,9 @@
     <main class="page">
       <div class="brand"><span class="brand-mark" aria-hidden="true">K</span><span>KaziPulse Microtasks</span></div>
       <section class="card" aria-labelledby="form-title">
-        <div class="intro">
+        <div class="intro" id="form-intro">
           <p class="eyebrow">Early access</p>
-          <h1 id="form-title">KaziPulse Microtasks – Early Access Interest Form</h1>
+          <h1 id="form-title">Contributor Onboarding Form</h1>
           <p class="lead">We're inviting you to join the KaziPulse Microtasks contributor panel. You will get paid to participate in short online studies, consumer UX surveys, AI feedback tasks, and localized data annotation projects.</p>
           <div class="details">
             <section class="detail" aria-labelledby="earning-title">
@@ -107,10 +111,10 @@
             </section>
             <section class="detail" aria-labelledby="steps-title">
               <h2 id="steps-title">Next steps</h2>
-              <p>Submit this form → Create your account → Complete Starter tasks → Top-up slots → Start paid tasks.</p>
+              <p>Submit this form → Create your account on the KaziPulse dashboard → Complete Starter tasks → Start paid tasks.</p>
             </section>
           </div>
-          <p class="note">After you submit this form, you will see a confirmation screen with a link to create your account on the KaziPulse Microtasks portal using the email address you provide below.</p>
+          <p class="note">After submitting this form, we’ll confirm that we received your application and prepare your next step. You can then create your account on the KaziPulse Microtasks dashboard.</p>
         </div>
 
         <form id="interest-form" novalidate>
@@ -217,9 +221,16 @@
         <section class="confirmation" id="confirmation" hidden aria-live="polite">
           <div class="success-mark" aria-hidden="true">✓</div>
           <h2>Thank you, <span id="applicant-name"></span>!</h2>
-          <p>Your interest has been recorded. Create your KaziPulse Microtasks account using <strong id="applicant-email"></strong> so we can match your account to this application.</p>
-          <a class="signup-button" id="signup-link" href="https://your-signup-link.com" target="_blank" rel="noopener noreferrer">Create Your Account <span aria-hidden="true">&nbsp;↗</span></a>
-          <p class="confirm-note">Use the same email address you entered in this form when creating your account.</p>
+          <div id="next-step-wait" role="status" aria-live="polite">
+            <div class="wait-spinner" aria-hidden="true"></div>
+            <p>Your application has been received. We’re preparing your next step.</p>
+            <p class="wait-note">Please keep this page open. Your dashboard sign-up link will appear in about 20 seconds.</p>
+          </div>
+          <div id="signup-step" hidden aria-live="polite">
+            <p>Create your KaziPulse Microtasks account using <strong id="applicant-email"></strong> so we can match it to your application.</p>
+            <a class="signup-button" id="signup-link" href="https://microtasks.kazipulse.workers.dev/?signup=1" target="_blank" rel="noopener noreferrer">Create Your Account <span aria-hidden="true">&nbsp;↗</span></a>
+            <p class="confirm-note">Use the same email address you entered in this form. We’ll also send your confirmation and next steps by email.</p>
+          </div>
         </section>
       </section>
     </main>
@@ -341,9 +352,14 @@
           document.getElementById("applicant-name").textContent = String(submission.fullName).trim();
           document.getElementById("applicant-email").textContent = String(submission.email).trim();
           document.getElementById("signup-link").href = result.signupUrl;
+          document.getElementById("form-intro").hidden = true;
           form.hidden = true;
           document.getElementById("confirmation").hidden = false;
           document.getElementById("confirmation").scrollIntoView({ behavior: "smooth", block: "center" });
+          window.setTimeout(() => {
+            document.getElementById("next-step-wait").hidden = true;
+            document.getElementById("signup-step").hidden = false;
+          }, 20_000);
         } catch (error) {
           formError.textContent = error instanceof Error
             ? "We couldn't confirm your submission. Please try again."

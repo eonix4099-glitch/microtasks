@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +9,6 @@ import express, {
   type Response,
 } from "express";
 import { DatabaseSync } from "node:sqlite";
-import nodemailer, { type Transporter } from "nodemailer";
 import {
   validateSubmission,
   type SubmissionInput,
@@ -19,11 +18,18 @@ interface AppConfig {
   signupUrl: string;
   adminPassword: string;
   secondEmailDelayMinutes: number;
-  smtpHost: string;
-  smtpPort: number;
-  smtpUser: string;
-  smtpPass: string;
+  gmailClientId: string;
+  gmailClientSecret: string;
+  gmailRefreshToken: string;
   fromEmail: string;
+}
+
+interface GmailEmailMessage {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
 }
 
 interface AppDependencies {
@@ -70,11 +76,6 @@ function readConfig(): AppConfig {
   if (parsedSignupUrl.protocol !== "http:" && parsedSignupUrl.protocol !== "https:") {
     throw new Error("KAZIPULSE_SIGNUP_URL must use HTTP or HTTPS.");
   }
-  const smtpUser = process.env.SMTP_USER ?? "";
-  const smtpPass = process.env.SMTP_PASS ?? "";
-  if (Boolean(smtpUser) !== Boolean(smtpPass)) {
-    throw new Error("SMTP_USER and SMTP_PASS must either both be set or both be empty.");
-  }
 
   return {
     signupUrl: parsedSignupUrl.toString(),
@@ -86,12 +87,84 @@ function readConfig(): AppConfig {
       0,
       525600,
     ),
-    smtpHost: process.env.SMTP_HOST?.trim() ?? "",
-    smtpPort: integerSetting("SMTP_PORT", process.env.SMTP_PORT, 587, 1, 65535),
-    smtpUser,
-    smtpPass,
+    gmailClientId: process.env.GMAIL_CLIENT_ID?.trim() ?? "",
+    gmailClientSecret: process.env.GMAIL_CLIENT_SECRET?.trim() ?? "",
+    gmailRefreshToken: process.env.GMAIL_REFRESH_TOKEN?.trim() ?? "",
     fromEmail: process.env.FROM_EMAIL?.trim() ?? "",
   };
+}
+
+export async function sendEmailWithGmail(
+  credentials: Pick<AppConfig, "gmailClientId" | "gmailClientSecret" | "gmailRefreshToken">,
+  message: GmailEmailMessage,
+  request: typeof fetch = fetch,
+): Promise<void> {
+  const tokenResponse = await request("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: credentials.gmailClientId,
+      client_secret: credentials.gmailClientSecret,
+      refresh_token: credentials.gmailRefreshToken,
+      grant_type: "refresh_token",
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!tokenResponse.ok) {
+    throw new Error(`Google OAuth token request failed with HTTP ${tokenResponse.status}.`);
+  }
+  const tokenPayload: unknown = await tokenResponse.json();
+  if (
+    typeof tokenPayload !== "object"
+    || tokenPayload === null
+    || !("access_token" in tokenPayload)
+    || typeof tokenPayload.access_token !== "string"
+    || tokenPayload.access_token.length === 0
+  ) {
+    throw new Error("Google OAuth response did not contain an access token.");
+  }
+
+  const headerValues = [message.from, message.to, message.subject];
+  if (headerValues.some((value) => /[\r\n]/.test(value))) {
+    throw new Error("Email headers must not contain line breaks.");
+  }
+  const boundary = `kazipulse-${randomUUID()}`;
+  const encodeMimeBody = (value: string): string => {
+    const encoded = Buffer.from(value, "utf8").toString("base64");
+    return encoded.match(/.{1,76}/g)?.join("\r\n") ?? "";
+  };
+  const mimeMessage = [
+    `From: ${message.from}`,
+    `To: ${message.to}`,
+    `Subject: ${message.subject}`,
+    "MIME-Version: 1.0",
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    "",
+    `--${boundary}`,
+    "Content-Type: text/plain; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    encodeMimeBody(message.text),
+    `--${boundary}`,
+    "Content-Type: text/html; charset=UTF-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    encodeMimeBody(message.html),
+    `--${boundary}--`,
+    "",
+  ].join("\r\n");
+  const response = await request("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${tokenPayload.access_token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ raw: Buffer.from(mimeMessage, "utf8").toString("base64url") }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Gmail API send request failed with HTTP ${response.status}.`);
+  }
 }
 
 export function createDatabase(filePath: string): DatabaseSync {
@@ -409,17 +482,6 @@ async function main(): Promise<void> {
   const port = integerSetting("PORT", process.env.PORT, 3000, 1, 65535);
   const config = readConfig();
   const database = createDatabase(DB_PATH);
-  const transporter: Transporter = nodemailer.createTransport({
-    host: config.smtpHost || "127.0.0.1",
-    port: config.smtpPort,
-    secure: config.smtpPort === 465,
-    ...(config.smtpUser && config.smtpPass
-      ? { auth: { user: config.smtpUser, pass: config.smtpPass } }
-      : {}),
-    connectionTimeout: 10_000,
-    greetingTimeout: 10_000,
-    socketTimeout: 15_000,
-  });
 
   let processing = false;
   const processEmails = async (): Promise<void> => {
@@ -466,13 +528,20 @@ async function main(): Promise<void> {
           agreedTerms: true,
         };
         try {
-          if (!config.smtpHost || !config.fromEmail) {
-            throw new Error("Set SMTP_HOST and FROM_EMAIL to enable email delivery.");
+          if (
+            !config.gmailClientId
+            || !config.gmailClientSecret
+            || !config.gmailRefreshToken
+            || !config.fromEmail
+          ) {
+            throw new Error(
+              "Set GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN, and FROM_EMAIL to enable email delivery.",
+            );
           }
           const body = emailType === "initial"
             ? createEmailBody(submission)
             : createFollowupBody(submission, config.signupUrl);
-          await transporter.sendMail({
+          await sendEmailWithGmail(config, {
             from: config.fromEmail,
             to: submission.email,
             subject: emailType === "initial"
