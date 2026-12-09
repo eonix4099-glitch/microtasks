@@ -40,10 +40,18 @@
       color: #022c22;
       border: 1px solid rgba(4, 120, 87, 0.45);
     }
+    @media (max-width: 767px) {
+      button, input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 44px; }
+    }
+    @media (min-width: 768px) {
+      body.has-bulk-selection main { padding-bottom: 6rem; }
+    }
     body.auth-pending > header,
     body.auth-pending > main {
       display: none;
     }
+    #admin-header-actions.admin-menu-open { display: flex; }
+    body.has-bulk-selection main { padding-bottom: 10rem; }
   </style>
 </head>
 <body class="auth-pending antialiased">
@@ -70,33 +78,38 @@
   </section>
   <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/90 border-b border-slate-300/70">
     <div class="h-0.5 bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-500"></div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 text-amber-300 font-display font-bold text-sm flex items-center justify-center border border-amber-400">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-slate-900 text-amber-300 font-display font-bold text-sm flex items-center justify-center border border-amber-400">
           KP
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="font-display font-bold text-base sm:text-lg text-slate-900">KaziPulse Admin</span>
-            <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold gold-foil">GOVERNANCE</span>
+            <span class="font-display font-bold text-sm sm:text-lg text-slate-900 whitespace-nowrap">KaziPulse Admin</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded font-mono text-[10px] font-extrabold gold-foil">GOVERNANCE</span>
           </div>
-          <p class="text-[10px] text-slate-500">Permissions • Suspensions &amp; Bans • Balance Holds • Processing Payout CSV</p>
+          <p class="hidden sm:block text-[10px] text-slate-500">Permissions • Suspensions &amp; Bans • Balance Holds • Processing Payout CSV</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <span id="connection-badge" class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+      <button id="admin-menu-toggle" type="button" aria-controls="admin-header-actions" aria-expanded="false"
+              onclick="toggleAdminMenu()" class="md:hidden min-h-11 px-3 rounded-xl steel-well text-xs font-bold">
+        Menu
+      </button>
+      <div id="admin-header-actions"
+           class="hidden md:flex absolute right-4 top-full z-50 flex-col items-stretch gap-2 rounded-2xl border border-slate-300 bg-white p-3 shadow-xl md:static md:flex-row md:items-center md:gap-2 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+        <span id="connection-badge" class="px-2.5 py-2 rounded-lg text-center font-mono text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
           AUTHENTICATING
         </span>
-        <button onclick="signOutAdmin()" class="px-3 py-2 rounded-xl steel-well text-xs font-bold">Sign out</button>
-        <button onclick="downloadProcessingPayoutsCSV()" class="px-3.5 py-2 rounded-xl emerald-foil font-extrabold text-xs">
-          Export Processing Payouts CSV
+        <button onclick="signOutAdmin()" class="min-h-11 px-3 rounded-xl steel-well text-xs font-bold">Sign out</button>
+        <button onclick="downloadProcessingPayoutsCSV()" class="min-h-11 px-3.5 rounded-xl emerald-foil font-extrabold text-xs">
+          Export Processing Payouts
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-6">
     <!-- Server Connection Bar -->
     <section class="titanium-card gold-border rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2.5 flex-1">
@@ -119,23 +132,31 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <!-- Left: Users Directory -->
       <section class="lg:col-span-7 titanium-card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 class="font-display text-lg font-bold text-slate-900">Freelancer Accounts &amp; Standing</h2>
             <p class="text-xs text-slate-500">Click any user to manage permissions, ban/suspend, freeze balance, or issue alerts</p>
           </div>
-          <div class="flex items-center gap-2">
-            <select id="status-filter" onchange="renderUsersTable()" class="steel-well px-2.5 py-1.5 rounded-xl text-xs font-bold">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full md:w-auto">
+            <select id="status-filter" onchange="renderUsersTable()" class="steel-well min-h-11 px-3 rounded-xl text-xs font-bold">
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
               <option value="suspended">Suspended</option>
               <option value="banned">Banned</option>
             </select>
             <input id="user-search" type="text" oninput="renderUsersTable()" placeholder="Search email, name, or country..."
-                   class="steel-well px-3 py-1.5 rounded-xl text-xs w-44" />
+                   class="steel-well min-h-11 px-3 rounded-xl text-xs w-full" />
           </div>
         </div>
 
+        <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white/70 px-3 py-2">
+          <input id="select-all-users" type="checkbox" aria-label="Select all visible accounts"
+                 onchange="toggleSelectAllUsers(this.checked)" class="h-5 w-5 shrink-0 accent-emerald-600" />
+          <label for="select-all-users" class="min-h-11 flex flex-1 items-center text-xs font-bold text-slate-700">
+            Select all visible accounts
+          </label>
+          <span id="visible-account-count" class="font-mono text-[10px] text-slate-500"></span>
+        </div>
         <div id="users-list" class="space-y-2"></div>
       </section>
 
@@ -161,7 +182,7 @@
               <select id="sel-user-role" onchange="applyRolePermissionPreset()" class="steel-well px-2.5 py-1 rounded-lg font-mono text-xs font-bold">
               </select>
             </div>
-            <div id="permissions-checkboxes" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
+            <div id="permissions-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]"></div>
             <p class="text-[10px] text-slate-500">Changing a role applies its defaults. You can customize the permissions before saving.</p>
             <button onclick="saveUserPermissions()" class="w-full py-2 rounded-xl gold-foil font-extrabold text-xs">
               Save Role &amp; Permissions
@@ -173,14 +194,14 @@
             <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">2. Account Access Control</label>
             <input id="status-reason-input" type="text" placeholder="Reason for suspension, ban, or reactivation..."
                    class="w-full steel-well px-3 py-2 rounded-xl text-xs" />
-            <div class="grid grid-cols-3 gap-2">
-              <button onclick="applyAccountAction('activate')" class="py-2 rounded-xl emerald-foil font-extrabold text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button onclick="applyAccountAction('activate')" class="min-h-11 py-2 rounded-xl emerald-foil font-extrabold text-xs">
                 Activate
               </button>
-              <button onclick="applyAccountAction('suspend')" class="py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-extrabold text-xs border border-amber-400">
+              <button onclick="applyAccountAction('suspend')" class="min-h-11 py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-extrabold text-xs border border-amber-400">
                 Suspend (24h)
               </button>
-              <button onclick="applyAccountAction('ban')" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">
+              <button onclick="applyAccountAction('ban')" class="min-h-11 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">
                 Ban Account
               </button>
             </div>
@@ -192,14 +213,14 @@
               <label class="text-xs font-extrabold uppercase tracking-wider text-slate-700">3. Wallet Balance Authentication</label>
               <span id="sel-balance-status" class="font-mono text-[11px] font-extrabold text-emerald-700">authenticated</span>
             </div>
-            <div class="grid grid-cols-3 gap-2">
-              <button onclick="applyBalanceControl('authenticated')" class="py-2 rounded-xl emerald-foil font-extrabold text-[11px]">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button onclick="applyBalanceControl('authenticated')" class="min-h-11 py-2 rounded-xl emerald-foil font-extrabold text-[11px]">
                 Authenticate
               </button>
-              <button onclick="applyBalanceControl('under_review')" class="py-2 rounded-xl bg-amber-100 text-amber-950 font-extrabold text-[11px] border border-amber-300">
+              <button onclick="applyBalanceControl('under_review')" class="min-h-11 py-2 rounded-xl bg-amber-100 text-amber-950 font-extrabold text-[11px] border border-amber-300">
                 Under Review
               </button>
-              <button onclick="applyBalanceControl('suspended')" class="py-2 rounded-xl bg-rose-100 text-rose-900 font-extrabold text-[11px] border border-rose-300">
+              <button onclick="applyBalanceControl('suspended')" class="min-h-11 py-2 rounded-xl bg-rose-100 text-rose-900 font-extrabold text-[11px] border border-rose-300">
                 Freeze Balance
               </button>
             </div>
@@ -208,14 +229,14 @@
           <!-- 4. Issue Warning / Suspension Alert -->
           <div class="space-y-2 pt-2 border-t border-slate-200">
             <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">4. Send Warning or Suspension Alert</label>
-            <div class="flex gap-2">
-              <select id="alert-type-select" class="steel-well px-2.5 py-1.5 rounded-xl text-xs font-bold">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="alert-type-select" class="min-h-11 steel-well px-2.5 rounded-xl text-xs font-bold">
                 <option value="warning">Warning (+1 Strike)</option>
                 <option value="suspension">Suspension Alert</option>
                 <option value="balance_hold">Balance Hold Notice</option>
               </select>
               <input id="alert-title-input" type="text" placeholder="Alert headline..."
-                     class="flex-1 steel-well px-3 py-1.5 rounded-xl text-xs" />
+                     class="min-h-11 flex-1 steel-well px-3 rounded-xl text-xs" />
             </div>
             <textarea id="alert-message-input" rows="2" placeholder="Write clear compliance guidance or suspension notice..."
                       class="w-full steel-well p-2.5 rounded-xl text-xs"></textarea>
@@ -229,7 +250,7 @@
 
     <!-- Processing Payouts Queue (External Settlement Only) & Audit Log -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <section class="lg:col-span-6 titanium-card rounded-2xl p-5 space-y-3">
+      <section class="lg:col-span-6 titanium-card rounded-2xl p-3 sm:p-5 space-y-3">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="font-display text-base font-bold text-slate-900">Processing Payout Requests (External Settlement)</h3>
@@ -240,7 +261,7 @@
         <div id="processing-payouts-list" class="divide-y divide-slate-200 text-xs"></div>
       </section>
 
-      <section class="lg:col-span-6 titanium-card rounded-2xl p-5 space-y-3">
+      <section class="lg:col-span-6 titanium-card rounded-2xl p-3 sm:p-5 space-y-3">
         <div>
           <h3 class="font-display text-base font-bold text-slate-900">Admin Governance Audit Trail</h3>
           <p class="text-xs text-slate-500">Immutable log of permission edits, bans, suspensions, balance freezes &amp; warnings</p>
@@ -249,6 +270,35 @@
       </section>
     </div>
   </main>
+
+  <section id="bulk-action-bar" aria-label="Bulk account actions"
+           class="hidden fixed inset-x-3 bottom-3 z-40 mx-auto max-w-5xl rounded-2xl border border-slate-300 bg-white/95 p-3 shadow-2xl backdrop-blur-xl md:inset-x-auto md:bottom-5 md:right-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div class="flex items-center justify-between gap-3 sm:justify-start">
+        <p id="bulk-selection-count" aria-live="polite" class="font-mono text-xs font-extrabold text-slate-900">0 accounts selected</p>
+        <button type="button" onclick="clearUserSelection()" class="min-h-11 px-3 rounded-xl steel-well text-xs font-bold sm:hidden">
+          Clear
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:flex sm:items-center gap-2">
+        <select id="bulk-action-select" aria-label="Bulk account action"
+                class="min-h-11 steel-well rounded-xl px-3 text-xs font-bold">
+          <option value="">Choose bulk action</option>
+          <option value="activate">Approve / activate</option>
+          <option value="suspend">Suspend for 24 hours</option>
+          <option value="follow_up">Send in-app follow-up</option>
+          <option value="delete">Delete accounts</option>
+        </select>
+        <button id="bulk-action-button" type="button" onclick="runBulkAction()"
+                class="min-h-11 px-4 rounded-xl gold-foil font-extrabold text-xs">
+          Apply to selected
+        </button>
+        <button type="button" onclick="clearUserSelection()" class="hidden min-h-11 px-3 rounded-xl steel-well text-xs font-bold sm:inline-flex sm:items-center">
+          Clear selection
+        </button>
+      </div>
+    </div>
+  </section>
 
   <div id="toast-box" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
@@ -268,6 +318,8 @@
     const adminState = {
       liveMode: false,
       selectedUserId: null,
+      selectedUserIds: new Set(),
+      bulkActionBusy: false,
       users: [],
       processingPayouts: [],
       auditLogs: [],
@@ -310,6 +362,13 @@
       return window.location.origin;
     }
 
+    function toggleAdminMenu() {
+      const actions = document.getElementById('admin-header-actions');
+      const button = document.getElementById('admin-menu-toggle');
+      const isOpen = actions.classList.toggle('admin-menu-open');
+      button.setAttribute('aria-expanded', String(isOpen));
+    }
+
     function escapeHtml(value) {
       return String(value ?? '').replace(/[&<>"']/g, (char) => ({
         '&': '&amp;',
@@ -348,6 +407,10 @@
         }
         adminState.liveMode = true;
         adminState.users = usersData.users;
+        const availableUserIds = new Set(adminState.users.map((user) => user.id));
+        adminState.selectedUserIds = new Set(
+          Array.from(adminState.selectedUserIds).filter((userId) => availableUserIds.has(userId))
+        );
         adminState.availableRoles = usersData.availableRoles || adminState.availableRoles;
         adminState.availablePermissions = usersData.availablePermissions || adminState.availablePermissions;
         adminState.rolePermissionPresets = usersData.rolePermissionPresets || {};
@@ -420,6 +483,8 @@
     function resetAdminView() {
       adminAuthRevision += 1;
       adminState.liveMode = false;
+      adminState.selectedUserIds.clear();
+      adminState.bulkActionBusy = false;
       adminState.users = [];
       adminState.processingPayouts = [];
       adminState.auditLogs = [];
@@ -466,22 +531,13 @@
     }
 
     function renderUsersTable() {
-      const statusFilter = document.getElementById('status-filter').value;
-      const q = document.getElementById('user-search').value.trim().toLowerCase();
       const container = document.getElementById('users-list');
 
-      const filtered = adminState.users.filter((u) => {
-        const matchStatus = statusFilter === 'all' || u.account_status === statusFilter;
-        const matchSearch = !q ||
-          (u.email || '').toLowerCase().includes(q) ||
-          (u.full_name || '').toLowerCase().includes(q) ||
-          (u.country || '').toLowerCase().includes(q);
-        return matchStatus && matchSearch;
-      });
-
+      const filtered = getFilteredUsers();
       container.innerHTML = filtered
         .map((u) => {
           const isSelected = u.id === adminState.selectedUserId;
+          const isBulkSelected = adminState.selectedUserIds.has(u.id);
           const statusClass =
             u.account_status === 'banned'
               ? 'bg-rose-600 text-white'
@@ -489,26 +545,195 @@
               ? 'bg-amber-200 text-amber-950'
               : 'emerald-foil';
           return `
-            <div onclick="selectUser('${escapeHtml(u.id)}')"
-                 class="p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-2 ${
-                   isSelected ? 'titanium-card gold-border' : 'steel-well hover:border-amber-400'
-                 }">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold uppercase ${statusClass}">${escapeHtml(u.account_status)}</span>
-                  <span class="font-bold text-xs text-slate-900 truncate">${escapeHtml(u.full_name)}</span>
-                  <span class="font-mono text-[10px] text-slate-500">(${escapeHtml(u.role)})</span>
-                </div>
-                <p class="font-mono text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(u.email)} • Wallet: ${escapeHtml(u.balance_status)}</p>
+            <article class="p-3 sm:p-4 rounded-xl border transition-all flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
+                       isSelected ? 'titanium-card gold-border' : 'steel-well hover:border-amber-400'
+                     }">
+              <div class="flex min-w-0 items-start gap-3">
+                <input type="checkbox" aria-label="Select ${escapeHtml(u.full_name || u.email)}"
+                       ${isBulkSelected ? 'checked' : ''} ${adminState.bulkActionBusy ? 'disabled' : ''}
+                       onclick="event.stopPropagation()"
+                       onchange="toggleUserSelection('${escapeHtml(u.id)}', this.checked)"
+                       class="mt-1 h-5 w-5 shrink-0 accent-emerald-600" />
+                <button type="button" onclick="selectUser('${escapeHtml(u.id)}')"
+                        aria-label="Manage ${escapeHtml(u.full_name || u.email)}"
+                        class="min-h-11 min-w-0 flex-1 rounded-lg text-left focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-1 rounded font-mono text-[10px] font-extrabold uppercase ${statusClass}">${escapeHtml(u.account_status)}</span>
+                    <span class="font-bold text-sm text-slate-900 break-words">${escapeHtml(u.full_name || 'Unnamed account')}</span>
+                    <span class="font-mono text-[10px] text-slate-500">(${escapeHtml(u.role)})</span>
+                  </div>
+                  <p class="font-mono text-[11px] text-slate-600 break-all mt-1">${escapeHtml(u.email)}</p>
+                  <p class="font-mono text-[11px] text-slate-500 mt-0.5">
+                    ${escapeHtml(u.country || 'Country not set')} • Wallet ${escapeHtml(u.balance_status)}
+                  </p>
+                </button>
               </div>
-              <div class="text-right font-mono text-xs shrink-0">
-                <p class="font-extrabold text-slate-900">$${Number(u.wallet_usd).toFixed(2)}</p>
-                <p class="text-[10px] text-emerald-700">${Math.floor(Number(u.credit_balance) / 2)} Task Slots • ${Number(u.warning_count)} warnings</p>
+              <div class="flex items-center justify-between gap-3 border-t border-slate-200/80 pt-2 sm:border-0 sm:pt-0 sm:text-right font-mono text-xs sm:shrink-0">
+                <p class="font-extrabold text-slate-900">$${Number(u.wallet_usd || 0).toFixed(2)}</p>
+                <p class="text-[10px] text-emerald-700">${Math.floor(Number(u.credit_balance || 0) / 2)} Task Slots • ${Number(u.warning_count || 0)} warnings</p>
               </div>
-            </div>
+            </article>
           `;
         })
         .join('');
+      const selectAll = document.getElementById('select-all-users');
+      const selectedVisibleCount = filtered.filter((user) => adminState.selectedUserIds.has(user.id)).length;
+      selectAll.checked = filtered.length > 0 && selectedVisibleCount === filtered.length;
+      selectAll.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < filtered.length;
+      selectAll.disabled = !filtered.length || adminState.bulkActionBusy;
+      document.getElementById('visible-account-count').textContent =
+        `${filtered.length} visible${filtered.length === 1 ? ' account' : ' accounts'}`;
+      renderBulkActionBar();
+    }
+
+    function getFilteredUsers() {
+      const statusFilter = document.getElementById('status-filter').value;
+      const q = document.getElementById('user-search').value.trim().toLowerCase();
+      return adminState.users.filter((u) => {
+        const matchStatus = statusFilter === 'all' || u.account_status === statusFilter;
+        const matchSearch = !q ||
+          (u.email || '').toLowerCase().includes(q) ||
+          (u.full_name || '').toLowerCase().includes(q) ||
+          (u.country || '').toLowerCase().includes(q);
+        return matchStatus && matchSearch;
+      });
+    }
+
+    function toggleUserSelection(userId, checked) {
+      if (adminState.bulkActionBusy) return;
+      if (checked) adminState.selectedUserIds.add(userId);
+      else adminState.selectedUserIds.delete(userId);
+      renderUsersTable();
+    }
+
+    function toggleSelectAllUsers(checked) {
+      if (adminState.bulkActionBusy) return;
+      getFilteredUsers().forEach((user) => {
+        if (checked) adminState.selectedUserIds.add(user.id);
+        else adminState.selectedUserIds.delete(user.id);
+      });
+      renderUsersTable();
+    }
+
+    function clearUserSelection() {
+      if (adminState.bulkActionBusy) return;
+      adminState.selectedUserIds.clear();
+      renderUsersTable();
+    }
+
+    function renderBulkActionBar() {
+      const bar = document.getElementById('bulk-action-bar');
+      const selectedCount = adminState.selectedUserIds.size;
+      bar.classList.toggle('hidden', selectedCount === 0);
+      document.body.classList.toggle('has-bulk-selection', selectedCount > 0);
+      document.getElementById('bulk-selection-count').textContent =
+        `${selectedCount} ${selectedCount === 1 ? 'account' : 'accounts'} selected`;
+      document.getElementById('bulk-action-button').disabled = adminState.bulkActionBusy || selectedCount === 0;
+      document.getElementById('bulk-action-select').disabled = adminState.bulkActionBusy;
+      document.querySelectorAll('#users-list input[type="checkbox"]').forEach((checkbox) => {
+        checkbox.disabled = adminState.bulkActionBusy;
+      });
+      document.querySelectorAll('#bulk-action-bar button[onclick="clearUserSelection()"]').forEach((button) => {
+        button.disabled = adminState.bulkActionBusy;
+      });
+      document.getElementById('bulk-action-button').textContent =
+        adminState.bulkActionBusy ? 'Applying…' : 'Apply to selected';
+    }
+
+    async function runBulkAction() {
+      if (adminState.bulkActionBusy) return;
+      if (!adminState.liveMode) {
+        notify('Sign-In Required', 'Sign in as an administrator to manage accounts.');
+        return;
+      }
+      const action = document.getElementById('bulk-action-select').value;
+      const users = adminState.users.filter((user) => adminState.selectedUserIds.has(user.id));
+      if (!action || !users.length) {
+        notify('Choose an Action', 'Select an action and at least one account.');
+        return;
+      }
+      if (action === 'delete' && !window.confirm(
+        `Permanently delete ${users.length} selected account${users.length === 1 ? '' : 's'} and their associated account data? This cannot be undone.`
+      )) return;
+
+      const outcomes = [];
+      adminState.bulkActionBusy = true;
+      renderBulkActionBar();
+      try {
+        for (const user of users) {
+          try {
+            const headers = await getHeaders();
+            let endpoint;
+            let method = 'POST';
+            let body;
+            if (action === 'activate' || action === 'suspend') {
+              endpoint = `/api/admin/users/${encodeURIComponent(user.id)}/account-status`;
+              body = {
+                action,
+                reason: `Bulk administrative ${action} action`,
+                durationHours: action === 'suspend' ? 24 : undefined,
+                alsoSuspendBalance: action === 'suspend'
+              };
+            } else if (action === 'follow_up') {
+              endpoint = `/api/admin/users/${encodeURIComponent(user.id)}/alerts`;
+              body = {
+                alertType: 'info',
+                severity: 'low',
+                title: 'Account Follow-Up',
+                message: 'Please review your account details and contact support if you need assistance.',
+                incrementWarning: false
+              };
+            } else if (action === 'delete') {
+              endpoint = `/api/admin/users/${encodeURIComponent(user.id)}`;
+              method = 'DELETE';
+            } else {
+              throw new Error('Choose a supported bulk action.');
+            }
+
+            const response = await fetch(`${getBaseUrl()}${endpoint}`, {
+              method,
+              headers,
+              ...(body ? { body: JSON.stringify(body) } : {})
+            });
+            const result = await readJsonResponse(response);
+            if (!response.ok || !result.ok) {
+              throw new Error(result.error || `Request failed (HTTP ${response.status}).`);
+            }
+            if (action === 'delete') {
+              adminState.users = adminState.users.filter((item) => item.id !== user.id);
+              adminState.selectedUserIds.delete(user.id);
+              if (adminState.selectedUserId === user.id) adminState.selectedUserId = null;
+            } else if (result.user) {
+              Object.assign(user, result.user);
+            }
+            adminState.selectedUserIds.delete(user.id);
+            outcomes.push({ user, ok: true });
+          } catch (error) {
+            outcomes.push({ user, ok: false, error: error.message || 'Request failed.' });
+          }
+        }
+      } finally {
+        adminState.bulkActionBusy = false;
+        if (!adminState.users.some((user) => user.id === adminState.selectedUserId)) {
+          adminState.selectedUserId = adminState.users[0]?.id || null;
+        }
+        renderAll();
+      }
+
+      const succeeded = outcomes.filter((outcome) => outcome.ok).length;
+      const failures = outcomes.filter((outcome) => !outcome.ok);
+      if (failures.length) {
+        const details = failures.slice(0, 3).map(({ user, error }) => `${user.email || user.id}: ${error}`).join(' • ');
+        notify('Bulk Action Partially Completed', `${succeeded}/${outcomes.length} succeeded. ${details}`);
+      } else {
+        const completion = {
+          activate: 'activated',
+          suspend: 'suspended',
+          follow_up: 'sent a follow-up',
+          delete: 'deleted'
+        }[action];
+        notify('Bulk Action Complete', `${succeeded} account${succeeded === 1 ? '' : 's'} ${completion}.`);
+      }
     }
 
     function selectUser(id) {

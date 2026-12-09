@@ -764,6 +764,32 @@ app.get(
   })
 );
 
+app.delete(
+  '/api/admin/users/:userId',
+  requireAuth,
+  requireAdmin,
+  asyncRoute(async (req, res) => {
+    const userId = req.params.userId;
+    if (userId === req.authUser.id) {
+      return res.status(400).json({ ok: false, error: 'You cannot delete your own administrator account.' });
+    }
+    const { data: user, error: lookupError } = await supabase
+      .from('profiles').select('id, email, role').eq('id', userId).maybeSingle();
+    throwIfError(lookupError, 'admin user lookup');
+    if (!user) return res.status(404).json({ ok: false, error: 'User not found.' });
+    if (user.role === 'admin') {
+      return res.status(409).json({ ok: false, error: 'Administrator accounts cannot be deleted from this console.' });
+    }
+    const { error: deleteError } = await supabase.auth.admin.deleteUser(user.id);
+    throwIfError(deleteError, 'admin account deletion');
+    await logAdminAction(req.authUser.email, null, 'DELETE_USER_ACCOUNT', {
+      userId: user.id,
+      email: user.email
+    });
+    res.json({ ok: true, deletedUserId: user.id });
+  })
+);
+
 app.patch(
   '/api/admin/users/:userId/permissions',
   requireAuth,

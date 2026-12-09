@@ -904,6 +904,92 @@ test('admin role selection applies the server-provided permission preset', () =>
   assert.deepEqual(notifications, []);
 });
 
+test('admin account directory is responsive and exposes accessible bulk selection', () => {
+  const adminRoot = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8');
+  const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
+
+  assert.match(adminRoot, /id="admin-menu-toggle"[^>]*aria-controls="admin-header-actions"/);
+  assert.match(adminRoot, /id="admin-header-actions"[\s\S]*?hidden md:flex/);
+  assert.match(adminRoot, /flex-col gap-3 sm:flex-row sm:items-center sm:justify-between/);
+  assert.match(adminRoot, /id="select-all-users"[^>]*onchange="toggleSelectAllUsers\(this\.checked\)"/);
+  assert.match(adminRoot, /selectAll\.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < filtered\.length/);
+  assert.match(adminRoot, /id="bulk-action-bar"[^>]*fixed/);
+  assert.match(adminRoot, /id="bulk-action-select"/);
+  assert.match(adminRoot, /window\.confirm\([\s\S]*?Permanently delete/);
+  assert.match(adminRoot, /Clear selection/);
+  assert.match(serverSource, /app\.delete\([\s\S]*?\/api\/admin\/users\/:userId/);
+  assert.match(serverSource, /You cannot delete your own administrator account/);
+  assert.match(serverSource, /auth\.admin\.deleteUser\(user\.id\)/);
+});
+
+test('admin bulk actions report per-account failures and require delete confirmation', async () => {
+  const adminRoot = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf8');
+  const start = adminRoot.indexOf('    async function runBulkAction()');
+  const end = adminRoot.indexOf('\n    function selectUser(', start);
+  assert.ok(start >= 0 && end > start, 'bulk action handler must exist');
+
+  const userA = { id: 'user-a', email: 'a@example.com', account_status: 'suspended' };
+  const userB = { id: 'user-b', email: 'b@example.com', account_status: 'active' };
+  const elements = {
+    'bulk-action-select': { value: 'activate' },
+    'bulk-action-button': { disabled: false, textContent: '' }
+  };
+  const requests = [];
+  const notifications = [];
+  let renderCount = 0;
+  const context = {
+    adminState: {
+      liveMode: true,
+      bulkActionBusy: false,
+      users: [userA, userB],
+      selectedUserIds: new Set(['user-a', 'user-b']),
+      selectedUserId: 'user-a'
+    },
+    document: {
+      getElementById: (id) => elements[id],
+      querySelectorAll: () => []
+    },
+    window: { confirm: () => true, location: { origin: 'https://admin.example' } },
+    getHeaders: async () => ({ Authorization: 'Bearer test' }),
+    getBaseUrl: () => 'https://admin.example',
+    fetch: async (url, options) => {
+      requests.push([url, options]);
+      return url.includes('user-a')
+        ? { ok: true, status: 200, json: async () => ({ ok: true, user: { account_status: 'active' } }) }
+        : { ok: false, status: 403, json: async () => ({ ok: false, error: 'Forbidden' }) };
+    },
+    readJsonResponse: async (response) => response.json(),
+    renderBulkActionBar: () => {},
+    renderAll: () => { renderCount += 1; },
+    notify: (...args) => notifications.push(args),
+    encodeURIComponent,
+    Set
+  };
+  vm.runInNewContext(
+    `${adminRoot.slice(start, end)}\nthis.runBulkAction = runBulkAction;`,
+    context
+  );
+
+  await context.runBulkAction();
+
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0][1].method, 'POST');
+  assert.equal(JSON.parse(requests[0][1].body).action, 'activate');
+  assert.equal(context.adminState.users[0].account_status, 'active');
+  assert.equal(context.adminState.selectedUserIds.has('user-a'), false);
+  assert.equal(context.adminState.selectedUserIds.has('user-b'), true);
+  assert.equal(context.adminState.bulkActionBusy, false);
+  assert.equal(renderCount, 1);
+  assert.equal(notifications[0][0], 'Bulk Action Partially Completed');
+
+  elements['bulk-action-select'].value = 'delete';
+  context.window.confirm = () => false;
+  requests.length = 0;
+  await context.runBulkAction();
+  assert.equal(requests.length, 0, 'canceling destructive confirmation must not issue requests');
+  assert.equal(context.adminState.selectedUserIds.has('user-b'), true);
+});
+
 test('unlocked Work tasks lead the queue with the active task first', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    function getFilteredTasks() {');
