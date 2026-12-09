@@ -294,12 +294,15 @@ test('QA submission rejects locked or completed tasks before sending a request',
 
 test('task status panels show clear empty states', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  assert.match(indexRoot, /<select id="task-domain-select" onchange="filterTasksByDomain\(this\.value\)"/);
+  assert.doesNotMatch(indexRoot, /id="domain-filter-pills"/);
   const start = indexRoot.indexOf('    function renderTasksBoard()');
   const end = indexRoot.indexOf('\n    function handleTaskSearch(', start);
   assert.ok(start >= 0 && end > start, 'task board renderer must exist');
 
   const elements = new Map();
   for (const id of [
+    'task-domain-select',
     'task-count-available', 'task-count-in-progress', 'task-count-completed',
     'tasks-available-list', 'tasks-in-progress-list', 'tasks-completed-list',
     'task-page-available', 'task-page-in-progress', 'task-page-completed',
@@ -312,6 +315,7 @@ test('task status panels show clear empty states', () => {
 
   const state = {
     tasks: [],
+    selectedDomain: 'All',
     taskPages: { available: 1, inProgress: 1, completed: 1 },
     pageSize: 20
   };
@@ -320,6 +324,13 @@ test('task status panels show clear empty states', () => {
   const context = {
     state,
     document: { getElementById: (id) => elements.get(id) || null },
+    escapeHtml: (value) => String(value).replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]),
     getFilteredTasks: () => filtered,
     getTaskStatusGroups: () => groups,
     getBonusUnlockCodes: () => new Set(),
@@ -332,6 +343,32 @@ test('task status panels show clear empty states', () => {
 
   context.renderTasksBoard();
   assert.match(elements.get('tasks-available-list').innerHTML, /No tasks are available yet/);
+  assert.match(elements.get('task-domain-select').innerHTML, /<option value="All" selected>All<\/option>/);
+  for (const domain of [
+    'Surveys &amp; Research',
+    'Investing, Compounding &amp; Risk',
+    'Life Balance, Boundaries &amp; Restorative Joy',
+    'Savings, Emergency Funds &amp; Goals',
+    'Document OCR',
+    'Geo &amp; Maps',
+    'NLP &amp; Swahili QA',
+    'Audio &amp; Speech',
+    'Financial Habits, Mindsets &amp; Decision Trade-Offs',
+    'Debt Management &amp; Credit Literacy',
+    'Workplace Gratitude &amp; Recognition',
+    'Social Connection &amp; Team Belonging',
+    'Budgeting &amp; Cash Flow Planning',
+    'Scam Prevention, Fees &amp; Consumer Protection',
+    'Freelance, Side-Hustle &amp; Irregular Income',
+    'Purpose, Craft &amp; Career Meaning',
+    'Physical Vitality &amp; Workspace Ergonomics',
+    'Inflation, Taxes &amp; Everyday Economics',
+    'Personal Growth, Creativity &amp; Curiosity',
+    'Composure, Resilience &amp; Emotional Agility',
+    'Mindful Focus &amp; Cognitive Clarity'
+  ]) {
+    assert.ok(elements.get('task-domain-select').innerHTML.includes(domain), `${domain} must be available in the section dropdown`);
+  }
 
   state.tasks = [{ code: 'working', status: 'Open' }];
   filtered = [{ task: state.tasks[0] }];
@@ -659,6 +696,17 @@ test('main auth initialization restores sessions through the auth-state listener
   assert.equal(activations.length, 1);
   assert.equal(activations[0][0], session);
   assert.equal(activations[0][1], 1);
+});
+
+test('password recovery redirects to the current site and handles recovery links', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+
+  assert.match(indexRoot, /resetPasswordForEmail\(email,\s*\{\s*redirectTo: window\.location\.origin\s*\}\)/);
+  assert.match(indexRoot, /const isLinkRecovery = event === 'PASSWORD_RECOVERY'[\s\S]*?openAuth\('recovery-link'\)/);
+  assert.match(indexRoot, /authMode === 'recovery-link'[\s\S]*?auth\.updateUser\(\{ password \}\)/);
+  assert.match(indexRoot, /recoverySent\s*\?\s*'Enter recovery code'/);
+  assert.match(indexRoot, /open the reset link sent to it[\s\S]*?Enter recovery code/);
+  assert.match(indexRoot, /authMode === 'recovery-verify'[\s\S]*?verifyOtp\([\s\S]*?type: 'recovery'/);
 });
 
 test('API errors preserve HTTP status for authentication handling', async () => {

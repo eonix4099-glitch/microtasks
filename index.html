@@ -715,9 +715,12 @@
         </div>
       </div>
 
-      <!-- Domain Filter Pills + Task Slots Balance Strip -->
+      <!-- Section Filter + Task Slots Balance Strip -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-        <div id="domain-filter-pills" class="flex items-center gap-1.5 flex-wrap"></div>
+        <label for="task-domain-select" class="sr-only">Filter tasks by section</label>
+        <select id="task-domain-select" onchange="filterTasksByDomain(this.value)"
+                class="w-full md:w-80 steel-well px-3 py-2 rounded-xl text-xs font-bold text-slate-800 focus:outline-none">
+        </select>
         <div id="unlock-status-banner" class="flex items-center gap-2">
           <span id="tasks-board-credit-pill" class="px-3 py-1.5 rounded-xl chrome-badge font-mono text-xs font-extrabold text-slate-800">
             3 Task Slots ready
@@ -1507,40 +1510,48 @@
       authMode = mode;
       const signup = authMode === 'signup';
       const recoveryRequest = authMode === 'recovery-request';
+      const recoverySent = authMode === 'recovery-sent';
       const recoveryVerify = authMode === 'recovery-verify';
-      const recovery = recoveryRequest || recoveryVerify;
+      const recoveryLink = authMode === 'recovery-link';
+      const recovery = recoveryRequest || recoverySent || recoveryVerify || recoveryLink;
       document.getElementById('auth-heading').textContent = signup
         ? 'Create your account'
         : recoveryRequest
           ? 'Reset your password'
-          : recoveryVerify
-            ? 'Enter your recovery code'
-            : 'Sign in to your account';
+          : recoverySent
+            ? 'Check your email'
+            : recoveryVerify
+              ? 'Enter your recovery code'
+              : recoveryLink
+                ? 'Choose a new password'
+                : 'Sign in to your account';
       document.getElementById('auth-signup-fields').classList.toggle('hidden', !signup);
       document.getElementById('auth-full-name').required = signup;
       document.getElementById('auth-country').required = signup;
       const passwordInput = document.getElementById('auth-password');
-      document.getElementById('auth-password-field').hidden = recoveryRequest;
+      document.getElementById('auth-password-field').hidden = recoveryRequest || recoverySent;
       const passwordToggle = document.getElementById('auth-password-toggle');
       passwordInput.type = 'password';
       passwordToggle.textContent = 'Show';
       passwordToggle.setAttribute('aria-label', 'Show password');
       passwordToggle.setAttribute('aria-pressed', 'false');
-      passwordInput.required = !recoveryRequest;
-      passwordInput.autocomplete = signup || recoveryVerify ? 'new-password' : 'current-password';
-      passwordInput.placeholder = recoveryVerify ? 'New password (at least 8 characters)' : 'Password (at least 8 characters)';
+      passwordInput.required = !recoveryRequest && !recoverySent;
+      passwordInput.autocomplete = signup || recoveryVerify || recoveryLink ? 'new-password' : 'current-password';
+      passwordInput.placeholder = recoveryVerify || recoveryLink ? 'New password (at least 8 characters)' : 'Password (at least 8 characters)';
       const codeInput = document.getElementById('auth-reset-code');
       codeInput.classList.toggle('hidden', !recoveryVerify);
       codeInput.required = recoveryVerify;
-      document.getElementById('auth-email').readOnly = recoveryVerify;
+      document.getElementById('auth-email').readOnly = recoverySent || recoveryVerify || recoveryLink;
       document.getElementById('auth-forgot-password').classList.toggle('hidden', authMode !== 'signin');
       document.getElementById('auth-submit').textContent = signup
         ? 'Create account'
         : recoveryRequest
-          ? 'Send recovery code'
-          : recoveryVerify
-            ? 'Reset password'
-            : 'Sign in';
+          ? 'Send reset link'
+          : recoverySent
+            ? 'Enter recovery code'
+            : recoveryVerify || recoveryLink
+              ? 'Reset password'
+              : 'Sign in';
       document.getElementById('auth-mode-toggle').textContent = recovery
         ? 'Back to sign in'
         : signup
@@ -1613,10 +1624,15 @@
           const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
           if (error) throw error;
         } else if (authMode === 'recovery-request') {
-          const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin
+          });
           if (error) throw error;
+          setAuthMode('recovery-sent');
+          setAuthMessage('If an account exists for this email, open the reset link sent to it. It will return here so you can choose a new password. If your email contains a code instead, choose “Enter recovery code.”', false);
+        } else if (authMode === 'recovery-sent') {
           setAuthMode('recovery-verify');
-          setAuthMessage('If an account exists for this email, enter the recovery code sent to it and choose a new password.', false);
+          setAuthMessage('Enter the recovery code from your email and choose a new password.', false);
         } else if (authMode === 'recovery-verify') {
           passwordRecoveryInProgress = true;
           const { error: verifyError } = await supabaseClient.auth.verifyOtp({
@@ -1632,6 +1648,15 @@
           setAuthMode('signin');
           document.getElementById('auth-password').value = '';
           document.getElementById('auth-reset-code').value = '';
+          setAuthMessage('Password updated. Sign in with your new password.', false);
+        } else if (authMode === 'recovery-link') {
+          passwordRecoveryInProgress = true;
+          const { error: updateError } = await supabaseClient.auth.updateUser({ password });
+          if (updateError) throw updateError;
+          const { error: signOutError } = await supabaseClient.auth.signOut();
+          if (signOutError) throw signOutError;
+          setAuthMode('signin');
+          document.getElementById('auth-password').value = '';
           setAuthMessage('Password updated. Sign in with your new password.', false);
         }
       } catch (error) {
@@ -1789,11 +1814,16 @@
         supabaseClient = client;
         supabaseInitializationError = '';
         supabaseClient.auth.onAuthStateChange((event, nextSession) => {
+          const isLinkRecovery = event === 'PASSWORD_RECOVERY' && !!nextSession && !passwordRecoveryInProgress;
           const isRecoveryEvent = passwordRecoveryInProgress || event === 'PASSWORD_RECOVERY' || event === 'USER_UPDATED';
           const revision = ++authStateRevision;
           window.setTimeout(() => {
             if (revision !== authStateRevision) return;
-            if (nextSession && !isRecoveryEvent) {
+            if (isLinkRecovery) {
+              document.getElementById('auth-email').value = nextSession.user.email || '';
+              openAuth('recovery-link');
+              setAuthMessage('Choose a new password for your account.', false);
+            } else if (nextSession && !isRecoveryEvent) {
               activateAuthenticatedSession(nextSession, revision);
             } else if (!nextSession && activeAuthUserId) {
               activeAuthUserId = null;
@@ -2385,17 +2415,38 @@
     }
 
     function renderTasksBoard() {
-      const taskDomains = Array.from(new Set(state.tasks.map((t) => t.domain).filter(Boolean)));
-      const domains = ['All', ...(taskDomains.length ? taskDomains : ['Surveys & Research', 'African Language QA', 'Document OCR', 'Geo & Maps', 'Audio & Speech'])];
-      const pillsEl = document.getElementById('domain-filter-pills');
-      if (pillsEl) {
-        pillsEl.innerHTML = domains
-          .map((dom) => {
-            const active = state.selectedDomain === dom;
-            return `<button data-domain="${escapeHtml(dom)}" onclick="filterTasksByDomain(this.dataset.domain)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-              active ? 'gold-foil text-slate-900' : 'chrome-badge hover:border-amber-400'
-            }">${escapeHtml(dom)}</button>`;
-          })
+      const preferredDomains = [
+        'Surveys & Research',
+        'Investing, Compounding & Risk',
+        'Life Balance, Boundaries & Restorative Joy',
+        'Savings, Emergency Funds & Goals',
+        'Document OCR',
+        'Geo & Maps',
+        'NLP & Swahili QA',
+        'Audio & Speech',
+        'Financial Habits, Mindsets & Decision Trade-Offs',
+        'Debt Management & Credit Literacy',
+        'Workplace Gratitude & Recognition',
+        'Social Connection & Team Belonging',
+        'Budgeting & Cash Flow Planning',
+        'Scam Prevention, Fees & Consumer Protection',
+        'Freelance, Side-Hustle & Irregular Income',
+        'Purpose, Craft & Career Meaning',
+        'Physical Vitality & Workspace Ergonomics',
+        'Inflation, Taxes & Everyday Economics',
+        'Personal Growth, Creativity & Curiosity',
+        'Composure, Resilience & Emotional Agility',
+        'Mindful Focus & Cognitive Clarity'
+      ];
+      const taskDomains = state.tasks.map((task) => task.domain).filter(Boolean);
+      const domains = [
+        'All',
+        ...new Set([...preferredDomains, ...taskDomains, state.selectedDomain].filter((domain) => domain && domain !== 'All'))
+      ];
+      const domainSelect = document.getElementById('task-domain-select');
+      if (domainSelect) {
+        domainSelect.innerHTML = domains
+          .map((domain) => `<option value="${escapeHtml(domain)}" ${state.selectedDomain === domain ? 'selected' : ''}>${escapeHtml(domain)}</option>`)
           .join('');
       }
 
