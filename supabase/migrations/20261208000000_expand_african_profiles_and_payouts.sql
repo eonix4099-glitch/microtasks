@@ -1,22 +1,16 @@
 alter table public.profiles
   add column if not exists country text,
-  add column if not exists wallet_usd numeric(12, 2);
+  add column if not exists wallet_usd numeric(12, 2) not null default 0;
 
 update public.profiles
 set wallet_usd = round(wallet_kes / 130.00, 2),
-    wallet_kes = round(round(wallet_kes / 130.00, 2) * 130.00, 2)
-where wallet_usd is null;
-
-alter table public.profiles
-  alter column wallet_usd set default 0,
-  alter column wallet_usd set not null;
+    wallet_kes = round(round(wallet_kes / 130.00, 2) * 130.00, 2);
 
 alter table public.task_catalog
   add column if not exists payout_usd numeric(10, 2);
 
 update public.task_catalog
-set payout_usd = round(payout_kes / 130.00, 2)
-where payout_usd is null;
+set payout_usd = round(payout_kes / 130.00, 2);
 
 alter table public.task_catalog
   alter column payout_usd set not null;
@@ -25,37 +19,16 @@ alter table public.task_submissions
   add column if not exists payout_usd numeric(10, 2);
 
 update public.task_submissions
-set payout_usd = round(payout_kes / 130.00, 2)
-where payout_usd is null;
+set payout_usd = round(payout_kes / 130.00, 2);
 
 alter table public.task_submissions
   alter column payout_usd set not null;
 
-do $$
-begin
-  if not exists (
-    select 1 from pg_constraint
-    where conname = 'profiles_wallet_usd_nonnegative'
-      and conrelid = 'public.profiles'::regclass
-  ) then
-    alter table public.profiles
-      add constraint profiles_wallet_usd_nonnegative check (wallet_usd >= 0);
-  end if;
-end;
-$$;
+alter table public.profiles
+  add constraint profiles_wallet_usd_nonnegative check (wallet_usd >= 0);
 
-do $$
-begin
-  if not exists (
-    select 1 from pg_constraint
-    where conname = 'task_catalog_payout_usd_positive'
-      and conrelid = 'public.task_catalog'::regclass
-  ) then
-    alter table public.task_catalog
-      add constraint task_catalog_payout_usd_positive check (payout_usd > 0);
-  end if;
-end;
-$$;
+alter table public.task_catalog
+  add constraint task_catalog_payout_usd_positive check (payout_usd > 0);
 
 create or replace function public.sync_task_payout_usd()
 returns trigger
@@ -79,47 +52,27 @@ create trigger task_catalog_sync_payout_usd
 before insert or update on public.task_catalog
 for each row execute function public.sync_task_payout_usd();
 
-do $$
-begin
-  if not exists (
-    select 1 from pg_constraint
-    where conname = 'task_submissions_payout_usd_positive'
-      and conrelid = 'public.task_submissions'::regclass
-  ) then
-    alter table public.task_submissions
-      add constraint task_submissions_payout_usd_positive check (payout_usd > 0);
-  end if;
-end;
-$$;
+alter table public.task_submissions
+  add constraint task_submissions_payout_usd_positive check (payout_usd > 0);
 
 alter table public.profiles
   alter column county set default '',
   alter column domain set default 'African Language QA';
 
-do $$
-begin
-  if not exists (
-    select 1 from pg_constraint
-    where conname = 'profiles_country_supported_check'
-      and conrelid = 'public.profiles'::regclass
-  ) then
-    alter table public.profiles
-      add constraint profiles_country_supported_check check (
-        country is null or country = any (array[
-          'Algeria', 'Angola', 'Benin', 'Botswana', 'Burkina Faso', 'Burundi', 'Cabo Verde',
-          'Cameroon', 'Central African Republic', 'Chad', 'Comoros', 'Cote d''Ivoire',
-          'Democratic Republic of the Congo', 'Djibouti', 'Egypt', 'Equatorial Guinea',
-          'Eritrea', 'Eswatini', 'Ethiopia', 'Gabon', 'Gambia', 'Ghana', 'Guinea',
-          'Guinea-Bissau', 'Kenya', 'Lesotho', 'Liberia', 'Libya', 'Madagascar', 'Malawi',
-          'Mali', 'Mauritania', 'Mauritius', 'Morocco', 'Mozambique', 'Namibia', 'Niger',
-          'Nigeria', 'Republic of the Congo', 'Rwanda', 'Sao Tome and Principe', 'Senegal',
-          'Seychelles', 'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan',
-          'Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'
-        ]::text[])
-      );
-  end if;
-end;
-$$;
+alter table public.profiles
+  add constraint profiles_country_supported_check check (
+    country is null or country = any (array[
+      'Algeria', 'Angola', 'Benin', 'Botswana', 'Burkina Faso', 'Burundi', 'Cabo Verde',
+      'Cameroon', 'Central African Republic', 'Chad', 'Comoros', 'Cote d''Ivoire',
+      'Democratic Republic of the Congo', 'Djibouti', 'Egypt', 'Equatorial Guinea',
+      'Eritrea', 'Eswatini', 'Ethiopia', 'Gabon', 'Gambia', 'Ghana', 'Guinea',
+      'Guinea-Bissau', 'Kenya', 'Lesotho', 'Liberia', 'Libya', 'Madagascar', 'Malawi',
+      'Mali', 'Mauritania', 'Mauritius', 'Morocco', 'Mozambique', 'Namibia', 'Niger',
+      'Nigeria', 'Republic of the Congo', 'Rwanda', 'Sao Tome and Principe', 'Senegal',
+      'Seychelles', 'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan',
+      'Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'
+    ]::text[])
+  );
 
 alter table public.payout_requests
   add column if not exists amount_usd numeric(10, 2),
@@ -131,11 +84,7 @@ update public.payout_requests
 set amount_usd = round(amount_kes / 130.00, 2),
     payout_currency = coalesce(payout_currency, 'KES'),
     payout_method = coalesce(payout_method, 'Mobile money'),
-    destination_details = coalesce(destination_details, mpesa_phone)
-where amount_usd is null
-   or payout_currency is null
-   or payout_method is null
-   or destination_details is null;
+    destination_details = coalesce(destination_details, mpesa_phone);
 
 alter table public.payout_requests
   alter column amount_usd set not null,
@@ -358,7 +307,7 @@ $$;
 
 drop function if exists public.admin_update_balance(uuid, text, text, numeric, integer);
 
-create or replace function public.admin_update_balance(
+create function public.admin_update_balance(
   p_user_id uuid,
   p_balance_status text,
   p_reason text,

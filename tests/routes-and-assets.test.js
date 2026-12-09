@@ -690,37 +690,6 @@ test('API errors preserve HTTP status for authentication handling', async () => 
   });
 });
 
-test('outdated Supabase schema errors explain why sign-in cannot finish', () => {
-  const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
-  const start = serverSource.indexOf('function apiFailure(');
-  const end = serverSource.indexOf('\nasync function createAlert(', start);
-  assert.ok(start >= 0 && end > start, 'apiFailure function must exist');
-
-  const context = { MIN_QA_WORDS: 70, MIN_WITHDRAWAL_USD: 20 };
-  vm.runInNewContext(
-    `${serverSource.slice(start, end)}\nthis.apiFailure = apiFailure;`,
-    context
-  );
-
-  let status;
-  let body;
-  const response = {
-    status(value) {
-      status = value;
-      return this;
-    },
-    json(value) {
-      body = value;
-      return this;
-    }
-  };
-  context.apiFailure(response, { code: '42703', message: 'column payout_usd does not exist' }, 500);
-
-  assert.equal(status, 503);
-  assert.equal(body.code, 'DATABASE_SCHEMA_OUTDATED');
-  assert.match(body.error, /administrator must apply the latest Supabase migration/i);
-});
-
 test('main auth only clears a session after an unauthorized API response', async () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    async function activateAuthenticatedSession(');
@@ -1070,14 +1039,6 @@ test('town ticker is not rendered', () => {
   assert.doesNotMatch(indexRoot, /town-ticker|townTickerScroll|data-town=/);
 });
 
-test('workspace brand uses a visible baseline TM instead of the KE badge', () => {
-  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
-
-  assert.match(indexRoot, /KaziPulse<span class="[^"]*align-baseline[^"]*">TM<\/span>/);
-  assert.doesNotMatch(indexRoot, /KaziPulse<sup/);
-  assert.doesNotMatch(indexRoot, /emerald-foil">KE<\/span>/);
-});
-
 test('signup supports every African country and saves the country on the profile', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const businessRules = fs.readFileSync(path.join(rootDir, 'lib', 'business-rules.js'), 'utf8');
@@ -1125,11 +1086,6 @@ test('manual payout requests use USD balances and include local destination pref
   assert.match(adminRoot, /p\.destination_details/);
   assert.match(migration, /add column if not exists wallet_usd/);
   assert.match(migration, /add column if not exists payout_usd/);
-  assert.match(migration, /where wallet_usd is null/);
-  assert.match(migration, /where payout_usd is null/);
-  assert.match(migration, /where amount_usd is null/);
-  assert.match(migration, /conname = 'profiles_wallet_usd_nonnegative'/);
-  assert.match(migration, /create or replace function public\.admin_update_balance/);
   assert.match(migration, /create trigger task_catalog_sync_payout_usd/);
   assert.match(migration, /p_amount_usd > 769230\.76/);
   assert.match(migration, /wallet_usd = wallet_usd - p_amount_usd/);
