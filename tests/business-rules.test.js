@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const {
   AFRICAN_COUNTRIES,
   AFRICAN_PAYOUT_CURRENCIES,
+  AFRICAN_PAYOUT_OPTIONS_BY_COUNTRY,
   calculateCreditBundlePricing,
   countWords,
   shuffleTaskQueueForUser
@@ -13,6 +14,23 @@ test('exposes all African countries and local payout currencies', () => {
   assert.equal(new Set(AFRICAN_COUNTRIES).size, 54);
   assert.ok(AFRICAN_PAYOUT_CURRENCIES.includes('NGN'));
   assert.ok(AFRICAN_PAYOUT_CURRENCIES.includes('ZAR'));
+});
+
+test('exposes country-specific payout options for all African countries', () => {
+  assert.equal(Object.keys(AFRICAN_PAYOUT_OPTIONS_BY_COUNTRY).length, 54);
+  for (const country of AFRICAN_COUNTRIES) {
+    const options = AFRICAN_PAYOUT_OPTIONS_BY_COUNTRY[country];
+    assert.ok(options, `${country} must have payout options`);
+    assert.ok(AFRICAN_PAYOUT_CURRENCIES.includes(options.currency), `${country} currency must be supported`);
+    assert.ok(options.methods.some((method) => method.id === 'bank-transfer'));
+    assert.ok(options.methods.every((method) =>
+      method.id && method.label && method.category && Array.isArray(method.fields) && method.fields.length
+    ));
+  }
+  const kenyaOptions = AFRICAN_PAYOUT_OPTIONS_BY_COUNTRY.Kenya.methods.map((method) => method.label);
+  assert.ok(kenyaOptions.includes('M-Pesa'));
+  assert.ok(kenyaOptions.includes('Airtel Money'));
+  assert.ok(kenyaOptions.includes('Bank transfer'));
 });
 
 test('calculates credit bundle pricing and applicable discounts', () => {

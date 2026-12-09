@@ -1073,15 +1073,20 @@ test('manual payout requests use USD balances and include local destination pref
   const payoutRouteEnd = serverSource.indexOf("'/api/admin/users'", payoutRouteStart);
   const payoutRoute = serverSource.slice(payoutRouteStart, payoutRouteEnd);
 
-  assert.match(indexRoot, /id="payout-currency"/);
-  assert.match(indexRoot, /id="payout-method"/);
-  assert.match(indexRoot, /id="payout-destination-details"/);
+  assert.doesNotMatch(indexRoot, /id="payout-currency"/);
+  assert.doesNotMatch(indexRoot, /id="payout-destination-details"/);
+  assert.match(indexRoot, /id="payout-option"/);
+  assert.match(indexRoot, /id="payout-destination-fields"/);
+  assert.match(indexRoot, /payoutOptionsByCountry = config\.payoutOptionsByCountry/);
   assert.match(indexRoot, /max="769230\.76"/);
   assert.match(indexRoot, /amountUSD: amount/);
-  assert.match(payoutRoute, /p_amount_usd: Number\(amountUSD\.toFixed\(2\)\)/);
+  assert.match(payoutRoute, /payoutOptionId/);
+  assert.match(payoutRoute, /countryOptions\.methods\.find/);
+  assert.match(payoutRoute, /p_payout_currency: countryOptions\.currency/);
   assert.match(payoutRoute, /amountUSD > profile\.wallet_usd/);
   assert.match(payoutRoute, /amountUSD > 769230\.76/);
   assert.match(serverSource, /amount_usd,payout_currency,payout_method,destination_details/);
+  assert.match(serverSource, /payoutOptionsByCountry: AFRICAN_PAYOUT_OPTIONS_BY_COUNTRY/);
   assert.match(adminRoot, /p\.payout_method/);
   assert.match(adminRoot, /p\.destination_details/);
   assert.match(migration, /add column if not exists wallet_usd/);
@@ -1282,6 +1287,7 @@ test('Express server serves /, /admin, /admin.html, /invite/:code, /vendor/supab
     const config = await configRes.json();
     assert.ok(config.supabaseUrl);
     assert.ok(config.supabaseAnonKey);
+    assert.ok(config.payoutOptionsByCountry.Kenya);
 
     const notFoundRes = await fetch(`${baseUrl}/api/unknown`);
     assert.equal(notFoundRes.status, 404);

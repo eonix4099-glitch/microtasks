@@ -1259,6 +1259,10 @@
           <span id="payout-modal-country" class="font-mono font-bold text-slate-900"></span>
         </div>
         <div class="flex justify-between">
+          <span class="text-slate-500">Payout currency:</span>
+          <span id="payout-modal-currency" class="font-mono font-bold text-slate-900"></span>
+        </div>
+        <div class="flex justify-between">
           <span class="text-slate-500">Available Earnings:</span>
           <span id="payout-modal-avail" class="font-mono font-extrabold gold-text">$0.00</span>
         </div>
@@ -1271,28 +1275,16 @@
                  class="w-full steel-well px-3.5 py-2.5 rounded-xl font-mono text-sm font-extrabold text-slate-900 focus:outline-none" />
           <p class="text-[11px] text-slate-600">Minimum request: $20.00. Local payout amounts are determined during manual processing.</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <label for="payout-currency" class="block text-xs font-bold text-slate-700">Payout currency</label>
-            <select id="payout-currency" required class="w-full steel-well rounded-xl px-3 py-2.5 text-xs font-semibold"></select>
-          </div>
-          <div class="space-y-1">
-            <label for="payout-method" class="block text-xs font-bold text-slate-700">Payout method</label>
-            <select id="payout-method" required class="w-full steel-well rounded-xl px-3 py-2.5 text-xs font-semibold">
-              <option value="">Select method</option>
-              <option value="Bank transfer">Bank transfer</option>
-              <option value="Mobile money">Mobile money</option>
-              <option value="Digital wallet">Digital wallet</option>
-              <option value="Other">Other</option>
-            </select>
-          </div>
+        <div class="space-y-1">
+          <label for="payout-option" class="block text-xs font-bold text-slate-700">Payment option</label>
+          <select id="payout-option" required onchange="updatePayoutDestinationFields()"
+                  class="w-full steel-well rounded-xl px-3 py-2.5 text-xs font-semibold">
+            <option value="">Select an option</option>
+          </select>
         </div>
         <div class="space-y-1">
-          <label for="payout-destination-details" class="block text-xs font-bold text-slate-700">Payout destination details</label>
-          <textarea id="payout-destination-details" required minlength="5" maxlength="500" rows="3"
-                    placeholder="Enter the account or wallet details needed for this payout method."
-                    class="w-full steel-well rounded-xl px-3.5 py-2.5 text-xs"></textarea>
-          <p class="text-[11px] text-slate-500">These details will be visible to payout administrators for manual processing. Never include a password or PIN.</p>
+          <div id="payout-destination-fields" class="space-y-2"></div>
+          <p class="text-[11px] text-slate-500">Destination details are visible to payout administrators for manual processing. Never include a password or PIN.</p>
         </div>
         <p class="text-[11px] text-amber-800 font-medium">Requests are reviewed and processed manually. No local-currency conversion is estimated at request time.</p>
       </div>
@@ -1357,6 +1349,7 @@
     let authStateRevision = 0;
     let passwordRecoveryInProgress = false;
     let paymentCheckoutInProgress = false;
+    let payoutOptionsByCountry = {};
     const REFERRAL_STORAGE_KEY = 'kazipulse_referral_code';
     const AFRICAN_COUNTRIES = [
       'Algeria', 'Angola', 'Benin', 'Botswana', 'Burkina Faso', 'Burundi', 'Cabo Verde',
@@ -1369,22 +1362,12 @@
       'Seychelles', 'Sierra Leone', 'Somalia', 'South Africa', 'South Sudan', 'Sudan',
       'Tanzania', 'Togo', 'Tunisia', 'Uganda', 'Zambia', 'Zimbabwe'
     ];
-    const AFRICAN_PAYOUT_CURRENCIES = [
-      'AOA', 'BIF', 'BWP', 'CDF', 'CVE', 'DJF', 'DZD', 'EGP', 'ERN', 'ETB', 'GHS',
-      'GMD', 'GNF', 'KES', 'KMF', 'LRD', 'LSL', 'LYD', 'MAD', 'MGA', 'MRU', 'MUR',
-      'MWK', 'MZN', 'NAD', 'NGN', 'RWF', 'SCR', 'SDG', 'SLE', 'SOS', 'SSP', 'STN',
-      'SZL', 'TND', 'TZS', 'UGX', 'XAF', 'XOF', 'ZAR', 'ZMW', 'ZWG'
-    ];
-
     function populateAfricanCountryOptions() {
       ['auth-country', 'profile-country'].forEach((id) => {
         const select = document.getElementById(id);
         select.innerHTML = '<option value="">Select your country</option>' +
           AFRICAN_COUNTRIES.map((country) => `<option value="${country}">${country}</option>`).join('');
       });
-      const currencySelect = document.getElementById('payout-currency');
-      currencySelect.innerHTML = '<option value="">Select currency</option>' +
-        AFRICAN_PAYOUT_CURRENCIES.map((currency) => `<option value="${currency}">${currency}</option>`).join('');
     }
 
     populateAfricanCountryOptions();
@@ -1798,6 +1781,7 @@
         }
         paystackMode = config.paystackMode === 'live' ? 'live' : 'test';
         paystackPublicKey = config.paystackPublicKey || '';
+        payoutOptionsByCountry = config.payoutOptionsByCountry || {};
         const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
         if (!client || !client.auth) {
           throw new Error('Supabase authentication client failed to initialize.');
@@ -3037,9 +3021,40 @@
 
     // --- Manual payout request ---
     function openPayoutModal() {
-      document.getElementById('payout-modal-country').textContent = state.profile.country || 'Country not set';
+      const country = state.profile.country || '';
+      const options = payoutOptionsByCountry[country];
+      const methodSelect = document.getElementById('payout-option');
+      document.getElementById('payout-modal-country').textContent = country || 'Country not set';
+      document.getElementById('payout-modal-currency').textContent = options ? options.currency : 'Unavailable';
       document.getElementById('payout-modal-avail').textContent = formatUSD(state.balanceUSD);
+      methodSelect.innerHTML = '<option value="">Select a payment option</option>' +
+        (options ? options.methods.map((method) =>
+          `<option value="${escapeHtml(method.id)}">${escapeHtml(method.label)}</option>`
+        ).join('') : '');
+      document.getElementById('payout-destination-fields').innerHTML =
+        options ? '<p class="text-xs text-slate-500">Choose a payment option to enter its destination details.</p>' :
+          '<p class="text-xs text-rose-700">Payout options are not available for this country. Update your profile country or contact support.</p>';
       document.getElementById('payout-modal').classList.remove('hidden');
+    }
+
+    function updatePayoutDestinationFields() {
+      const options = payoutOptionsByCountry[state.profile.country];
+      const methodId = document.getElementById('payout-option').value;
+      const method = options && options.methods.find((item) => item.id === methodId);
+      const fieldsContainer = document.getElementById('payout-destination-fields');
+      if (!method) {
+        fieldsContainer.innerHTML = '<p class="text-xs text-slate-500">Choose a payment option to enter its destination details.</p>';
+        return;
+      }
+      fieldsContainer.innerHTML = method.fields.map((field) => `
+        <div class="space-y-1">
+          <label for="payout-destination-${escapeHtml(field.key)}" class="block text-xs font-bold text-slate-700">${escapeHtml(field.label)}</label>
+          <input id="payout-destination-${escapeHtml(field.key)}" data-payout-field="${escapeHtml(field.key)}"
+                 type="${escapeHtml(field.type)}" maxlength="120" required
+                 class="w-full steel-well rounded-xl px-3.5 py-2.5 text-xs"
+                 placeholder="${escapeHtml(field.placeholder || field.label)}" />
+        </div>
+      `).join('');
     }
 
     function closePayoutModal() {
@@ -3049,9 +3064,13 @@
     async function confirmPayoutRequest() {
       const input = document.getElementById('withdraw-amount-input');
       const amount = Number(input.value);
-      const payoutCurrency = document.getElementById('payout-currency').value;
-      const payoutMethod = document.getElementById('payout-method').value;
-      const destinationDetails = document.getElementById('payout-destination-details').value.trim();
+      const payoutOptionId = document.getElementById('payout-option').value;
+      const countryOptions = payoutOptionsByCountry[state.profile.country];
+      const payoutOption = countryOptions && countryOptions.methods.find((method) => method.id === payoutOptionId);
+      const destinationFields = Object.fromEntries(
+        Array.from(document.querySelectorAll('#payout-destination-fields [data-payout-field]'))
+          .map((field) => [field.dataset.payoutField, field.value.trim()])
+      );
       const availableUSD = state.balanceUSD;
       if (!Number.isFinite(amount) || amount < MIN_WITHDRAWAL_USD) {
         showToast('Minimum $20 Withdrawal', 'Enter at least $20.00 to request a payout.', 'info');
@@ -3061,10 +3080,10 @@
         showToast('Insufficient Balance', 'Withdrawal amount exceeds your available balance.', 'info');
         return;
       }
-      if (!AFRICAN_PAYOUT_CURRENCIES.includes(payoutCurrency) ||
-          !['Bank transfer', 'Mobile money', 'Digital wallet', 'Other'].includes(payoutMethod) ||
-          destinationDetails.length < 5) {
-        showToast('Incomplete Payout Details', 'Select a currency and method, then enter valid destination details.', 'info');
+      if (!payoutOption || payoutOption.fields.some((field) =>
+        !destinationFields[field.key] || destinationFields[field.key].length > 120
+      )) {
+        showToast('Incomplete Payout Details', 'Choose a payment option and complete its destination fields.', 'info');
         return;
       }
 
@@ -3073,9 +3092,8 @@
           method: 'POST',
           body: JSON.stringify({
             amountUSD: amount,
-            payoutCurrency,
-            payoutMethod,
-            destinationDetails
+            payoutOptionId,
+            destinationFields
           })
         });
         await refreshAccountData();

@@ -14,7 +14,7 @@ const helmet = require('helmet');
 const { createClient } = require('@supabase/supabase-js');
 const {
   AFRICAN_COUNTRIES,
-  AFRICAN_PAYOUT_CURRENCIES,
+  AFRICAN_PAYOUT_OPTIONS_BY_COUNTRY,
   calculateCreditBundlePricing,
   countWords,
   shuffleTaskQueueForUser
@@ -112,6 +112,17 @@ function throwIfError(error, operation) {
   err.code = error.code;
   err.operation = operation;
   throw err;
+}
+
+function getPayoutDisplayFields(payout) {
+  const destinationDetails = String(payout.destination_details || '');
+  const providerMatch = /^Provider: ([^\r\n]+)\r?\n?/.exec(destinationDetails);
+  return {
+    payout_method: providerMatch ? providerMatch[1] : payout.payout_method,
+    destination_details: providerMatch
+      ? destinationDetails.slice(providerMatch[0].length)
+      : destinationDetails
+  };
 }
 
 async function getProfile(userId) {
@@ -238,7 +249,8 @@ app.get('/api/config', (_req, res) => {
     supabaseUrl: normalizedSupabaseUrl,
     supabaseAnonKey: SUPABASE_ANON_KEY,
     paystackPublicKey: PAYSTACK_PUBLIC_KEY,
-    paystackMode: PAYSTACK_MODE
+    paystackMode: PAYSTACK_MODE,
+    payoutOptionsByCountry: AFRICAN_PAYOUT_OPTIONS_BY_COUNTRY
   });
 });
 
@@ -296,6 +308,10 @@ app.get(
         time: row.verified_at || row.created_at
       };
     });
+    const payoutRequests = (payouts.data || []).map((row) => ({
+      ...row,
+      ...getPayoutDisplayFields(row)
+    }));
     const ledger = [
       ...(submissions.data || []).map((row) => ({
         title: `${row.task_title} — Task payout`,
@@ -304,7 +320,7 @@ app.get(
         status: row.status,
         time: row.submitted_at
       })),
-      ...(payouts.data || []).map((row) => ({
+      ...payoutRequests.map((row) => ({
         title: `Payout request (${row.payout_method} • ${row.payout_currency})`,
         amountUSD: Number(row.amount_usd),
         type: 'withdrawal',
@@ -325,7 +341,7 @@ app.get(
       unlockedTaskCodes: (unlocks.data || []).map((row) => row.task_code),
       completedTaskCodes: (submissions.data || []).map((row) => row.task_code),
       totalEarnedUSD: (submissions.data || []).reduce((total, row) => total + Number(row.payout_usd || 0), 0),
-      payoutRequests: payouts.data || [],
+      payoutRequests,
       alerts: alerts.data || [],
       referralHistory,
       ledger
@@ -645,9 +661,8 @@ app.post(
   requireAuth,
   asyncRoute(async (req, res) => {
     const amountUSD = Number(req.body && req.body.amountUSD);
-    const payoutCurrency = String(req.body && req.body.payoutCurrency || '').trim().toUpperCase();
-    const payoutMethod = String(req.body && req.body.payoutMethod || '').trim();
-    const destinationDetails = String(req.body && req.body.destinationDetails || '').trim();
+    const payoutOptionId = String(req.body && req.body.payoutOptionId || '').trim();
+    const submittedFields = req.body && req.body.destinationFields;
     const profile = await getProfile(req.authUser.id);
     const access = checkProfileAccess(profile, {
       permission: 'payouts:request',
@@ -666,16 +681,36 @@ app.post(
     if (amountUSD > profile.wallet_usd) {
       return res.status(400).json({ ok: false, error: 'Requested amount exceeds the available wallet balance.' });
     }
-    if (!AFRICAN_PAYOUT_CURRENCIES.includes(payoutCurrency) ||
-        !['Bank transfer', 'Mobile money', 'Digital wallet', 'Other'].includes(payoutMethod) ||
-        destinationDetails.length < 5 || destinationDetails.length > 500) {
+    const countryOptions = AFRICAN_PAYOUT_OPTIONS_BY_COUNTRY[profile.country];
+    const payoutOption = countryOptions &&
+      countryOptions.methods.find((method) => method.id === payoutOptionId);
+    if (!payoutOption || !submittedFields || typeof submittedFields !== 'object' || Array.isArray(submittedFields)) {
       return res.status(400).json({ ok: false, error: 'Enter valid payout destination details.' });
+    }
+    const formattedFields = payoutOption.fields.map((field) => {
+      const value = typeof submittedFields[field.key] === 'string'
+        ? submittedFields[field.key].trim().replace(/\s+/g, ' ')
+        : '';
+      return {
+        value,
+        line: value.length >= 2 && value.length <= 120 ? `${field.label}: ${value}` : ''
+      };
+    });
+    if (formattedFields.some((field) => !field.line)) {
+      return res.status(400).json({ ok: false, error: 'Enter all required payout destination details.' });
+    }
+    const destinationDetails = [
+      `Provider: ${payoutOption.label}`,
+      ...formattedFields.map((field) => field.line)
+    ].join('\n');
+    if (destinationDetails.length > 500) {
+      return res.status(400).json({ ok: false, error: 'Enter shorter payout destination details.' });
     }
     const { data, error } = await supabase.rpc('request_payout', {
       p_user_id: req.authUser.id,
       p_amount_usd: Number(amountUSD.toFixed(2)),
-      p_payout_currency: payoutCurrency,
-      p_payout_method: payoutMethod,
+      p_payout_currency: countryOptions.currency,
+      p_payout_method: payoutOption.category,
       p_destination_details: destinationDetails
     });
     throwIfError(error, 'payout request');
@@ -914,18 +949,21 @@ async function getProcessingPayouts() {
     .eq('status', 'Processing')
     .order('requested_at', { ascending: true });
   throwIfError(error, 'processing payout lookup');
-  return (data || []).map((row) => ({
-    payout_id: row.id,
-    full_name: row.profiles ? row.profiles.full_name : '',
-    email: row.profiles ? row.profiles.email : '',
-    country: row.profiles ? row.profiles.country : '',
-    amount_usd: Number(row.amount_usd),
-    payout_currency: row.payout_currency,
-    payout_method: row.payout_method,
-    destination_details: row.destination_details,
-    status: row.status,
-    requested_at: row.requested_at
-  }));
+  return (data || []).map((row) => {
+    const displayFields = getPayoutDisplayFields(row);
+    return {
+      payout_id: row.id,
+      full_name: row.profiles ? row.profiles.full_name : '',
+      email: row.profiles ? row.profiles.email : '',
+      country: row.profiles ? row.profiles.country : '',
+      amount_usd: Number(row.amount_usd),
+      payout_currency: row.payout_currency,
+      payout_method: displayFields.payout_method,
+      destination_details: displayFields.destination_details,
+      status: row.status,
+      requested_at: row.requested_at
+    };
+  });
 }
 
 app.get(
