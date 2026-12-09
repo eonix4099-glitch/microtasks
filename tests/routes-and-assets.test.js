@@ -910,6 +910,9 @@ test('admin account directory is responsive and exposes accessible bulk selectio
 
   assert.match(adminRoot, /id="admin-menu-toggle"[^>]*aria-controls="admin-header-actions"/);
   assert.match(adminRoot, /id="admin-header-actions"[\s\S]*?hidden md:flex/);
+  assert.match(adminRoot, /<main class="w-full/);
+  assert.doesNotMatch(adminRoot, /max-w-7xl/);
+  assert.match(adminRoot, /grid grid-cols-1 xl:grid-cols-12/);
   assert.match(adminRoot, /flex-col gap-3 sm:flex-row sm:items-center sm:justify-between/);
   assert.match(adminRoot, /id="select-all-users"[^>]*onchange="toggleSelectAllUsers\(this\.checked\)"/);
   assert.match(adminRoot, /selectAll\.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < filtered\.length/);
