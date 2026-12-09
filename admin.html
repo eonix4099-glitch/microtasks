@@ -138,26 +138,26 @@
             <p class="text-xs text-slate-500">Click any user to manage permissions, ban/suspend, freeze balance, or issue alerts</p>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full md:w-auto">
-            <select id="status-filter" onchange="renderUsersTable()" class="steel-well min-h-11 px-3 rounded-xl text-xs font-bold">
+            <select id="status-filter" onchange="renderUsersTable()" class="steel-well min-h-11 px-3 rounded-xl text-sm font-bold">
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
               <option value="suspended">Suspended</option>
               <option value="banned">Banned</option>
             </select>
             <input id="user-search" type="text" oninput="renderUsersTable()" placeholder="Search email, name, or country..."
-                   class="steel-well min-h-11 px-3 rounded-xl text-xs w-full" />
+                   class="steel-well min-h-11 px-3 rounded-xl text-sm w-full" />
           </div>
         </div>
 
         <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white/70 px-3 py-2">
           <input id="select-all-users" type="checkbox" aria-label="Select all visible accounts"
                  onchange="toggleSelectAllUsers(this.checked)" class="h-5 w-5 shrink-0 accent-emerald-600" />
-          <label for="select-all-users" class="min-h-11 flex flex-1 items-center text-xs font-bold text-slate-700">
+          <label for="select-all-users" class="min-h-11 flex flex-1 items-center text-sm font-bold text-slate-700">
             Select all visible accounts
           </label>
-          <span id="visible-account-count" class="font-mono text-[10px] text-slate-500"></span>
+          <span id="visible-account-count" class="font-mono text-xs text-slate-500"></span>
         </div>
-        <div aria-hidden="true" class="hidden md:grid grid-cols-12 gap-2 px-3 text-[10px] font-extrabold uppercase tracking-wide text-slate-500">
+        <div aria-hidden="true" class="hidden md:grid grid-cols-12 gap-2 px-3 text-xs font-extrabold uppercase tracking-wide text-slate-500">
           <span class="col-span-5">Account</span>
           <span class="col-span-4">Standing &amp; Location</span>
           <span class="col-span-3 text-right">Wallet &amp; Activity</span>
@@ -280,7 +280,7 @@
            class="hidden fixed inset-x-3 bottom-3 z-40 mx-auto max-w-5xl rounded-2xl border border-slate-300 bg-white/95 p-3 shadow-2xl backdrop-blur-xl md:inset-x-auto md:bottom-5 md:right-6">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
       <div class="flex items-center justify-between gap-3 sm:justify-start">
-        <p id="bulk-selection-count" aria-live="polite" class="font-mono text-xs font-extrabold text-slate-900">0 accounts selected</p>
+        <p id="bulk-selection-count" aria-live="polite" class="font-mono text-sm font-extrabold text-slate-900">0 accounts selected</p>
         <button type="button" onclick="clearUserSelection()" class="min-h-11 px-3 rounded-xl steel-well text-xs font-bold sm:hidden">
           Clear
         </button>
@@ -562,19 +562,19 @@
                 <button type="button" onclick="selectUser('${escapeHtml(u.id)}')"
                         aria-label="Manage ${escapeHtml(u.full_name || u.email)}"
                         class="min-h-11 min-w-0 flex-1 rounded-lg text-left focus:outline-none focus:ring-2 focus:ring-emerald-600 md:min-h-0 md:py-0">
-                  <span class="block truncate font-bold text-sm text-slate-900">${escapeHtml(u.full_name || 'Unnamed account')}</span>
-                  <span class="block truncate font-mono text-[11px] text-slate-600">${escapeHtml(u.email)}</span>
+                  <span class="block truncate font-bold text-base text-slate-900">${escapeHtml(u.full_name || 'Unnamed account')}</span>
+                  <span class="block truncate font-mono text-sm text-slate-600">${escapeHtml(u.email)}</span>
                 </button>
               </div>
               <div class="flex items-center justify-between gap-2 md:col-span-4 md:flex-col md:items-start md:gap-0">
-                <span class="inline-flex px-2 py-1 rounded font-mono text-[10px] font-extrabold uppercase ${statusClass}">${escapeHtml(u.account_status)}</span>
-                <span class="min-w-0 truncate font-mono text-[10px] text-slate-600 md:max-w-full">
+                <span class="inline-flex px-2 py-1 rounded font-mono text-xs font-extrabold uppercase ${statusClass}">${escapeHtml(u.account_status)}</span>
+                <span class="min-w-0 truncate font-mono text-xs text-slate-600 md:max-w-full">
                   ${escapeHtml(u.country || 'Country not set')} · ${escapeHtml(u.role)}
                 </span>
               </div>
-              <div class="flex items-center justify-between gap-2 border-t border-slate-200/80 pt-2 font-mono text-xs md:col-span-3 md:border-0 md:pt-0 md:flex-col md:items-end md:gap-0">
+              <div class="flex items-center justify-between gap-2 border-t border-slate-200/80 pt-2 font-mono text-sm md:col-span-3 md:border-0 md:pt-0 md:flex-col md:items-end md:gap-0">
                 <p class="font-extrabold text-slate-900">$${Number(u.wallet_usd || 0).toFixed(2)} <span class="md:hidden font-normal text-slate-500">wallet</span></p>
-                <p class="text-[10px] text-emerald-700">${Math.floor(Number(u.credit_balance || 0) / 2)} Task Slots · ${Number(u.warning_count || 0)} warnings</p>
+                <p class="text-xs text-emerald-700">${Math.floor(Number(u.credit_balance || 0) / 2)} Task Slots · ${Number(u.warning_count || 0)} warnings</p>
               </div>
             </article>
           `;

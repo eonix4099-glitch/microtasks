@@ -915,6 +915,9 @@ test('admin account directory is responsive and exposes accessible bulk selectio
   assert.match(adminRoot, /grid grid-cols-1 xl:grid-cols-12/);
   assert.match(adminRoot, /grid grid-cols-1 gap-2 rounded-xl border p-2\.5 sm:p-3 md:grid-cols-12 md:items-center/);
   assert.match(adminRoot, /hidden md:grid grid-cols-12 gap-2 px-3/);
+  assert.match(adminRoot, /font-bold text-base text-slate-900/);
+  assert.match(adminRoot, /font-mono text-sm text-slate-600/);
+  assert.match(adminRoot, /font-mono text-xs font-extrabold uppercase \$\{statusClass\}/);
   assert.match(adminRoot, /id="select-all-users"[^>]*onchange="toggleSelectAllUsers\(this\.checked\)"/);
   assert.match(adminRoot, /selectAll\.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < filtered\.length/);
   assert.match(adminRoot, /id="bulk-action-bar"[^>]*fixed/);
