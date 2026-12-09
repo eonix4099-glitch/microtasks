@@ -204,10 +204,13 @@ function apiFailure(res, error, defaultStatus = 400) {
   };
   const message = String(error && error.message || 'Request failed.');
   const known = knownErrors[message];
-  return res.status(known ? known[0] : defaultStatus).json({
+  const schemaOutdated = error && ['42703', 'PGRST204'].includes(error.code);
+  return res.status(schemaOutdated ? 503 : known ? known[0] : defaultStatus).json({
     ok: false,
-    code: known ? message : error && error.code || 'REQUEST_FAILED',
-    error: known ? known[1] : defaultStatus >= 500 ? 'Request could not be completed.' : message
+    code: schemaOutdated ? 'DATABASE_SCHEMA_OUTDATED' : known ? message : error && error.code || 'REQUEST_FAILED',
+    error: schemaOutdated
+      ? 'The platform database is missing a required update. The administrator must apply the latest Supabase migration before sign-in can finish.'
+      : known ? known[1] : defaultStatus >= 500 ? 'Request could not be completed.' : message
   });
 }
 

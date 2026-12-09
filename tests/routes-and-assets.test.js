@@ -690,6 +690,37 @@ test('API errors preserve HTTP status for authentication handling', async () => 
   });
 });
 
+test('outdated Supabase schema errors explain why sign-in cannot finish', () => {
+  const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
+  const start = serverSource.indexOf('function apiFailure(');
+  const end = serverSource.indexOf('\nasync function createAlert(', start);
+  assert.ok(start >= 0 && end > start, 'apiFailure function must exist');
+
+  const context = { MIN_QA_WORDS: 70, MIN_WITHDRAWAL_USD: 20 };
+  vm.runInNewContext(
+    `${serverSource.slice(start, end)}\nthis.apiFailure = apiFailure;`,
+    context
+  );
+
+  let status;
+  let body;
+  const response = {
+    status(value) {
+      status = value;
+      return this;
+    },
+    json(value) {
+      body = value;
+      return this;
+    }
+  };
+  context.apiFailure(response, { code: '42703', message: 'column payout_usd does not exist' }, 500);
+
+  assert.equal(status, 503);
+  assert.equal(body.code, 'DATABASE_SCHEMA_OUTDATED');
+  assert.match(body.error, /administrator must apply the latest Supabase migration/i);
+});
+
 test('main auth only clears a session after an unauthorized API response', async () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const start = indexRoot.indexOf('    async function activateAuthenticatedSession(');
