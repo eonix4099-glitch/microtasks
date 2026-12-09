@@ -353,16 +353,34 @@ app.patch(
   '/api/profile',
   requireAuth,
   asyncRoute(async (req, res) => {
-    const { fullName, country, domain } = req.body || {};
-    if (!String(fullName || '').trim() || !AFRICAN_COUNTRIES.includes(country)) {
-      return res.status(400).json({ ok: false, error: 'A full name and valid African country are required.' });
+    const body = req.body || {};
+    const { country, destinationFields } = body;
+    const payoutOptionId = String(body.payoutOptionId || '').trim();
+    if (!AFRICAN_COUNTRIES.includes(country)) {
+      return res.status(400).json({ ok: false, error: 'Select a valid African country.' });
+    }
+    const countryOptions = AFRICAN_PAYOUT_OPTIONS_BY_COUNTRY[country];
+    const payoutOption = countryOptions &&
+      countryOptions.methods.find((method) => method.id === payoutOptionId);
+    if (!payoutOption || !destinationFields || typeof destinationFields !== 'object' || Array.isArray(destinationFields)) {
+      return res.status(400).json({ ok: false, error: 'Select a valid payout method and enter its destination details.' });
+    }
+    const normalizedFields = {};
+    for (const field of payoutOption.fields) {
+      const value = typeof destinationFields[field.key] === 'string'
+        ? destinationFields[field.key].trim().replace(/\s+/g, ' ')
+        : '';
+      if (value.length < 2 || value.length > 120) {
+        return res.status(400).json({ ok: false, error: 'Complete each payout destination field using 2 to 120 characters.' });
+      }
+      normalizedFields[field.key] = value;
     }
     const { data, error } = await supabase
       .from('profiles')
       .update({
-        full_name: String(fullName).trim(),
         country,
-        domain: String(domain || 'African Language QA').trim()
+        payout_option_id: payoutOptionId,
+        payout_destination_fields: normalizedFields
       })
       .eq('id', req.authUser.id)
       .select('*')

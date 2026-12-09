@@ -931,94 +931,46 @@
     </section>
 
     <!-- ======================================================= -->
-    <!-- VIEW 4: PROFILE & PAYOUT SETTINGS                       -->
+    <!-- VIEW 4: PAYOUT SETTINGS                                  -->
     <!-- ======================================================= -->
     <section id="view-profile" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Profile Form -->
-        <div class="lg:col-span-7 titanium-card rounded-2xl p-6 space-y-4">
-          <div>
-            <span class="font-mono text-[11px] font-extrabold emerald-text">ACCOUNT SETTINGS</span>
-            <h2 class="font-display text-xl font-bold text-slate-900">Freelancer Profile</h2>
-            <p class="text-xs text-slate-500">Choose your country and task interests. Add payout destination details when you request a payout.</p>
-          </div>
-
-          <form onsubmit="saveFreelancerProfile(event)" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">Full Legal Name</label>
-                <input id="profile-name" type="text" value="" required
-                       class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none" />
-              </div>
-
-              <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">Account Email for Payment Receipts</label>
-                <input id="profile-email" type="email" value="" readonly
-                       class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-500 focus:outline-none" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">Country</label>
-                <select id="profile-country" required class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none"></select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">Primary Task Domain</label>
-                <select id="profile-domain" class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none">
-                  <option value="African Language QA" selected>African Language QA</option>
-                  <option value="Document OCR">Document OCR</option>
-                  <option value="Geo & Maps">Geo &amp; Maps</option>
-                  <option value="Audio & Speech">Audio &amp; Speech</option>
-                </select>
-              </div>
-
-              <div class="space-y-1">
-                <label class="block text-xs font-bold text-slate-700">Task Slot Top-Ups</label>
-                <p class="rounded-xl steel-well px-3.5 py-3 text-xs text-slate-600">Your receipt will be sent to your account email after checkout.</p>
-              </div>
-            </div>
-
-            <button type="submit" class="px-5 py-2.5 rounded-xl gold-foil font-extrabold text-xs">
-              Save Profile Settings
-            </button>
-          </form>
+      <div class="max-w-3xl titanium-card rounded-2xl p-6 space-y-4">
+        <div>
+          <span class="font-mono text-[11px] font-extrabold emerald-text">PAYOUT SETTINGS</span>
+          <h2 class="font-display text-xl font-bold text-slate-900">Payout Details</h2>
+          <p class="text-xs text-slate-500">Choose your country and a local payment method. Currency is determined by your country.</p>
         </div>
 
-        <!-- Profile Preview -->
-        <div class="lg:col-span-5 space-y-4">
-          <div class="rounded-3xl p-6 text-white shadow-xl relative overflow-hidden"
-               style="background: linear-gradient(135deg, #064e3b 0%, #047857 52%, #1e293b 100%); border: 1px solid rgba(251, 191, 36, 0.55);">
-            <div class="flex items-center justify-between">
-              <span class="font-mono text-xs font-extrabold tracking-wider text-amber-300">KAZIPULSE PROFILE</span>
-              <span class="px-2 py-0.5 rounded bg-white/15 font-mono text-[10px] font-bold">PAYMENT CYCLE</span>
+        <form onsubmit="savePayoutDetails(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label for="profile-country" class="block text-xs font-bold text-slate-700">Country</label>
+              <select id="profile-country" required onchange="updateProfilePayoutOptions(true)"
+                      class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none"></select>
             </div>
-            <div class="mt-6 space-y-1">
-              <p class="text-[10px] uppercase tracking-widest text-emerald-200">Country</p>
-              <p id="card-preview-country" class="font-mono text-xl sm:text-2xl font-extrabold tracking-wide text-amber-200"></p>
-            </div>
-            <div class="mt-6 flex items-end justify-between">
-              <div>
-                <p class="text-[10px] uppercase tracking-wider text-emerald-200">Account Holder</p>
-                <p id="card-preview-name" class="font-display font-bold text-sm"></p>
-              </div>
-              <div class="text-right">
-                <p class="text-[10px] uppercase tracking-wider text-emerald-200">Task domain</p>
-                <p id="card-preview-domain" class="text-xs font-semibold"></p>
-              </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-bold text-slate-700">Payout currency</label>
+              <div id="profile-payout-currency" class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-mono font-bold text-slate-800">Select a country</div>
             </div>
           </div>
 
-          <div class="titanium-card rounded-2xl p-4 space-y-2 text-xs text-slate-600">
-            <p class="font-bold text-slate-900">Task Slots &amp; Payments</p>
-            <p id="profile-verification-status" class="leading-relaxed">
-              Start with <strong>3 bonus Task Slots</strong>, with one slot for each task. Top up securely whenever you need more. Submit payout requests in your preferred currency and method.
-            </p>
+          <div class="space-y-1">
+            <label for="profile-payout-option" class="block text-xs font-bold text-slate-700">Payment method</label>
+            <select id="profile-payout-option" required onchange="updateProfilePayoutDestinationFields()"
+                    class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none">
+              <option value="">Select a country first</option>
+            </select>
           </div>
-        </div>
+
+          <div id="profile-payout-destination-fields" class="space-y-3">
+            <p class="text-xs text-slate-500">Choose a country and payment method to enter payout details.</p>
+          </div>
+
+          <p class="text-[11px] text-slate-500">Payout details are visible to payout administrators for manual processing. Never enter a password or PIN.</p>
+          <button type="submit" class="px-5 py-2.5 rounded-xl gold-foil font-extrabold text-xs">
+            Save Payout Details
+          </button>
+        </form>
       </div>
     </section>
 
@@ -1689,7 +1641,9 @@
           email: user.email,
           country: user.country || '',
           domain: user.domain,
-          referralCode: user.referral_code
+          referralCode: user.referral_code,
+          payoutOptionId: user.payout_option_id || '',
+          payoutDestinationFields: user.payout_destination_fields || {}
         };
         state.balanceUSD = Number(user.wallet_usd || 0);
         state.totalEarnedUSD = Number(me.totalEarnedUSD || 0);
@@ -1723,13 +1677,8 @@
           document.getElementById('active-banner-title').textContent = activeTask.title;
         }
         state.ledger = me.ledger || [];
-        document.getElementById('profile-name').value = user.full_name || '';
-        document.getElementById('profile-email').value = user.email || '';
         document.getElementById('profile-country').value = user.country || '';
-        document.getElementById('profile-domain').value = user.domain || 'African Language QA';
-        document.getElementById('card-preview-name').textContent = user.full_name;
-        document.getElementById('card-preview-country').textContent = user.country || 'Country not set';
-        document.getElementById('card-preview-domain').textContent = user.domain || 'Not selected';
+        updateProfilePayoutOptions();
         document.body.classList.remove('auth-pending');
         document.getElementById('auth-gate').classList.add('hidden');
         document.getElementById('auth-gate').classList.remove('flex');
@@ -3082,9 +3031,10 @@
         (options ? options.methods.map((method) =>
           `<option value="${escapeHtml(method.id)}">${escapeHtml(method.label)}</option>`
         ).join('') : '');
-      document.getElementById('payout-destination-fields').innerHTML =
-        options ? '<p class="text-xs text-slate-500">Choose a payment option to enter its destination details.</p>' :
-          '<p class="text-xs text-rose-700">Payout options are not available for this country. Update your profile country or contact support.</p>';
+      if (options && options.methods.some((method) => method.id === state.profile.payoutOptionId)) {
+        methodSelect.value = state.profile.payoutOptionId;
+      }
+      updatePayoutDestinationFields();
       document.getElementById('payout-modal').classList.remove('hidden');
     }
 
@@ -3097,13 +3047,17 @@
         fieldsContainer.innerHTML = '<p class="text-xs text-slate-500">Choose a payment option to enter its destination details.</p>';
         return;
       }
+      const savedFields = method.id === state.profile.payoutOptionId
+        ? state.profile.payoutDestinationFields || {}
+        : {};
       fieldsContainer.innerHTML = method.fields.map((field) => `
         <div class="space-y-1">
           <label for="payout-destination-${escapeHtml(field.key)}" class="block text-xs font-bold text-slate-700">${escapeHtml(field.label)}</label>
           <input id="payout-destination-${escapeHtml(field.key)}" data-payout-field="${escapeHtml(field.key)}"
                  type="${escapeHtml(field.type)}" maxlength="120" required
                  class="w-full steel-well rounded-xl px-3.5 py-2.5 text-xs"
-                 placeholder="${escapeHtml(field.placeholder || field.label)}" />
+                 placeholder="${escapeHtml(field.placeholder || field.label)}"
+                 value="${escapeHtml(savedFields[field.key] || '')}" />
         </div>
       `).join('');
     }
@@ -3155,35 +3109,90 @@
       }
     }
 
-    async function saveFreelancerProfile(event) {
-      event.preventDefault();
-      const name = document.getElementById('profile-name').value.trim();
+    function updateProfilePayoutOptions(countryChanged = false) {
       const country = document.getElementById('profile-country').value;
-      const domain = document.getElementById('profile-domain').value;
+      const countryOptions = payoutOptionsByCountry[country];
+      const methodSelect = document.getElementById('profile-payout-option');
+      const previouslySelected = countryChanged ? '' : methodSelect.value;
+      const preferredOptionId = previouslySelected ||
+        (country === state.profile.country ? state.profile.payoutOptionId : '');
+      const methods = countryOptions ? countryOptions.methods : [];
 
+      methodSelect.innerHTML = '<option value="">Select a payment method</option>' +
+        methods.map((method) =>
+          `<option value="${escapeHtml(method.id)}">${escapeHtml(method.label)}</option>`
+        ).join('');
+      if (methods.some((method) => method.id === preferredOptionId)) {
+        methodSelect.value = preferredOptionId;
+      }
+      document.getElementById('profile-payout-currency').textContent =
+        countryOptions ? countryOptions.currency : country ? 'Unavailable' : 'Select a country';
+      updateProfilePayoutDestinationFields();
+    }
+
+    function updateProfilePayoutDestinationFields() {
+      const country = document.getElementById('profile-country').value;
+      const countryOptions = payoutOptionsByCountry[country];
+      const methodId = document.getElementById('profile-payout-option').value;
+      const method = countryOptions && countryOptions.methods.find((item) => item.id === methodId);
+      const fieldsContainer = document.getElementById('profile-payout-destination-fields');
+      if (!method) {
+        fieldsContainer.innerHTML = country
+          ? '<p class="text-xs text-slate-500">Choose a payment method to enter payout details.</p>'
+          : '<p class="text-xs text-slate-500">Choose a country and payment method to enter payout details.</p>';
+        return;
+      }
+      const savedFields = country === state.profile.country && method.id === state.profile.payoutOptionId
+        ? state.profile.payoutDestinationFields || {}
+        : {};
+      fieldsContainer.innerHTML = method.fields.map((field) => `
+        <div class="space-y-1">
+          <label for="profile-payout-destination-${escapeHtml(field.key)}" class="block text-xs font-bold text-slate-700">${escapeHtml(field.label)}</label>
+          <input id="profile-payout-destination-${escapeHtml(field.key)}" data-payout-field="${escapeHtml(field.key)}"
+                 type="${escapeHtml(field.type)}" maxlength="120" required
+                 class="w-full steel-well px-3.5 py-2.5 rounded-xl text-xs"
+                 placeholder="${escapeHtml(field.placeholder || field.label)}"
+                 value="${escapeHtml(savedFields[field.key] || '')}" />
+        </div>
+      `).join('');
+    }
+
+    async function savePayoutDetails(event) {
+      event.preventDefault();
+      const country = document.getElementById('profile-country').value;
       if (!AFRICAN_COUNTRIES.includes(country)) {
         showToast('Select Your Country', 'Choose a country from the list before saving your profile.', 'info');
+        return;
+      }
+      const countryOptions = payoutOptionsByCountry[country];
+      const payoutOptionId = document.getElementById('profile-payout-option').value;
+      const payoutOption = countryOptions && countryOptions.methods.find((method) => method.id === payoutOptionId);
+      const destinationFields = Object.fromEntries(
+        Array.from(document.querySelectorAll('#profile-payout-destination-fields [data-payout-field]'))
+          .map((field) => [field.dataset.payoutField, field.value.trim()])
+      );
+      if (!payoutOption || payoutOption.fields.some((field) =>
+        !destinationFields[field.key] || destinationFields[field.key].length < 2 || destinationFields[field.key].length > 120
+      )) {
+        showToast('Incomplete Payout Details', 'Choose a payment method and complete its destination fields.', 'info');
         return;
       }
 
       try {
         const result = await apiRequest('/api/profile', {
           method: 'PATCH',
-          body: JSON.stringify({ fullName: name, country, domain })
+          body: JSON.stringify({ country, payoutOptionId, destinationFields })
         });
         state.profile = {
           ...state.profile,
-          name: result.user.full_name,
           country: result.user.country,
-          domain: result.user.domain
+          payoutOptionId: result.user.payout_option_id,
+          payoutDestinationFields: result.user.payout_destination_fields
         };
-        document.getElementById('card-preview-name').textContent = name;
-        document.getElementById('card-preview-country').textContent = country;
-        document.getElementById('card-preview-domain').textContent = domain;
         renderReferralsView();
-        showToast('Settings Saved', 'Your profile was updated.', 'success');
+        showToast('Payout Details Saved', 'Your country-specific payout preferences were updated.', 'success');
       } catch (error) {
-        showToast('Profile Update Failed', error.message, 'error');
+        showToast('Payout Details Failed', error.message, 'error');
       }
     }
 

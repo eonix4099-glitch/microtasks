@@ -1109,6 +1109,33 @@ test('signup supports every African country and saves the country on the profile
   assert.match(migration, /country, domain, referral_code/);
 });
 
+test('payout settings use country-specific methods and omit unrelated profile fields', () => {
+  const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+  const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
+  const payoutMigration = fs.readFileSync(
+    path.join(rootDir, 'supabase', 'migrations', '20261209000000_add_profile_payout_preferences.sql'),
+    'utf8'
+  );
+  const profileStart = indexRoot.indexOf('<section id="view-profile"');
+  const profileEnd = indexRoot.indexOf('</section>', profileStart);
+  const profileMarkup = indexRoot.slice(profileStart, profileEnd);
+  const profileRouteStart = serverSource.indexOf("'/api/profile'");
+  const profileRouteEnd = serverSource.indexOf("'/api/tasks'", profileRouteStart);
+  const profileRoute = serverSource.slice(profileRouteStart, profileRouteEnd);
+
+  assert.ok(profileStart >= 0 && profileEnd > profileStart, 'payout settings section must exist');
+  assert.match(profileMarkup, /id="profile-country"[^>]*onchange="updateProfilePayoutOptions\(true\)"/);
+  assert.match(profileMarkup, /id="profile-payout-option"/);
+  assert.match(profileMarkup, /id="profile-payout-destination-fields"/);
+  assert.match(profileMarkup, /Save Payout Details/);
+  assert.doesNotMatch(profileMarkup, /profile-name|profile-email|profile-domain|Task Slot Top-Ups|KAZIPULSE PROFILE/);
+  assert.match(profileRoute, /AFRICAN_PAYOUT_OPTIONS_BY_COUNTRY\[country\]/);
+  assert.match(profileRoute, /payout_option_id: payoutOptionId/);
+  assert.match(profileRoute, /payout_destination_fields: normalizedFields/);
+  assert.match(payoutMigration, /add column if not exists payout_option_id text/);
+  assert.match(payoutMigration, /add column if not exists payout_destination_fields jsonb/);
+});
+
 test('manual payout requests use USD balances and include local destination preferences', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
   const serverSource = fs.readFileSync(path.join(rootDir, 'server.js'), 'utf8');
