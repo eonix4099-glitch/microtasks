@@ -913,7 +913,8 @@ test('admin account directory is responsive and exposes accessible bulk selectio
   assert.match(adminRoot, /<main class="w-full/);
   assert.doesNotMatch(adminRoot, /max-w-7xl/);
   assert.match(adminRoot, /grid grid-cols-1 xl:grid-cols-12/);
-  assert.match(adminRoot, /flex-col gap-3 sm:flex-row sm:items-center sm:justify-between/);
+  assert.match(adminRoot, /grid grid-cols-1 gap-2 rounded-xl border p-2\.5 sm:p-3 md:grid-cols-12 md:items-center/);
+  assert.match(adminRoot, /hidden md:grid grid-cols-12 gap-2 px-3/);
   assert.match(adminRoot, /id="select-all-users"[^>]*onchange="toggleSelectAllUsers\(this\.checked\)"/);
   assert.match(adminRoot, /selectAll\.indeterminate = selectedVisibleCount > 0 && selectedVisibleCount < filtered\.length/);
   assert.match(adminRoot, /id="bulk-action-bar"[^>]*fixed/);

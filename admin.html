@@ -157,6 +157,11 @@
           </label>
           <span id="visible-account-count" class="font-mono text-[10px] text-slate-500"></span>
         </div>
+        <div aria-hidden="true" class="hidden md:grid grid-cols-12 gap-2 px-3 text-[10px] font-extrabold uppercase tracking-wide text-slate-500">
+          <span class="col-span-5">Account</span>
+          <span class="col-span-4">Standing &amp; Location</span>
+          <span class="col-span-3 text-right">Wallet &amp; Activity</span>
+        </div>
         <div id="users-list" class="space-y-2"></div>
       </section>
 
@@ -545,32 +550,31 @@
               ? 'bg-amber-200 text-amber-950'
               : 'emerald-foil';
           return `
-            <article class="p-3 sm:p-4 rounded-xl border transition-all flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
-                       isSelected ? 'titanium-card gold-border' : 'steel-well hover:border-amber-400'
-                     }">
-              <div class="flex min-w-0 items-start gap-3">
+            <article class="grid grid-cols-1 gap-2 rounded-xl border p-2.5 sm:p-3 md:grid-cols-12 md:items-center md:gap-2 md:px-2 md:py-1 ${
+              isSelected ? 'titanium-card gold-border' : 'steel-well hover:border-amber-400'
+            }">
+              <div class="flex min-w-0 items-center gap-2 md:col-span-5">
                 <input type="checkbox" aria-label="Select ${escapeHtml(u.full_name || u.email)}"
                        ${isBulkSelected ? 'checked' : ''} ${adminState.bulkActionBusy ? 'disabled' : ''}
                        onclick="event.stopPropagation()"
                        onchange="toggleUserSelection('${escapeHtml(u.id)}', this.checked)"
-                       class="mt-1 h-5 w-5 shrink-0 accent-emerald-600" />
+                       class="h-5 w-5 shrink-0 accent-emerald-600" />
                 <button type="button" onclick="selectUser('${escapeHtml(u.id)}')"
                         aria-label="Manage ${escapeHtml(u.full_name || u.email)}"
-                        class="min-h-11 min-w-0 flex-1 rounded-lg text-left focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="px-2 py-1 rounded font-mono text-[10px] font-extrabold uppercase ${statusClass}">${escapeHtml(u.account_status)}</span>
-                    <span class="font-bold text-sm text-slate-900 break-words">${escapeHtml(u.full_name || 'Unnamed account')}</span>
-                    <span class="font-mono text-[10px] text-slate-500">(${escapeHtml(u.role)})</span>
-                  </div>
-                  <p class="font-mono text-[11px] text-slate-600 break-all mt-1">${escapeHtml(u.email)}</p>
-                  <p class="font-mono text-[11px] text-slate-500 mt-0.5">
-                    ${escapeHtml(u.country || 'Country not set')} • Wallet ${escapeHtml(u.balance_status)}
-                  </p>
+                        class="min-h-11 min-w-0 flex-1 rounded-lg text-left focus:outline-none focus:ring-2 focus:ring-emerald-600 md:min-h-0 md:py-0">
+                  <span class="block truncate font-bold text-sm text-slate-900">${escapeHtml(u.full_name || 'Unnamed account')}</span>
+                  <span class="block truncate font-mono text-[11px] text-slate-600">${escapeHtml(u.email)}</span>
                 </button>
               </div>
-              <div class="flex items-center justify-between gap-3 border-t border-slate-200/80 pt-2 sm:border-0 sm:pt-0 sm:text-right font-mono text-xs sm:shrink-0">
-                <p class="font-extrabold text-slate-900">$${Number(u.wallet_usd || 0).toFixed(2)}</p>
-                <p class="text-[10px] text-emerald-700">${Math.floor(Number(u.credit_balance || 0) / 2)} Task Slots • ${Number(u.warning_count || 0)} warnings</p>
+              <div class="flex items-center justify-between gap-2 md:col-span-4 md:flex-col md:items-start md:gap-0">
+                <span class="inline-flex px-2 py-1 rounded font-mono text-[10px] font-extrabold uppercase ${statusClass}">${escapeHtml(u.account_status)}</span>
+                <span class="min-w-0 truncate font-mono text-[10px] text-slate-600 md:max-w-full">
+                  ${escapeHtml(u.country || 'Country not set')} · ${escapeHtml(u.role)}
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2 border-t border-slate-200/80 pt-2 font-mono text-xs md:col-span-3 md:border-0 md:pt-0 md:flex-col md:items-end md:gap-0">
+                <p class="font-extrabold text-slate-900">$${Number(u.wallet_usd || 0).toFixed(2)} <span class="md:hidden font-normal text-slate-500">wallet</span></p>
+                <p class="text-[10px] text-emerald-700">${Math.floor(Number(u.credit_balance || 0) / 2)} Task Slots · ${Number(u.warning_count || 0)} warnings</p>
               </div>
             </article>
           `;
