@@ -112,6 +112,7 @@ test("stores a valid application, queues both emails, and protects admin data", 
       + "yours while they’re open!",
   ));
   assert.match(homepageHtml, /Your application has been received\. We’re preparing your next step\./);
+  assert.doesNotMatch(homepageHtml, /confirmation and next steps by email/i);
   assert.match(homepageHtml, /id="signup-step" hidden/);
   assert.match(homepageHtml, /}, 20_000\)/);
   assert.equal((await fetch(`${baseUrl}/admin.html`)).status, 404);
