@@ -1070,10 +1070,11 @@ test('town ticker is not rendered', () => {
   assert.doesNotMatch(indexRoot, /town-ticker|townTickerScroll|data-town=/);
 });
 
-test('workspace brand uses a superscript trademark instead of the KE badge', () => {
+test('workspace brand uses a visible baseline TM instead of the KE badge', () => {
   const indexRoot = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
-  assert.match(indexRoot, /KaziPulse<sup[^>]*>™<\/sup>/);
+  assert.match(indexRoot, /KaziPulse<span class="[^"]*align-baseline[^"]*">TM<\/span>/);
+  assert.doesNotMatch(indexRoot, /KaziPulse<sup/);
   assert.doesNotMatch(indexRoot, /emerald-foil">KE<\/span>/);
 });
 
